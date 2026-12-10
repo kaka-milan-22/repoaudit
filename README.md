@@ -6,7 +6,7 @@
 
 <p align="center">Trace sensitive data from a source line to its destination.<br>Review the evidence for suspicious behavior and software supply chain risks at a specific commit.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.6">Download v0.2.6</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.7">Download v0.2.7</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -30,7 +30,7 @@ The report recommends isolated evaluation. Static analysis cannot establish that
 Install the release wheel with uv, then check the installed version.
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.6/repoaudit-0.2.6-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.7/repoaudit-0.2.7-py3-none-any.whl
 repoaudit --version
 ```
 

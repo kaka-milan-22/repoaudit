@@ -1,0 +1,700 @@
+{
+  "base_commit": "47ee4aa676220f26d35fe9e6d08d9fae89b48998",
+  "codeql_commit": "9b399e09f3ddb6117793c4fba12efecb54f64df8",
+  "manifest_sha256": "71cf5b1cbbad13e086d5318a59d67696b8b33863254cccf45c843f93e93c46ac",
+  "scorer_sha256": "14fd9c55155f7a0245b51fd78a99ba0e315ddb273cbf8f93accb1d8141495c6f",
+  "baseline": {
+    "TP": 17,
+    "FP": 0,
+    "TN": 14,
+    "FN": 12,
+    "Precision": 1.0,
+    "Recall": 0.5862068965517241,
+    "F1": 0.7391304347826086
+  },
+  "stages": [
+    {
+      "commit": "b05c769c24b3354b4aace2fb5901c41c8a1992b5",
+      "overall": {
+        "TP": 25,
+        "FP": 0,
+        "TN": 14,
+        "FN": 4,
+        "Precision": 1.0,
+        "Recall": 0.8620689655172413,
+        "F1": 0.9259259259259259
+      },
+      "changes": [
+        {
+          "file": "dom.js",
+          "line": 4,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 19,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 23,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 30,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 33,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 38,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 45,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "sanitiser.js",
+          "line": 48,
+          "before": false,
+          "after": true
+        }
+      ]
+    },
+    {
+      "commit": "f09461b9561d203c0cd101cb4d9c95497681552e",
+      "overall": {
+        "TP": 27,
+        "FP": 0,
+        "TN": 14,
+        "FN": 2,
+        "Precision": 1.0,
+        "Recall": 0.9310344827586207,
+        "F1": 0.9642857142857143
+      },
+      "changes": [
+        {
+          "file": "testReactRelay.tsx",
+          "line": 88,
+          "before": false,
+          "after": true
+        },
+        {
+          "file": "testReactRelay.tsx",
+          "line": 113,
+          "before": false,
+          "after": true
+        }
+      ]
+    },
+    {
+      "commit": "91ec430b1e3a1f176b533bd9e9313c6484a1f4e1",
+      "overall": {
+        "TP": 28,
+        "FP": 0,
+        "TN": 14,
+        "FN": 1,
+        "Precision": 1.0,
+        "Recall": 0.9655172413793104,
+        "F1": 0.9824561403508771
+      },
+      "changes": [
+        {
+          "file": "string-manipulations.js",
+          "line": 3,
+          "before": false,
+          "after": true
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "line": 2,
+      "accepted_lines": [
+        2
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "addEventListener.js",
+      "detected": true
+    },
+    {
+      "line": 6,
+      "accepted_lines": [
+        6
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "addEventListener.js",
+      "detected": true
+    },
+    {
+      "line": 11,
+      "accepted_lines": [
+        11
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 12,
+      "accepted_lines": [
+        12
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "addEventListener.js",
+      "detected": true
+    },
+    {
+      "line": 13,
+      "accepted_lines": [
+        13
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 22,
+      "accepted_lines": [
+        22
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 27,
+      "accepted_lines": [
+        27
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 4,
+      "accepted_lines": [
+        4
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "dom.js",
+      "detected": true
+    },
+    {
+      "line": 18,
+      "accepted_lines": [
+        18
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 19,
+      "accepted_lines": [
+        19
+      ],
+      "expected": true,
+      "basis": "MISSING: Alert",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 23,
+      "accepted_lines": [
+        23
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 25,
+      "accepted_lines": [
+        25
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 28,
+      "accepted_lines": [
+        28
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 30,
+      "accepted_lines": [
+        30
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 33,
+      "accepted_lines": [
+        33
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 35,
+      "accepted_lines": [
+        35
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 38,
+      "accepted_lines": [
+        38
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 40,
+      "accepted_lines": [
+        40
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 43,
+      "accepted_lines": [
+        43
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 45,
+      "accepted_lines": [
+        45
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 48,
+      "accepted_lines": [
+        48
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": true
+    },
+    {
+      "line": 1,
+      "accepted_lines": [
+        1
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 3,
+      "accepted_lines": [
+        3
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 4,
+      "accepted_lines": [
+        4
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 5,
+      "accepted_lines": [
+        5
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 6,
+      "accepted_lines": [
+        6
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 7,
+      "accepted_lines": [
+        7
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 8,
+      "accepted_lines": [
+        8
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 9,
+      "accepted_lines": [
+        9
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 10,
+      "accepted_lines": [
+        10
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 11,
+      "accepted_lines": [
+        11
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 12,
+      "accepted_lines": [
+        12
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 7,
+      "accepted_lines": [
+        7
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 18,
+      "accepted_lines": [
+        18
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 27,
+      "accepted_lines": [
+        27,
+        28
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 38,
+      "accepted_lines": [
+        38
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 47,
+      "accepted_lines": [
+        47
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 48,
+      "accepted_lines": [
+        48
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "testReactRelay.tsx",
+      "detected": false
+    },
+    {
+      "line": 71,
+      "accepted_lines": [
+        71
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 88,
+      "accepted_lines": [
+        88
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 113,
+      "accepted_lines": [
+        113
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 127,
+      "accepted_lines": [
+        127
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 137,
+      "accepted_lines": [
+        137
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    }
+  ],
+  "findings": [
+    {
+      "file": "addEventListener.js",
+      "line": 2,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "addEventListener.js",
+      "line": 6,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "addEventListener.js",
+      "line": 12,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "dom.js",
+      "line": 4,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 19,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 23,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 30,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 33,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 38,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 45,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "sanitiser.js",
+      "line": 48,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 3,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 4,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 5,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 6,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 7,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 8,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "string-manipulations.js",
+      "line": 10,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 7,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 18,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 27,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 38,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 47,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 71,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 88,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 113,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 127,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 137,
+      "context": "HTML_FRAGMENT"
+    }
+  ]
+}

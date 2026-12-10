@@ -1,5 +1,9 @@
 # Release notes
 
+## v0.2.7
+
+Trace browser window names, narrowly constrained HTML text branches, verified Relay callback-to-state updates and Location stringification. The 43-sink development set gained 11 detections with zero false positives. The separate 26-sink validation set had 1 true positive, 0 false positives, 4 true negatives and 21 false negatives. [Per-stage results and remaining misses](docs/v0.2.7/release-notes.md)
+
 ## v0.2.6
 
 [Release notes, benchmark outcomes and next-version roadmap](docs/v0.2.6/release-notes.md)

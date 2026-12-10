@@ -1,0 +1,172 @@
+{
+  "manifest_sha256": "0a7e33a0d52f8566a6832b03dda3220c59ca1b56483186f109674d55d81a7224",
+  "codeql_commit": "9b399e09f3ddb6117793c4fba12efecb54f64df8",
+  "detector_commit": "91ec430b1e3a1f176b533bd9e9313c6484a1f4e1",
+  "overall": {
+    "TP": 1,
+    "FP": 0,
+    "TN": 4,
+    "FN": 21,
+    "Precision": 1.0,
+    "Recall": 0.045454545454545456,
+    "F1": 0.08695652173913043
+  },
+  "cases": [
+    {
+      "file": "clipboard.ts",
+      "line": 15,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "clipboard.ts",
+      "line": 50,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "clipboard.ts",
+      "line": 73,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "json-stringify.jsx",
+      "line": 31,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "json-stringify.jsx",
+      "line": 35,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "json-stringify.jsx",
+      "line": 39,
+      "expected": false,
+      "detected": false
+    },
+    {
+      "file": "event-handler-receiver.js",
+      "line": 2,
+      "expected": true,
+      "detected": true
+    },
+    {
+      "file": "dates.js",
+      "line": 11,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 12,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 13,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 14,
+      "expected": false,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 15,
+      "expected": false,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 16,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 17,
+      "expected": false,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 18,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 21,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 37,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 38,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 39,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 40,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 48,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 49,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 50,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 57,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 59,
+      "expected": true,
+      "detected": false
+    },
+    {
+      "file": "dates.js",
+      "line": 61,
+      "expected": true,
+      "detected": false
+    }
+  ]
+}
