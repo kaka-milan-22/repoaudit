@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "repoaudit"
-version = "0.2.2"
+version = "0.2.3"
 description = "Evidence-driven static auditing of untrusted repositories"
 readme = "README.md"
 requires-python = ">=3.12"

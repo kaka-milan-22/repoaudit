@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.2.3
+
+Scans now require an explicit `--ai` flag to contact the configured model provider. The default scan runs static analysis even when the provider is configured and sending is authorized. Existing `--no-ai` invocations continue to work. Use `--ai` with standard or deep scans. Combining it with `--no-ai` or `--offline` produces a CLI error.
+
+Use `--ai --model MODEL` to override the model for a single scan at the configured endpoint. Provider authorization, token and request budgets, and optional cost limits still apply. With a USD cap, configure the alternate model's input and output prices first. AI Review remains experimental and its annotations are for human review only.
+
 ## v0.2.2
 
 GitHub acquisition errors now identify the request stage, host, HTTP status, retry policy and sanitized response metadata. Transient gateway, throttling and connection failures receive up to two retries within the acquisition budget. Optional metadata failures are recorded with the reviewed snapshot. An explicitly configured GITHUB_TOKEN is confined to the GitHub API for public repository audits. Redirects remain disabled.
