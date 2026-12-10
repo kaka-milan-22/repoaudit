@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.2.2
+
+GitHub acquisition errors now identify the request stage, host, HTTP status, retry policy and sanitized response metadata. Transient gateway, throttling and connection failures receive up to two retries within the acquisition budget. Optional metadata failures are recorded with the reviewed snapshot. An explicitly configured GITHUB_TOKEN is confined to the GitHub API for public repository audits. Redirects remain disabled.
+
+Use `repoaudit --version` to identify the installed distribution and `--progress` to locate the active stage. Existing report files are detected before acquisition and protected against concurrent creation. AI Review remains experimental and disabled by default.
+
+The reported v0.2.1 HTTPStatusError did not recur during the investigation. Anonymous revision, archive and five metadata probes returned HTTP 200 without redirects. Real deep scans of AnB by HEAD and pinned commit produced HTML and JSON at `ec5c1c5864ae5f8220753824e782d3807925faf4`. All six scanners completed. Scorecard reported an unscored check.
+
 ## v0.2.1
 
 Normalize Go module versions before correlating explicit advisory aliases. Preserve each scanner observation, original version, severity, affected import/symbol metadata, fixed versions and source provenance. Report module matches separately from source-observed imports, call-site evidence and effective application exposure. Add conservative fixture-secret classification, sanitized scanner diagnostics and independent Scorecard execution/check statuses. Display function-entry counts separately from call/flow resolution. AI remains experimental, disabled by default and advisory only. [Pinned AnB and Navop results](docs/v0.2.1/comparison.md).

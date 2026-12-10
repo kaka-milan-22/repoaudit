@@ -3,6 +3,7 @@
 import fnmatch
 import hashlib
 import io
+import json
 import os
 import re
 import stat
@@ -10,11 +11,15 @@ import struct
 import time
 import unicodedata
 import zipfile
+import zlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
 import httpx
+
+from .github_http import AcquisitionError, bounded
 
 MAX_FILES = 30_000
 MAX_TEXT = 128 << 20
@@ -251,17 +256,6 @@ def local(path: Path, revision: str | None = None) -> Snapshot:
     return snap
 
 
-def bounded(client: httpx.Client, url: str, limit: int, deadline: float) -> bytes:
-    with client.stream("GET", url, headers={"Accept-Encoding": "identity"}) as response:
-        response.raise_for_status()
-        out = bytearray()
-        for chunk in response.iter_raw(65536):
-            if len(out) + len(chunk) > limit or time.monotonic() > deadline:
-                raise ValueError("download size or timeout limit exceeded")
-            out.extend(chunk)
-        return bytes(out)
-
-
 def unpack(snap: Snapshot, data: bytes, root: str) -> None:
     # Bound the central directory before ZipFile builds its in-memory object list.
     end = data.rfind(b"PK\x05\x06", max(0, len(data) - 65557))
@@ -315,8 +309,12 @@ def unpack(snap: Snapshot, data: bytes, root: str) -> None:
                 snap.add(name, archive.read(m))
 
 
-def acquire(target: str, ref: str | None, offline: bool) -> Snapshot:
-    import json
+def acquire(
+    target: str,
+    ref: str | None,
+    offline: bool,
+    progress: Callable[[str], None] | None = None,
+) -> Snapshot:
 
     match = URL.fullmatch(target)
     if not match:
@@ -334,46 +332,72 @@ def acquire(target: str, ref: str | None, offline: bool) -> Snapshot:
     snap = Snapshot("https://github.com/" + slug)
     api = "https://api.github.com/repos/" + slug
     with httpx.Client(trust_env=False, timeout=25, follow_redirects=False) as client:
-        # The GitHub SHA media type avoids downloading commit patches.
-        with client.stream(
-            "GET",
+        token = os.environ.get("GITHUB_TOKEN", "")
+        if token and not re.fullmatch(r"[A-Za-z0-9_.-]{1,512}", token):
+            raise AcquisitionError("RESOLVE_REVISION", "INVALID_AUTH_CONFIGURATION")
+        if progress:
+            progress("[1/5] Resolving GitHub revision")
+        if token:
+            # Check visibility before using authenticated revision or metadata endpoints.
+            try:
+                visibility = json.loads(
+                    bounded(
+                        client,
+                        api,
+                        128 << 10,
+                        snap.deadline,
+                        stage="RESOLVE_REVISION",
+                        token=token,
+                    )
+                )
+            except AcquisitionError:
+                raise
+            except ValueError:
+                raise AcquisitionError("RESOLVE_REVISION", "INVALID_RESPONSE") from None
+            if (
+                not isinstance(visibility, dict)
+                or visibility.get("private") is not False
+            ):
+                raise AcquisitionError("RESOLVE_REVISION", "PUBLIC_REPOSITORY_REQUIRED")
+        raw = bounded(
+            client,
             api + "/commits/" + quote(revision, safe=""),
-            headers={"Accept": "application/vnd.github.sha"},
-        ) as response:
-            response.raise_for_status()
-            sha = b"".join(_limited(response, 128)).decode().strip()
-        if not SHA.fullmatch(sha):
-            raise ValueError("invalid upstream revision")
+            128,
+            snap.deadline,
+            stage="RESOLVE_REVISION",
+            token=token,
+            accept="application/vnd.github.sha",
+        )
+        if not re.fullmatch(rb"[0-9a-f]{40}", raw.strip()):
+            raise AcquisitionError("RESOLVE_REVISION", "INVALID_RESPONSE")
+        sha = raw.strip().decode("ascii")
+        if SHA.fullmatch(revision) and sha != revision:
+            raise AcquisitionError("RESOLVE_REVISION", "INVALID_RESPONSE")
         snap.commit = sha
+        if progress:
+            progress("[2/5] Downloading source archive")
         data = bounded(
             client,
             f"https://codeload.github.com/{slug}/zip/{sha}",
             MAX_ZIP,
             snap.deadline,
+            stage="DOWNLOAD_ARCHIVE",
+            accept="application/zip",
         )
-        unpack(snap, data, match[2] + "-" + sha)
+        if progress:
+            progress("[3/5] Validating source snapshot")
         try:
-            meta = json.loads(bounded(client, api, 128 << 10, snap.deadline))
-            snap.metadata.update(
-                {
-                    k: meta.get(k, "Unknown")
-                    for k in ("created_at", "pushed_at", "archived", "default_branch")
-                }
-            )
-        except (ValueError, httpx.HTTPError):
-            pass
+            unpack(snap, data, match[2] + "-" + sha)
+        except (
+            ValueError,
+            zipfile.BadZipFile,
+            RuntimeError,
+            NotImplementedError,
+            zlib.error,
+            EOFError,
+        ):
+            raise AcquisitionError("VALIDATE_ARCHIVE", "INVALID_RESPONSE") from None
         from .metadata import github_metadata
 
-        github_metadata(client, api, snap, ref)
+        github_metadata(client, api, snap, ref, token)
     return snap
-
-
-def _limited(response: httpx.Response, limit: int) -> list[bytes]:
-    chunks = []
-    n = 0
-    for chunk in response.iter_bytes(1024):
-        n += len(chunk)
-        if n > limit:
-            raise ValueError("unexpected revision response")
-        chunks.append(chunk)
-    return chunks

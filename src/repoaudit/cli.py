@@ -8,6 +8,7 @@ import zipfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from enum import StrEnum
+from importlib.metadata import version
 from pathlib import Path
 
 import httpx
@@ -17,6 +18,7 @@ from rich.console import Console
 
 from . import storage
 from .config import load, private_state, separate_state
+from .github_http import AcquisitionError
 from .models import Report
 from .orchestrator import audit
 from .reporting import diff as compare
@@ -26,6 +28,21 @@ from .scanners import ADAPTERS, official_config
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
 config_app = typer.Typer()
 app.add_typer(config_app, name="config")
+
+
+def show_version(value: bool) -> None:
+    if value:
+        typer.echo(f"RepoAudit {version('repoaudit')}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    version_flag: bool = typer.Option(
+        False, "--version", callback=show_version, is_eager=True
+    ),
+) -> None:
+    """Static repository security auditor."""
 
 
 class ScanLevel(StrEnum):
@@ -71,6 +88,13 @@ def scan(
 ) -> None:
     """Inspect source without installing or running the target."""
     try:
+        if output:
+            fmt = "json" if format == Format.terminal else format.value
+            if not output.suffix or output.is_dir():
+                output.mkdir(mode=0o700, parents=True, exist_ok=True)
+                output = output / ("report." + {"markdown": "md"}.get(fmt, fmt))
+            if os.path.lexists(output):
+                raise FileExistsError
         separate_state(target)
         c = official_config(load()) if official_scanners else load()
         if (
@@ -98,11 +122,9 @@ def scan(
                     (lambda stage: typer.echo(stage, err=True)) if progress else None,
                 )
             )
+        if progress:
+            typer.echo("[5/5] Generating report", err=True)
         if output:
-            fmt = "json" if format == Format.terminal else format.value
-            if not output.suffix or output.is_dir():
-                output.mkdir(mode=0o700, parents=True, exist_ok=True)
-                output = output / ("report." + {"markdown": "md"}.get(fmt, fmt))
             fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "w") as f:
                 f.write(render(r, fmt) + "\n")
@@ -113,6 +135,17 @@ def scan(
         elif not output:
             typer.echo(render(r, format.value))
         storage.record(r)
+    except AcquisitionError as exc:
+        typer.echo(
+            "Acquisition failed\n" + json.dumps(exc.record(), ensure_ascii=True),
+            err=True,
+        )
+        raise typer.Exit(2) from None
+    except FileExistsError:
+        typer.echo(
+            "Output file already exists. Choose a different output path.", err=True
+        )
+        raise typer.Exit(2) from None
     except (
         ValidationError,
         ValueError,
@@ -152,6 +185,7 @@ def history() -> None:
 @app.command()
 def doctor(official_scanners: bool = False) -> None:
     """List available tools and which isolated adapters are configured."""
+    typer.echo(f"RepoAudit: {version('repoaudit')}")
     try:
         c = load()
     except (OSError, ValueError):

@@ -7,13 +7,15 @@ RepoAudit 用于静态审计第三方开源项目中的 Credential Access、Data
 repoaudit scan https://github.com/owner/repo
 ```
 
-在可信 checkout 内执行 `uv sync --locked`，用 `uv run repoaudit` 启动。安装本地构建的 wheel 可用 `uv tool install dist/repoaudit-0.2.1-py3-none-any.whl`。默认关闭 AI，`--no-ai` 保留静态规则、Data Flow、已配置 Scanner、评估与报告。首页分别显示恶意行为、漏洞风险、Supply Chain Integrity、审计完整性。Advisory 保留官方 Severity，同时单列锁定版本、依赖关系和运行时可达性。源码审计无法证明任意软件绝对安全。[第三轮 Navop 报告](docs/hardening/navop.html) · [Release Notes](CHANGELOG.md)
+在可信 checkout 内执行 `uv sync --locked`，用 `uv run repoaudit` 启动。安装本地构建的 wheel 可用 `uv tool install dist/repoaudit-0.2.2-py3-none-any.whl`。默认关闭 AI，`--no-ai` 保留静态规则、Data Flow、已配置 Scanner、评估与报告。首页分别显示恶意行为、漏洞风险、Supply Chain Integrity、审计完整性。Advisory 保留官方 Severity，同时单列锁定版本、依赖关系和运行时可达性。源码审计无法证明任意软件绝对安全。[第三轮 Navop 报告](docs/hardening/navop.html) · [Release Notes](CHANGELOG.md)
 
 **Experimental AI Review 默认关闭，仅供人工复核。** 七个独立样例均通过引用校验，语义分类命中 4/7；Navop 新增已确认 Finding 为零，模型意见不参与风险评级。[纯静态报告](docs/hardening/navop.html) · [Static + AI](docs/hardening/navop-with-ai.html) · [质量与费用](docs/hardening/semantic-results.json)
 
 ### v0.2.1 的 Advisory 判读
 
 [AnB 实测对照](docs/v0.2.1/comparison.md)记录了官方 HIGH 命中 Go Module Version、实际 import 与受影响 Package 不同的场景。JSON 保留每个 Scanner 的原始版本、Alias、Severity 和证据来源。Effective Exposure 可以为 UNDETERMINED。函数入口访问数、未解析调用、Unsupported Constructs 和预算耗尽分别报告。Scorecard 分别记录进程执行与单项检查状态，全为无分值检查时覆盖状态为 SKIPPED。Synthetic Secret 分类要求测试上下文和内容证据，不调用第三方服务验证凭据。
+
+使用 `repoaudit --version` 核对安装版本，`scan --progress` 显示获取与扫描阶段。公开 GitHub Repository 默认匿名访问。显式设置 `GITHUB_TOKEN` 后仅对 GitHub API 启用认证，先检查 Repository 可见性，再解析 Revision。按 SHA 下载 Archive 始终使用匿名请求。Redirect 与环境 Proxy 默认禁用。瞬态错误最多重试两次，受统一时间与下载预算限制。可选 Metadata 的失败原因保存在 `metadata.http_failures`。每次生成报告请选择新路径。
 
 ## 快速开始
 

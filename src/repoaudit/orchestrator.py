@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from importlib.metadata import version
 
 from .acquisition import acquire
 from .advisories import correlate, exposure
@@ -22,15 +23,13 @@ async def audit(
     preview_ai: bool = False,
     progress: Callable[[str], None] | None = None,
 ) -> Report:
-    if progress:
-        progress("Acquiring source snapshot")
-    s = acquire(target, ref, offline)
+    s = acquire(target, ref, offline, progress)
     settings = {
         "level": level,
         "offline": offline,
         "no_ai": no_ai,
         "preview_ai": preview_ai,
-        "engine": "0.2.1",
+        "engine": version("repoaudit"),
         **c.model_dump(),
     }
     if progress:
@@ -39,7 +38,7 @@ async def audit(
         r = analyze(s, level, cache)
     r.configuration.update(settings)
     if progress:
-        progress("Running configured isolated scanners")
+        progress("[4/5] Running security scanners")
     await scanners(s, r, c, level != "quick")
     r.findings = correlate(
         sorted(r.findings, key=lambda f: (f.id, f.evidence.file, f.evidence.line))

@@ -3,6 +3,7 @@ import html
 import json
 from collections import Counter
 from collections.abc import Sequence
+from importlib.metadata import version
 from urllib.parse import quote
 
 from rich.console import Console
@@ -261,7 +262,12 @@ def render(r: Report, fmt: str) -> str:
                 "version": "2.1.0",
                 "runs": [
                     {
-                        "tool": {"driver": {"name": "RepoAudit", "version": "0.2.1"}},
+                        "tool": {
+                            "driver": {
+                                "name": "RepoAudit",
+                                "version": version("repoaudit"),
+                            }
+                        },
                         "results": results,
                         "properties": obj,
                     }
