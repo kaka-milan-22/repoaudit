@@ -16,6 +16,7 @@ Category = Literal[
     "Access Control",
     "Privacy",
     "Known Vulnerability",
+    "Scanner Finding",
 ]
 Level = Literal["quick", "standard", "deep"]
 

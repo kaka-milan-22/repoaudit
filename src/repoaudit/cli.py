@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import urlsplit
 
 import httpx
@@ -142,6 +143,12 @@ def scan(
     preview_ai: bool = typer.Option(
         False, help="Preview redacted evidence locally without contacting a model."
     ),
+    codeql_sarif: Annotated[
+        Path | None,
+        typer.Option(
+            help="Import a local CodeQL SARIF 2.1.0 report against the acquired snapshot."
+        ),
+    ] = None,
     official_scanners: bool = False,
     progress: bool = False,
     format: Format = Format.terminal,
@@ -201,6 +208,7 @@ def scan(
                     c,
                     preview_ai,
                     (lambda stage: typer.echo(stage, err=True)) if progress else None,
+                    codeql_sarif=codeql_sarif,
                 )
             )
         if progress:

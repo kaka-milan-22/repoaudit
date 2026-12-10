@@ -1,9 +1,11 @@
 from collections.abc import Callable
 from importlib.metadata import version
+from pathlib import Path
 
 from .acquisition import acquire
 from .advisories import correlate, exposure
 from .analysis import analyze
+from .codeql_sarif import import_codeql
 from .config import Config
 from .coverage import finalize, separate_capabilities
 from .models import Check, Level, Report
@@ -22,6 +24,7 @@ async def audit(
     c: Config,
     preview_ai: bool = False,
     progress: Callable[[str], None] | None = None,
+    codeql_sarif: Path | None = None,
 ) -> Report:
     s = acquire(target, ref, offline, progress)
     settings = {
@@ -49,6 +52,8 @@ async def audit(
         progress("Validating evidence and preparing report")
     await review(s, r, c, level != "quick" and not no_ai and not offline, preview_ai)
     r.findings = list({key(f): f for f in r.findings}.values())
+    if codeql_sarif is not None:
+        import_codeql(codeql_sarif, s, r)
     r.findings.sort(key=lambda f: (f.evidence.file, f.evidence.line, f.id))
     r.checks.sort(key=lambda c: c.name)
     r.limitations = [

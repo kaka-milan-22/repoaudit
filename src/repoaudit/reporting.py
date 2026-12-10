@@ -4,6 +4,7 @@ import json
 from collections import Counter
 from collections.abc import Sequence
 from importlib.metadata import version
+from typing import Any
 from urllib.parse import quote
 
 from rich.console import Console
@@ -24,6 +25,8 @@ def key(f: Finding) -> tuple[str, str, str]:
         )
     if f.verification and f.supporting_evidence:
         identity += f" {f.classification_basis} {f.evidence.line}"
+    if f.id.startswith("CodeQL/") and f.scanner_evidence:
+        identity += " " + str(f.scanner_evidence[0].get("identity", ""))
     return identity, f.evidence.file, f.evidence.digest
 
 
@@ -222,6 +225,24 @@ def display_section(value: object) -> str:
     return json.dumps(value, ensure_ascii=True, indent=2)
 
 
+def codeql_path_text(flows: list[dict[str, Any]]) -> str:
+    paths = []
+    for i, flow in enumerate(flows, 1):
+        for j, thread in enumerate(flow["threadFlows"], 1):
+            steps = []
+            for step in thread["locations"]:
+                point = step.get("evidence")
+                if point is None:
+                    steps.append("unmapped step")
+                    continue
+                where = f"{point['file']}:{point['line']}"
+                if point["start_column"] is not None:
+                    where += f":{point['start_column']}"
+                steps.append(f"{step['role']} {where}")
+            paths.append(f"Path {i}.{j}: " + " → ".join(steps))
+    return " | ".join(paths) or "Incomplete evidence: no codeFlow"
+
+
 def render(r: Report, fmt: str) -> str:
     r = sanitized(r)
     obj = r.model_dump(mode="json")
@@ -318,6 +339,41 @@ def render(r: Report, fmt: str) -> str:
                 )
             ],
         )
+        imported = [
+            (
+                f.id,
+                str(row["rule_id"]),
+                str(row["version"]),
+                str(row["level"]),
+                f"{f.evidence.file}:{f.evidence.line}",
+                codeql_path_text(flows),
+                ", ".join(gaps) or "—",
+            )
+            for f in r.findings
+            for row in f.scanner_evidence
+            if row.get("scanner") == "CodeQL"
+            and isinstance(flows := row.get("codeFlows"), list)
+            and isinstance(gaps := row.get("evidence_gaps"), list)
+        ]
+        codeql_table = (
+            (
+                "<h2>Imported CodeQL evidence</h2>"
+                + table(
+                    (
+                        "Finding",
+                        "Rule",
+                        "Version",
+                        "Level",
+                        "Location",
+                        "Ordered paths",
+                        "Evidence gaps",
+                    ),
+                    imported,
+                )
+            )
+            if imported
+            else ""
+        )
         go_rows = [
             (
                 str(e.get("canonical_advisory")),
@@ -410,6 +466,7 @@ def render(r: Report, fmt: str) -> str:
             + go_table
             + "<h2>Source-to-sink evidence</h2>"
             + flows
+            + codeql_table
             + "<h2>Check coverage</h2>"
             + coverage
             + "<h2>Coverage by dimension</h2>"
