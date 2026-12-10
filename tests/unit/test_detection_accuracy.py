@@ -427,3 +427,41 @@ function render(useFragment) {
 """
     report = analyze(Snapshot("case", files={"view.tsx": source}), "standard")
     assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)
+
+
+def test_browser_string_transforms_preserve_only_modeled_sources():
+    source = """const raw = document.location.href;
+document.write(raw.valueOf());
+document.write(raw.sup());
+document.write(raw.toUpperCase());
+document.write(raw.trimLeft());
+document.write(String(raw));
+document.write(raw.charCodeAt(0));
+document.write(escape(raw));
+document.write(String.fromCharCode(raw));
+document.write('fixed'.toUpperCase(raw));
+document.write(String('fixed'));
+"""
+    report = analyze(Snapshot("case", files={"view.js": source}), "standard")
+    hits = [f for f in report.findings if f.id == "RA-DOM-CONTEXT"]
+    assert {f.evidence.line for f in hits} == {2, 3, 4, 5, 6}
+    assert all(
+        any(
+            e.line == 1 and e.indicator == "browser-controlled value"
+            for e in f.supporting_evidence
+        )
+        for f in hits
+    )
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import String from './local'; document.write(String(location.hash));",
+        "function view(String) { document.write(String(location.hash)); }",
+        "const {String} = helpers; document.write(String(location.hash));",
+    ],
+)
+def test_browser_string_conversion_requires_global_binding(source):
+    report = analyze(Snapshot("case", files={"view.js": source}), "standard")
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)

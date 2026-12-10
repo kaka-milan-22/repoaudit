@@ -147,6 +147,7 @@ class Inspector:
             )
             self.js_targets: dict[str, Node] = {}
             declarations: dict[str, list[Node]] = {}
+            self.js_string_shadowed = False
             for item in nodes(root):
                 if item.type in {"function_declaration", "variable_declarator"}:
                     binding_node = field(item, "name")
@@ -175,8 +176,34 @@ class Inspector:
                     )
                     if names:
                         for ident in nodes(names):
-                            if ident.type == "identifier":
+                            if ident.type in {
+                                "identifier",
+                                "shorthand_property_identifier_pattern",
+                            }:
                                 declarations.setdefault(text(ident), []).append(ident)
+                elif item.type in {
+                    "import_clause",
+                    "catch_clause",
+                    "class_declaration",
+                }:
+                    shadow_binding = (
+                        field(item, "name")
+                        if item.type == "class_declaration"
+                        else field(item, "parameter")
+                        if item.type == "catch_clause"
+                        else item
+                    )
+                    if shadow_binding and any(
+                        part.type
+                        in {
+                            "identifier",
+                            "type_identifier",
+                            "shorthand_property_identifier_pattern",
+                        }
+                        and text(part) == "String"
+                        for part in nodes(shadow_binding)
+                    ):
+                        self.js_string_shadowed = True
             self.js_bound_names = declarations.keys()
             self.js_relay_imports: dict[str, str] = {}
             for statement in root.named_children:
@@ -563,10 +590,24 @@ class Inspector:
                 and args.named_children
             ):
                 return self.js_value(args.named_children[0], env, funcs, depth + 1)
+            if (
+                fn == "String"
+                and call.type == "identifier"
+                and fn not in self.js_bound_names
+                and not self.js_string_shadowed
+                and (args := field(n, "arguments"))
+            ):
+                values = [arg for arg in args.named_children if arg.type != "comment"]
+                if len(values) == 1:
+                    return self.js_value(values[0], env, funcs, depth + 1)
             if call.type == "member_expression" and text(field(call, "property")) in {
                 "json",
                 "text",
                 "trim",
+                "trimLeft",
+                "valueOf",
+                "sup",
+                "toUpperCase",
                 "substring",
                 "slice",
                 "toString",
