@@ -1,6 +1,8 @@
 # Release notes
 
-## v0.2.6 (source preparation)
+## v0.2.6
+
+[Release notes, benchmark outcomes and next-version roadmap](docs/v0.2.6/release-notes.md)
 
 Add static evidence for untrusted values in HTML execution contexts, credential-bearing Go HTTP errors and nonexclusive temporary storage operations. Preserve partial paths and distinguish unresolved markup capabilities. The dependency assessment records scanner completion and advisory scope. Shell evidence can disclose a standard path category without disclosing the service basename.
 
