@@ -1,4 +1,5 @@
 import json
+import re
 
 import httpx
 import pytest
@@ -67,7 +68,8 @@ def test_static_and_preview_do_not_send(configured, flags):
 def test_conflicts(configured, flags, message):
     _, requests = configured
     result = run(*flags)
-    assert result.exit_code == 2 and message in result.output and not requests
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert result.exit_code == 2 and message in plain and not requests
 
 
 def test_unconfigured():
