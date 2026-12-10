@@ -465,3 +465,235 @@ document.write(String('fixed'));
 def test_browser_string_conversion_requires_global_binding(source):
     report = analyze(Snapshot("case", files={"view.js": source}), "standard")
     assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)
+
+
+@pytest.mark.parametrize(
+    "name,source,lines",
+    [
+        (
+            "view.js",
+            """this.addEventListener('message', function({data, origin}) {
+    document.write(data);
+    document.write(origin);
+});
+this.addEventListener('message', ({data: payload}) => document.write(payload));
+""",
+            {2, 5},
+        ),
+        (
+            "view.html",
+            "<script>this.addEventListener('message', ({data}) => node.innerHTML = data);</script>",
+            {1},
+        ),
+        (
+            "view.html",
+            """<script type="module">this.addEventListener('message', ({data}) => document.write(data));</script>""",
+            set(),
+        ),
+        (
+            "view.js",
+            "export {}; this.addEventListener('message', ({data}) => document.write(data));",
+            set(),
+        ),
+        (
+            "view.js",
+            "module.exports = {}; this.addEventListener('message', ({data}) => document.write(data));",
+            set(),
+        ),
+        (
+            "view.js",
+            "this.addEventListener('message', ({data}) => node.innerHTML = data);",
+            set(),
+        ),
+        (
+            "view.js",
+            "function attach() { this.addEventListener('message', ({data}) => document.write(data)); }",
+            set(),
+        ),
+        (
+            "view.js",
+            """window.onmessage = e => {
+    if (e.origin !== "https://example.invalid") return;
+    document.write(e.data);
+};
+window.onmessage = e => {
+    if (trustedOrigins.includes(e.origin)) document.write(e.data);
+};
+function unbound({data}) { document.write(data); }
+window.addEventListener('message', unbound.bind(null, {}));
+""",
+            set(),
+        ),
+    ],
+)
+def test_browser_global_message_data_binding(name, source, lines):
+    report = analyze(Snapshot("case", files={name: source}), "standard")
+    hits = [finding for finding in report.findings if finding.id == "RA-DOM-CONTEXT"]
+    assert {finding.evidence.line for finding in hits} == lines
+    assert all(
+        any(e.indicator == "browser message data" for e in finding.supporting_evidence)
+        for finding in hits
+    )
+
+
+def test_bound_message_event_uses_only_unbound_slot():
+    source = """function install() {
+    function handler(first, second, /* event */ {data: payload}, extra) {
+        document.write(first.data);
+        document.write(second.data);
+        document.write(payload);
+        document.write(extra.data);
+    }
+    window.addEventListener('message', handler.bind(null, /* static */ {data:'fixed'}, [1]));
+}"""
+    hits = [
+        f
+        for f in analyze(Snapshot("case", files={"a.js": source}), "standard").findings
+        if f.id == "RA-DOM-CONTEXT"
+    ]
+    assert [f.evidence.line for f in hits] == [5]
+    assert {(e.line, e.indicator) for e in hits[0].supporting_evidence} >= {
+        (8, "browser message data"),
+        (2, "callback parameter"),
+    }
+
+
+@pytest.mark.parametrize(
+    "argument", ["value", "...items", "{data: getValue()}", "[...values]"]
+)
+def test_dynamic_message_bind_is_unknown(argument):
+    source = f"""function handler(x, event) {{ document.write(event.data); }}
+window.addEventListener('message', handler.bind(null, {argument}));"""
+    report = analyze(Snapshot("case", files={"a.js": source}), "standard")
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "handler = replace;",
+        "function shadow(handler) {}",
+        "function elsewhere() { function handler() {} }",
+    ],
+)
+def test_ambiguous_message_handler_is_unknown(prefix):
+    source = (
+        prefix
+        + """
+function handler(event) { document.write(event.data); }
+window.addEventListener('message', handler.bind(null));"""
+    )
+    report = analyze(Snapshot("case", files={"a.js": source}), "standard")
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)
+
+
+@pytest.mark.parametrize(
+    "prefix,expected",
+    [
+        ("import {fetchQuery as query} from 'react-relay';", {3}),
+        ("import {fetchQuery as query} from 'other';", set()),
+        ("import type {fetchQuery as query} from 'react-relay';", set()),
+        ("function query() { return local; }", set()),
+        (
+            "import {fetchQuery as query} from 'react-relay'; function scope(query) {",
+            set(),
+        ),
+    ],
+)
+def test_only_relay_next_response_is_external(prefix, expected):
+    source = (
+        prefix
+        + """
+query(env, q).subscribe({
+    next(data, extra) { document.write(data.user);
+        document.write(extra.user); },
+    error(err) { document.write(err.user); },
+    complete(result) { document.write(result.user); }
+});
+local.subscribe({next(data) { document.write(data.user); }});
+query(env, q).subscribe({next(data) { document.write(data.user); }, ...other});
+document.write(query(env, q));"""
+        + ("}" if prefix.endswith("{") else "")
+    )
+    report = analyze(Snapshot("case", files={"a.tsx": source}), "standard")
+    hits = [f for f in report.findings if f.id == "RA-DOM-CONTEXT"]
+    assert {f.evidence.line for f in hits} == expected
+    for hit in hits:
+        assert {(e.line, e.indicator) for e in hit.supporting_evidence} >= {
+            (2, "Relay response data"),
+            (3, "next response parameter"),
+        }
+
+
+def test_global_this_message_rejects_untrusted_origin():
+    source = """this.addEventListener('message', e => {
+    if (e.origin !== 'https://trusted.example') return;
+    document.write(e.data);
+});"""
+    report = analyze(Snapshot("case", files={"guard.js": source}), "standard")
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)
+
+
+@pytest.mark.parametrize(
+    "body,lines",
+    [
+        ("if (e.origin !== 'null') return;\ndocument.write(e.data);", {3}),
+        (
+            "if (e.origin !== 'https://trusted.example') return;\nwindow.addEventListener('message', other => document.write(other.data));",
+            {3},
+        ),
+        ("document.write(e.data);", {2}),
+        (
+            "document.write(e.data);\nif (e.origin !== 'https://trusted.example') return;\ndocument.write(e.data);",
+            {2},
+        ),
+        (
+            "if (other.origin !== 'https://trusted.example') return;\ndocument.write(e.data);",
+            {3},
+        ),
+        (
+            "if (enabled) { if (e.origin !== 'https://trusted.example') return; }\ndocument.write(e.data);",
+            {3},
+        ),
+        (
+            "if (e.origin != 'https://trusted.example') return;\ndocument.write(e.data);",
+            {3},
+        ),
+        ("if (e.origin !== configuredOrigin) return;\ndocument.write(e.data);", {3}),
+        (
+            "if (e.origin !== 'https://trusted.example') { if (enabled) return; }\ndocument.write(e.data);",
+            {3},
+        ),
+        (
+            "if (e.origin !== 'https://trusted.example') return document.write(e.data);\ndocument.write(e.data);",
+            {2},
+        ),
+        (
+            "e = other;\nif (e.origin !== 'https://trusted.example') return;\ndocument.write(e.data);",
+            {4},
+        ),
+        (
+            "if ('https://trusted.example' !== e.origin) { return; }\nif (enabled) document.write(e.data);\ndocument.write(location.hash);",
+            {4},
+        ),
+    ],
+)
+def test_message_origin_guard_scope(body, lines):
+    source = f"this.addEventListener('message', e => {{\n{body}\n}});"
+    report = analyze(Snapshot("case", files={"guard.js": source}), "standard")
+    hits = [f for f in report.findings if f.id == "RA-DOM-CONTEXT"]
+    assert {f.evidence.line for f in hits} == lines
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        """function sibling() { function handler(e) { document.write(e.data); } }
+window.addEventListener('message', handler.bind(null));""",
+        """function handler(e) { document.write(e.data); }
+function install(window) { window.addEventListener('message', handler.bind(null)); }""",
+    ],
+)
+def test_bound_message_requires_visible_handler_and_browser_window(source):
+    report = analyze(Snapshot("case", files={"a.js": source}), "standard")
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)

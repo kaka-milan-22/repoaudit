@@ -15,6 +15,7 @@ from .models import Category, Evidence, Finding, Report
 
 RELAY_RETURNS = {
     "react-relay": {
+        "fetchQuery": "observable",
         "useFragment": "value",
         "useLazyLoadQuery": "value",
         "usePreloadedQuery": "value",
@@ -51,6 +52,122 @@ def nodes(n: Node) -> Iterator[Node]:
         item = stack.pop()
         yield item
         stack.extend(reversed(item.named_children))
+
+
+def js_static_argument(n: Node, depth: int = 0) -> bool:
+    if depth > 16 or n.has_error:
+        return False
+    if n.type in {"null", "true", "false", "number", "string"}:
+        return True
+    if n.type == "array":
+        return all(
+            js_static_argument(c, depth + 1)
+            for c in n.named_children
+            if c.type != "comment"
+        )
+    if n.type == "object":
+        return all(
+            prop.type == "pair"
+            and (key := field(prop, "key")) is not None
+            and key.type in {"property_identifier", "string", "number"}
+            and (value := field(prop, "value")) is not None
+            and js_static_argument(value, depth + 1)
+            for prop in n.named_children
+            if prop.type != "comment"
+        )
+    return False
+
+
+def js_message_origin_guard(body: Node, param: Node) -> Node | None:
+    """Find a callback-level early exit whose fallthrough checks this event."""
+    if body.type != "statement_block" or body.has_error:
+        return None
+    for stmt in body.named_children:
+        if stmt.type != "if_statement" or field(stmt, "alternative"):
+            continue
+        condition, exit_stmt = field(stmt, "condition"), field(stmt, "consequence")
+        while condition and condition.type == "parenthesized_expression":
+            condition = next(
+                (c for c in condition.named_children if c.type != "comment"), None
+            )
+        if (
+            not condition
+            or condition.type != "binary_expression"
+            or text(field(condition, "operator")) != "!=="
+        ):
+            continue
+        member, literal = field(condition, "left"), field(condition, "right")
+        if member and member.type == "string":
+            member, literal = literal, member
+        if (
+            not member
+            or member.type != "member_expression"
+            or not literal
+            or literal.type != "string"
+        ):
+            continue
+        # Opaque origins share the value "null". Keep uncertain spellings conservative.
+        if literal.text in {b'"null"', b"'null'"} or any(
+            c.type == "escape_sequence" for c in literal.named_children
+        ):
+            continue
+        obj = field(member, "object")
+        if (
+            not obj
+            or obj.type != "identifier"
+            or obj.text != param.text
+            or text(field(member, "property")) != "origin"
+        ):
+            continue
+        if exit_stmt and exit_stmt.type == "statement_block":
+            children = [c for c in exit_stmt.named_children if c.type != "comment"]
+            exit_stmt = children[0] if len(children) == 1 else None
+        if exit_stmt and exit_stmt.type == "return_statement":
+            break
+    else:
+        return None
+
+    # Accept only direct event property reads; rebinding, shadowing or escape
+    # makes identity uncertain. Include the signature (duplicate/default bindings).
+    callback = body.parent
+    if not callback:
+        return None
+    for ref in nodes(callback):
+        if ref.type == "with_statement":
+            return None
+        if ref.type not in {
+            "identifier",
+            "shorthand_property_identifier",
+            "shorthand_property_identifier_pattern",
+        }:
+            continue
+        if ref.text in {b"eval", b"arguments"}:
+            return None
+        if ref == param or ref.text != param.text:
+            continue
+        access = ref.parent
+        if (
+            not access
+            or access.type != "member_expression"
+            or field(access, "object") != ref
+            or text(field(access, "property")) not in {"origin", "data"}
+        ):
+            return None
+        use = access.parent
+        if use and (
+            (
+                use.type
+                in {
+                    "assignment_expression",
+                    "augmented_assignment_expression",
+                    "for_in_statement",
+                }
+                and field(use, "left") == access
+            )
+            or use.type in {"update_expression", "unary_expression"}
+        ):
+            return None
+    return stmt
 
 
 class Inspector:
@@ -123,17 +240,17 @@ class Inspector:
         # Treat script contents as text. The HTML document is never loaded into a browser.
         slices = (
             (
-                (m.start(1), m[1])
+                (m.start(2), m[2], m[1])
                 for m in re.finditer(
-                    r"<script\b[^>]*>(.*?)</script\s*>",
+                    r"<script\b([^>]*)>(.*?)</script\s*>",
                     source,
                     re.IGNORECASE | re.DOTALL,
                 )
             )
             if ext in {".html", ".htm"}
-            else [(0, source)]
+            else [(0, source, None)]
         )
-        for start, script in slices:
+        for start, script, attributes in slices:
             if not re.search(
                 r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|setAttribute|\.href|dangerouslySetInnerHTML",
                 script,
@@ -148,7 +265,42 @@ class Inspector:
             self.js_targets: dict[str, Node] = {}
             declarations: dict[str, list[Node]] = {}
             self.js_string_shadowed = False
+            self.js_bind_targets: dict[str, tuple[Node, Node]] = {}
+            uncertain_names: set[str] = set()
+            imported_names: set[str] = set()
             for item in nodes(root):
+                if item.type in {
+                    "catch_clause",
+                    "class_declaration",
+                    "function_expression",
+                    "import_clause",
+                    "augmented_assignment_expression",
+                    "update_expression",
+                    "for_in_statement",
+                    "class",
+                }:
+                    binding = (
+                        field(item, "parameter")
+                        or field(item, "name")
+                        or field(item, "left")
+                        or field(item, "argument")
+                    )
+                    if binding or item.type == "import_clause":
+                        names_set = (
+                            imported_names
+                            if item.type == "import_clause"
+                            else uncertain_names
+                        )
+                        names_set.update(
+                            text(part)
+                            for part in nodes(binding or item)
+                            if part.type
+                            in {
+                                "identifier",
+                                "type_identifier",
+                                "shorthand_property_identifier_pattern",
+                            }
+                        )
                 if item.type in {"function_declaration", "variable_declarator"}:
                     binding_node = field(item, "name")
                     declarations.setdefault(text(binding_node), []).append(item)
@@ -204,6 +356,17 @@ class Inspector:
                         for part in nodes(shadow_binding)
                     ):
                         self.js_string_shadowed = True
+            # The existing name index also includes receivers of property writes.
+            self.js_window_shadowed = "window" in (
+                uncertain_names | imported_names
+            ) or any(
+                not (
+                    decl.parent
+                    and decl.parent.type == "member_expression"
+                    and field(decl.parent, "object") == decl
+                )
+                for decl in declarations.get("window", [])
+            )
             self.js_bound_names = declarations.keys()
             self.js_relay_imports: dict[str, str] = {}
             for statement in root.named_children:
@@ -222,7 +385,11 @@ class Inspector:
                         continue
                     imported = text(field(specifier, "name"))
                     local = text(field(specifier, "alias")) or imported
-                    if imported in exports and local not in declarations:
+                    if (
+                        imported in exports
+                        and local not in declarations
+                        and (imported != "fetchQuery" or local not in uncertain_names)
+                    ):
                         self.js_relay_imports[local] = exports[imported]
             for name, defs in declarations.items():
                 if len(defs) != 1:
@@ -241,8 +408,37 @@ class Inspector:
                     parent = parent.parent
                 if parent and parent.type == "export_statement":
                     parent = parent.parent
+                if (
+                    name not in uncertain_names
+                    and name not in imported_names
+                    and parent
+                    and parent.type in {"program", "statement_block"}
+                    and target
+                    and target.type in JS_FUNCTIONS
+                ):
+                    self.js_bind_targets[name] = (parent, target)
                 if parent == root and target and target.type in JS_FUNCTIONS:
                     self.js_targets[name] = target
+            module_syntax = any(
+                child.type in {"import_statement", "export_statement"}
+                for child in root.named_children
+            ) or re.search(r"\b(?:require\s*\(|module\s*\.|exports\s*\.)", script)
+            if attributes is not None:
+                # Only an inline script with no attributes is handled here.
+                browser_script = not attributes.strip()
+            else:
+                # A standalone JS file needs a browser DOM signal as well.
+                browser_script = (
+                    ext == ".js"
+                    and "document" not in declarations
+                    and any(
+                        node.type == "call_expression"
+                        and text(field(node, "function"))
+                        in {"document.write", "document.writeln"}
+                        for node in nodes(root)
+                    )
+                )
+            self.js_global_this = bool(browser_script and not module_syntax)
             self.js_active: set[int] = set()
             self.js_calls = 0
             self.js_visits = 0
@@ -255,23 +451,68 @@ class Inspector:
         args = field(call, "arguments")
         if not callee or not args:
             return None
-        values = args.named_children
+        values = [a for a in args.named_children if a.type != "comment"]
         target = (
             self.js_targets.get(text(callee)) if callee.type == "identifier" else None
         )
         if callee.type == "parenthesized_expression" and callee.named_children:
             target = callee.named_children[0]
         event = (
-            text(callee) == "window.addEventListener"
+            (
+                text(callee) == "window.addEventListener"
+                or (
+                    self.js_global_this
+                    and text(callee) == "this.addEventListener"
+                    and (statement := call.parent) is not None
+                    and statement.type == "expression_statement"
+                    and statement.parent is not None
+                    and statement.parent.type == "program"
+                )
+            )
             and len(values) >= 2
             and text(values[0]) in {'"message"', "'message'"}
         )
+        event_index = 0
         if event:
             target = (
                 self.js_targets.get(text(values[1]))
                 if values[1].type == "identifier"
                 else values[1]
             )
+            if target and target.type == "call_expression":
+                method = field(target, "function")
+                bound = field(target, "arguments")
+                if not method or text(field(method, "property")) != "bind" or not bound:
+                    return None
+                handler = field(method, "object")
+                bound_target = self.js_bind_targets.get(text(handler))
+                if (
+                    not handler
+                    or handler.type != "identifier"
+                    or not bound_target
+                    or (
+                        text(callee) == "window.addEventListener"
+                        and self.js_window_shadowed
+                    )
+                ):
+                    return None
+                scope, target = bound_target
+                ancestor: Node | None = call
+                while ancestor and ancestor != scope:
+                    ancestor = ancestor.parent
+                bound_args = [a for a in bound.named_children if a.type != "comment"]
+                if (
+                    (
+                        target.type != "function_declaration"
+                        and target.end_byte > call.start_byte
+                    )
+                    or not ancestor
+                    or not bound_args
+                    or bound_args[0].type != "null"
+                    or not all(js_static_argument(a) for a in bound_args[1:])
+                ):
+                    return None
+                event_index = len(bound_args) - 1
         if (
             not target
             or target.type not in JS_FUNCTIONS
@@ -285,21 +526,42 @@ class Inspector:
         self.js_active.add(target.start_byte)
         try:
             local: dict[str, Trace] = {}
+            message_param: Node | None = None
             params = field(target, "parameters") or field(target, "parameter")
             for index, param in enumerate(
-                ([params] if params.type == "identifier" else params.named_children)
+                (
+                    [params]
+                    if params.type == "identifier"
+                    else [p for p in params.named_children if p.type != "comment"]
+                )
                 if params
                 else []
             ):
                 pattern = field(param, "pattern") or param
                 if event:
-                    if index == 0 and pattern.type == "identifier":
-                        local[text(pattern) + ".data"] = Trace(
-                            (
-                                (self.row(call), "browser message data"),
-                                (self.row(param), "callback parameter"),
+                    if index == event_index:
+                        names: list[str] = []
+                        if pattern.type == "identifier":
+                            message_param = pattern
+                            names.append(text(pattern) + ".data")
+                        elif pattern.type == "object_pattern":
+                            for prop in pattern.named_children:
+                                if (
+                                    prop.type == "shorthand_property_identifier_pattern"
+                                    and text(prop) == "data"
+                                ):
+                                    names.append("data")
+                                elif text(field(prop, "key")) == "data":
+                                    binding = field(prop, "value")
+                                    if binding and binding.type == "identifier":
+                                        names.append(text(binding))
+                        for name in names:
+                            local[name] = Trace(
+                                (
+                                    (self.row(call), "browser message data"),
+                                    (self.row(param), "callback parameter"),
+                                )
                             )
-                        )
                     continue
                 if index >= len(values):
                     break
@@ -328,7 +590,20 @@ class Inspector:
                 return None
             returned: list[Trace] = []
             if body.type == "statement_block":
-                self.js_visit(body, local, funcs, returned, depth + 1)
+                guard = (
+                    js_message_origin_guard(body, message_param)
+                    if message_param
+                    else None
+                )
+                if guard and message_param:
+                    # A direct sibling after the guard is reached only on fallthrough.
+                    # Visit the rejecting arm with the original evidence still live.
+                    for stmt in body.named_children:
+                        self.js_visit(stmt, local, funcs, returned, depth + 2)
+                        if stmt == guard:
+                            local.pop(text(message_param) + ".data", None)
+                else:
+                    self.js_visit(body, local, funcs, returned, depth + 1)
             else:
                 self.js_visit(body, local, funcs, returned, depth + 1)
                 if trace := self.js_value(body, local, funcs, depth + 1):
@@ -336,6 +611,62 @@ class Inspector:
             return returned[0].via(self.row(call), "call result") if returned else None
         finally:
             self.js_active.remove(target.start_byte)
+
+    def js_relay_next(self, callback: Node) -> Trace | None:
+        prop = (
+            callback.parent
+            if callback.parent and callback.parent.type == "pair"
+            else callback
+        )
+        key = field(prop, "key") or field(prop, "name")
+        observer = prop.parent
+        if (
+            not key
+            or key.type != "property_identifier"
+            or text(key) != "next"
+            or not observer
+            or observer.type != "object"
+        ):
+            return None
+        if prop == callback and (
+            callback.type != "method_definition"
+            or any(c.type in {"get", "set", "*"} for c in callback.children)
+        ):
+            return None
+        for other in observer.named_children:
+            if other == prop or other.type == "comment":
+                continue
+            other_key = field(other, "key") or field(other, "name") or other
+            if (
+                other_key.type
+                not in {"property_identifier", "shorthand_property_identifier"}
+                or text(other_key) == "next"
+            ):
+                return None
+        args = observer.parent
+        if (
+            not args
+            or args.type != "arguments"
+            or [a for a in args.named_children if a.type != "comment"] != [observer]
+        ):
+            return None
+        call = args.parent
+        method = field(call, "function") if call else None
+        if not method or text(field(method, "property")) != "subscribe":
+            return None
+        query = field(method, "object")
+        fn = (
+            field(query, "function")
+            if query and query.type == "call_expression"
+            else None
+        )
+        if (
+            not fn
+            or fn.type != "identifier"
+            or self.js_relay_imports.get(text(fn)) != "observable"
+        ):
+            return None
+        return Trace(((self.row(fn), RELAY_RESPONSE),))
 
     def js_visit(
         self,
@@ -358,6 +689,21 @@ class Inspector:
             "arrow_function",
         }:
             local: dict[str, Trace] = {}
+            if trace := self.js_relay_next(n):
+                params = field(n, "parameters")
+                first = (
+                    next(
+                        (p for p in params.named_children if p.type != "comment"), None
+                    )
+                    if params
+                    else field(n, "parameter")
+                )
+                if first:
+                    ident = field(first, "pattern") or first
+                    if ident.type == "identifier":
+                        local[text(ident)] = trace.via(
+                            self.row(ident), "next response parameter"
+                        )
             returned: list[Trace] = []
             body = field(n, "body")
             if body:
