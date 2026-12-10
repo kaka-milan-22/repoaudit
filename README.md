@@ -67,6 +67,16 @@ Missing configuration is NOT_AVAILABLE. Errors, unusable results and timeouts ar
 
 ## Optional semantic review
 
+The following CLI examples apply to `main` after the v0.2.2 release tag. Run `repoaudit config init` once and edit the printed config file. For official OpenAI set `provider = "openai"`, `endpoint = "https://api.openai.com/v1/chat/completions"`, your model and budget, and `allow_send = true`. Supply the API key through the `OPENAI_API_KEY` environment variable.
+
+```sh
+repoaudit scan TARGET                         # Static, including with a configured provider
+repoaudit scan TARGET --ai                    # Use the configured model and limits
+repoaudit scan TARGET --ai --model MODEL      # Use another model at the same endpoint
+```
+
+`--no-ai` explicitly selects the default static scan. `--ai` requires standard or deep mode and conflicts with `--no-ai` and `--offline`. With a USD cap, configure the alternate model's rates under `[model_pricing."MODEL"]` using `input_usd_per_million` and `output_usd_per_million`. All requests, including retries, share the configured limits.
+
 Create the config and set the provider, full API endpoint, model and consent. OpenAI-compatible and Ollama use the chat completions interface. Anthropic uses the Messages interface. A sample local configuration follows.
 
 ```toml

@@ -53,6 +53,16 @@ HIGH 或 CRITICAL 触发 HIGH_RISK，MEDIUM 触发 REVIEW_REQUIRED。缺少有�
 
 准备环境时运行 `uv run tools/prepare_scanners.py --images --trivy --osv`。运行 `repoaudit doctor --official-scanners` 核对本机镜像，再在 scan 加 `--official-scanners`。六个官方 Scanner 的 Registry、Digest 和数据库时间均有记录。扫描使用 non-root、禁网、只读容器；准备步骤可以独立更新离线数据库。用户提供的 Linux Scanner binary 也可按 SHA256 固定后放入容器执行。[Scanner 配置与实测](docs/scanner-integration.md)
 
+以下命令适用于 v0.2.2 Tag 之后的 `main`。首次运行 `repoaudit config init`，编辑输出路径中的配置文件。使用官方 OpenAI 时设置 `provider = "openai"`、`endpoint = "https://api.openai.com/v1/chat/completions"`、默认 Model、Budget 和 `allow_send = true`。API Key 通过环境变量 `OPENAI_API_KEY` 提供。
+
+```sh
+repoaudit scan TARGET                     # 纯静态扫描，包括已配置 Provider 的情况
+repoaudit scan TARGET --ai                # 使用已配置的 Model 和 Budget
+repoaudit scan TARGET --ai --model MODEL  # 仅覆盖本次扫描的 Model
+```
+
+`--no-ai` 保留为显式静态模式。`--ai` 支持 standard 和 deep，与 `--no-ai`、`--offline` 互斥。启用 USD 上限时，切换 Model 需要先在 `[model_pricing."MODEL"]` 下为该模型配置 `input_usd_per_million`、`output_usd_per_million`。重试与首次请求共用 Budget。
+
 配置与 SQLite 默认在 `~/.repoaudit/`，可通过 REPOAUDIT_HOME 选择可信目录。配置文件支持 provider、endpoint、model、allow_send、timeout、max_tokens、candidates、concurrency、token_budget、disabled_scanners 和 scanner_images。OpenAI、Anthropic、OpenAI-compatible 和 Ollama 协议均有 Adapter。endpoint 填完整 API 路径，Key 经 OPENAI_API_KEY 或 ANTHROPIC_API_KEY 提供。自定义 endpoint 使用 REPOAUDIT_PROVIDER_KEY；Ollama 限制为 loopback。
 
 ```toml

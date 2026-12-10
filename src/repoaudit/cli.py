@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import typer
@@ -17,7 +18,7 @@ from pydantic import ValidationError
 from rich.console import Console
 
 from . import storage
-from .config import load, private_state, separate_state
+from .config import Config, load, private_state, separate_state
 from .github_http import AcquisitionError
 from .models import Report
 from .orchestrator import audit
@@ -73,20 +74,79 @@ def deadline() -> Iterator[None]:
         signal.signal(signal.SIGALRM, previous)
 
 
+def review_config(config: Config, model: str | None) -> Config:
+    if config.provider == "disabled":
+        raise typer.BadParameter(
+            "AI provider is not configured. Run 'repoaudit config init', then edit "
+            "config.toml and set provider, endpoint, model, budget and allow_send."
+        )
+    if not config.allow_send:
+        raise typer.BadParameter(
+            "AI sending is disabled. Review the configured endpoint and set allow_send = true in config.toml."
+        )
+    if model is None or model == config.model:
+        return config
+    if not model.strip() or model != model.strip() or not model.isprintable():
+        raise typer.BadParameter(
+            "Expected a non-empty model identifier.", param_hint="--model"
+        )
+    pricing = config.model_pricing.get(model)
+    if config.cost_budget_usd is not None and pricing is None:
+        raise typer.BadParameter(
+            "Set model_pricing for this model in config.toml before using it with cost_budget_usd.",
+            param_hint="--model",
+        )
+    return config.model_copy(
+        update={
+            "model": model,
+            "input_usd_per_million": pricing.input_usd_per_million if pricing else None,
+            "output_usd_per_million": pricing.output_usd_per_million
+            if pricing
+            else None,
+        }
+    )
+
+
 @app.command()
 def scan(
     target: str,
     ref: str | None = None,
     level: ScanLevel = ScanLevel.standard,
-    no_ai: bool = typer.Option(False, "--no-ai"),
-    offline: bool = False,
-    preview_ai: bool = False,
+    ai: bool = typer.Option(
+        False,
+        "--ai",
+        help="Enable experimental AI Review for this scan using the authorized provider and budget.",
+    ),
+    no_ai: bool = typer.Option(
+        False,
+        "--no-ai",
+        help="Run a static scan (the default). Mutually exclusive with --ai.",
+    ),
+    model: str | None = typer.Option(
+        None,
+        "--model",
+        help="Override the model for this --ai scan at the configured endpoint.",
+    ),
+    offline: bool = typer.Option(
+        False, help="Scan local source without network access. Incompatible with --ai."
+    ),
+    preview_ai: bool = typer.Option(
+        False, help="Preview redacted evidence locally without contacting a model."
+    ),
     official_scanners: bool = False,
     progress: bool = False,
     format: Format = Format.terminal,
     output: Path | None = None,
 ) -> None:
     """Inspect source without installing or running the target."""
+    if ai and no_ai:
+        raise typer.BadParameter("--ai and --no-ai cannot be used together.")
+    if model is not None and not ai:
+        raise typer.BadParameter("--model requires --ai.")
+    if ai and offline:
+        raise typer.BadParameter("--ai and --offline cannot be used together.")
+    if ai and level == ScanLevel.quick:
+        raise typer.BadParameter("--ai requires --level standard or deep.")
     try:
         if output:
             fmt = "json" if format == Format.terminal else format.value
@@ -96,15 +156,27 @@ def scan(
             if os.path.lexists(output):
                 raise FileExistsError
         separate_state(target)
-        c = official_config(load()) if official_scanners else load()
-        if (
-            c.allow_send
-            and c.provider != "disabled"
-            and not offline
-            and not preview_ai
-            and not no_ai
-            and level != ScanLevel.quick
-        ):
+        try:
+            c = load()
+        except ValidationError:
+            if ai:
+                raise typer.BadParameter(
+                    "Invalid config.toml. Check provider, endpoint, model and budget. Use 'repoaudit config init' to create a configuration."
+                ) from None
+            raise
+        if official_scanners:
+            c = official_config(c)
+        if ai:
+            c = review_config(c, model)
+        if ai and not preview_ai:
+            if (
+                c.provider == "openai"
+                and urlsplit(c.endpoint).hostname == "api.openai.com"
+                and not os.environ.get("OPENAI_API_KEY")
+            ):
+                raise typer.BadParameter(
+                    "Set OPENAI_API_KEY in the environment for the official OpenAI provider."
+                )
             typer.echo(
                 f"Authorized semantic endpoint {c.endpoint}. Up to {c.candidates} redacted evidence packets (up to 12 citations per candidate).",
                 err=True,
@@ -116,7 +188,7 @@ def scan(
                     ref,
                     level.value,
                     offline,
-                    no_ai,
+                    not ai,
                     c,
                     preview_ai,
                     (lambda stage: typer.echo(stage, err=True)) if progress else None,

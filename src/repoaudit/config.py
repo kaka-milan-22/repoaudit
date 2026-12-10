@@ -14,6 +14,12 @@ class PinnedBinary(BaseModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class ModelPricing(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    input_usd_per_million: float = Field(gt=0, allow_inf_nan=False)
+    output_usd_per_million: float = Field(gt=0, allow_inf_nan=False)
+
+
 class Config(BaseModel):
     model_config = ConfigDict(extra="forbid")
     provider: Literal["disabled", "openai", "anthropic", "compatible", "ollama"] = (
@@ -35,6 +41,7 @@ class Config(BaseModel):
     output_usd_per_million: float | None = Field(
         default=None, gt=0, allow_inf_nan=False
     )
+    model_pricing: dict[str, ModelPricing] = Field(default_factory=dict)
     response_cache_seconds: int = Field(default=0, ge=0, le=86400)
     concurrency: int = Field(default=2, ge=1, le=8)
     timeout: int = Field(default=45, ge=1, le=180)
