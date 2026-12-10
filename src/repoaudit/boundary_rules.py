@@ -476,6 +476,9 @@ class Inspector:
                 )
                 for decl in declarations.get("window", [])
             )
+            self.js_document_shadowed = "document" in (
+                declarations.keys() | uncertain_names | imported_names
+            )
             self.js_bound_names = declarations.keys()
             self.js_relay_imports: dict[str, str] = {}
             for statement in root.named_children:
@@ -1158,6 +1161,16 @@ class Inspector:
                 self.row(binding), "Relay response field binding"
             )
 
+    def js_location_string(self, value: Node) -> Trace | None:
+        if (
+            not self.js_document_shadowed
+            and value.type == "member_expression"
+            and text(field(value, "object")) == "document"
+            and text(field(value, "property")) == "location"
+        ):
+            return Trace(((self.row(value), "Location stringifier (href)"),))
+        return None
+
     def js_value(
         self, n: Node, env: dict[str, Trace], funcs: dict[str, Trace], depth: int = 0
     ) -> Trace | None:
@@ -1217,7 +1230,9 @@ class Inspector:
             ):
                 values = [arg for arg in args.named_children if arg.type != "comment"]
                 if len(values) == 1:
-                    return self.js_value(values[0], env, funcs, depth + 1)
+                    return self.js_location_string(values[0]) or self.js_value(
+                        values[0], env, funcs, depth + 1
+                    )
             if text(field(call, "property")) == "replace":
                 args = field(n, "arguments")
                 obj = field(call, "object")
@@ -1259,6 +1274,18 @@ class Inspector:
         }:
             if n.type == "binary_expression" and text(field(n, "operator")) != "+":
                 return None
+            if n.type == "binary_expression" and any(
+                c.type == "string" for c in n.named_children
+            ):
+                for operand in n.named_children:
+                    if location := self.js_location_string(operand):
+                        return location
+            if (
+                n.type == "template_substitution"
+                and n.named_children
+                and (location := self.js_location_string(n.named_children[0]))
+            ):
+                return location
             for k in (
                 n.named_children[1:]
                 if n.type == "ternary_expression"
@@ -1394,7 +1421,9 @@ class Inspector:
                                 ctx = "INLINE_JAVASCRIPT"
                             elif attr[1].lower() in {"href", "src", "action"}:
                                 ctx = "URL_ATTRIBUTE"
-                    trace = self.js_value(expr, bindings, funcs)
+                    trace = self.js_location_string(expr) or self.js_value(
+                        expr, bindings, funcs
+                    )
                     # A helper returning text does not establish JavaScript-context encoding.
                     if (
                         not trace
@@ -1419,7 +1448,7 @@ class Inspector:
 
         walk(value, local, 0)
         if value.type != "template_string" and (
-            trace := self.js_value(value, env, funcs)
+            trace := self.js_location_string(value) or self.js_value(value, env, funcs)
         ):
             self.dom_finding(trace, row, row, "HTML_FRAGMENT")
         elif value.type in {"identifier", "member_expression", "binary_expression"}:

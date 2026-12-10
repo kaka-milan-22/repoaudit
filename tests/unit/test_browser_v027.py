@@ -82,3 +82,27 @@ const [unused,other]=state('');
 return <b dangerouslySetInnerHTML={{{{__html:shown}}}} />;
 }}"""
     assert hits(source, "view.tsx") == expected
+
+
+def test_location_requires_string_coercion():
+    source = """document.write(document.location);
+document.write(String(document.location));
+document.write('prefix' + document.location);
+document.write(document.location === someObject);
+document.write(document.location.pathname);
+document.write(String.fromCharCode(document.location.href));
+document.write(document.location.href.charCodeAt(0));
+document.write(escape(document.location.href));"""
+    assert hits(source) == {1, 2, 3}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "function view(document) { node.innerHTML=document.location; }",
+        "import document from './local'; node.innerHTML=document.location;",
+        "function view(String) { document.write(String(document.location)); }",
+    ],
+)
+def test_location_shadowed_globals(source):
+    assert not hits(source)
