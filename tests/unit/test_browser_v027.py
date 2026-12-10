@@ -55,3 +55,30 @@ el.innerHTML=v.replace(/<\w+/g, '');
 el.innerHTML='constant'.replace(/<\w+/g, '');
 """
     assert hits(source) == {3, 5}
+
+
+@pytest.mark.parametrize(
+    "mutation,state,registration,expected",
+    [
+        ("react-relay", "react", "run({onCompleted: r => set(r.value)});", {8}),
+        ("./local", "react", "run({onCompleted: r => set(r.value)});", set()),
+        ("react-relay", "./local", "run({onCompleted: r => set(r.value)});", set()),
+        ("react-relay", "react", "run({onError: r => set(r.value)});", set()),
+        ("react-relay", "react", "run({onCompleted: r => other(r.value)});", set()),
+        ("react-relay", "react", "run({onCompleted: r => set('fixed')});", set()),
+        ("react-relay", "react", "run({onCompleted: r => set(r), ...opts});", set()),
+        ("react-relay", "react", "sub({onNext: r => set(r)});", {8}),
+        ("react-relay", "react", "sub({onCompleted: r => set(r)});", set()),
+    ],
+)
+def test_relay_state_registration(mutation, state, registration, expected):
+    source = f"""import {{useMutation as mutate,useSubscription as sub}} from '{mutation}';
+import {{useState as state}} from '{state}';
+function View() {{
+const [run]=mutate(q);
+const [shown,set]=state('');
+const [unused,other]=state('');
+{registration}
+return <b dangerouslySetInnerHTML={{{{__html:shown}}}} />;
+}}"""
+    assert hits(source, "view.tsx") == expected

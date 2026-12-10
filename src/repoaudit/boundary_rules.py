@@ -14,7 +14,10 @@ from .language_ir import parser
 from .models import Category, Evidence, Finding, Report
 
 RELAY_RETURNS = {
+    "react": {"useState": "state", "useMemo": "memo"},
     "react-relay": {
+        "useMutation": "mutation",
+        "useSubscription": "subscription",
         "fetchQuery": "observable",
         "useFragment": "value",
         "useLazyLoadQuery": "value",
@@ -494,7 +497,7 @@ class Inspector:
                     if (
                         imported in exports
                         and local not in declarations
-                        and (imported != "fetchQuery" or local not in uncertain_names)
+                        and local not in uncertain_names
                     ):
                         self.js_relay_imports[local] = exports[imported]
             for name, defs in declarations.items():
@@ -563,6 +566,7 @@ class Inspector:
                     )
                 )
             self.js_global_this = bool(browser_script and not module_syntax)
+            self.js_state_updates: dict[int, tuple[str, Trace]] = {}
             self.js_active: set[int] = set()
             self.js_calls = 0
             self.js_visits = 0
@@ -792,6 +796,144 @@ class Inspector:
             return None
         return Trace(((self.row(fn), RELAY_RESPONSE),))
 
+    def js_component_state(self, body: Node) -> None:
+        """Resolve immutable hook tuples and registrations in one render scope."""
+        if (
+            "state" not in self.js_relay_imports.values()
+            or body.type != "statement_block"
+        ):
+            return
+        states: dict[str, str] = {}
+        mutations: set[str] = set()
+        configs: dict[str, Node] = {}
+        for stmt in body.named_children:
+            if stmt.type == "lexical_declaration" and stmt.children[0].type == "const":
+                for decl in stmt.named_children:
+                    value, name = field(decl, "value"), field(decl, "name")
+                    if not value or not name:
+                        continue
+                    fn = field(value, "function")
+                    hook = self.js_relay_imports.get(text(fn))
+                    if name.type == "array_pattern":
+                        # Raw slots preserve elisions and reject defaults/rest bindings.
+                        slots = [c for c in name.children if c.type != "comment"]
+                        if len(slots) >= 3 and slots[1].type == "identifier":
+                            if hook == "mutation":
+                                mutations.add(text(slots[1]))
+                            if (
+                                hook == "state"
+                                and len(slots) == 5
+                                and slots[3].type == "identifier"
+                            ):
+                                states[text(slots[3])] = text(slots[1])
+                    elif name.type == "identifier":
+                        config = value
+                        if hook == "memo":
+                            args = field(value, "arguments")
+                            if not args or len(args.named_children) != 2:
+                                continue
+                            factory, deps = args.named_children
+                            if factory.type != "arrow_function" or text(deps) != "[]":
+                                continue
+                            config = field(factory, "body") or factory
+                            if (
+                                config.type == "parenthesized_expression"
+                                and len(config.named_children) == 1
+                            ):
+                                config = config.named_children[0]
+                        if config.type == "object":
+                            configs[text(name)] = config
+                continue
+            if stmt.type != "expression_statement" or len(stmt.named_children) != 1:
+                continue
+            call = stmt.named_children[0]
+            fn, args = field(call, "function"), field(call, "arguments")
+            if (
+                not fn
+                or fn.type != "identifier"
+                or not args
+                or len(args.named_children) != 1
+            ):
+                continue
+            config = args.named_children[0]
+            if text(fn) in mutations:
+                key = "onCompleted"
+            elif self.js_relay_imports.get(text(fn)) == "subscription":
+                key = "onNext"
+            else:
+                continue
+            if config.type == "identifier":
+                saved = configs.get(text(config))
+                if not saved:
+                    continue
+                # A reused, escaped or modified config has uncertain callbacks.
+                refs = [
+                    ref
+                    for ref in nodes(body)
+                    if ref.type in {"identifier", "shorthand_property_identifier"}
+                    and ref.text == config.text
+                ]
+                if len(refs) != 2:
+                    continue
+                config = saved
+            if config.type != "object":
+                continue
+            callbacks = []
+            for prop in config.named_children:
+                if prop.type == "comment":
+                    continue
+                prop_key = field(prop, "key") or field(prop, "name")
+                if not prop_key or prop_key.type != "property_identifier":
+                    break
+                if text(prop_key) == key:
+                    callbacks.append(field(prop, "value") or prop)
+            else:
+                if len(callbacks) == 1:
+                    update = self.js_response_setter(callbacks[0], states)
+                    if update:
+                        self.js_state_updates[call.start_byte] = update
+
+    def js_response_setter(
+        self, callback: Node, states: dict[str, str]
+    ) -> tuple[str, Trace] | None:
+        if callback.type not in {
+            "arrow_function",
+            "method_definition",
+            "function_expression",
+        } or any(c.type in {"get", "set", "*"} for c in callback.children):
+            return None
+        params, body = field(callback, "parameters"), field(callback, "body")
+        param = field(callback, "parameter")
+        if params and len(params.named_children) == 1:
+            first = params.named_children[0]
+            param = field(first, "pattern") or first
+        if not param or param.type != "identifier" or not body:
+            return None
+        expr = body
+        if body.type == "statement_block":
+            stmts = [s for s in body.named_children if s.type != "comment"]
+            if len(stmts) != 1 or stmts[0].type != "expression_statement":
+                return None
+            expr = stmts[0].named_children[0]
+        fn, args = field(expr, "function"), field(expr, "arguments")
+        if (
+            not fn
+            or fn.type != "identifier"
+            or fn.text == param.text
+            or not args
+            or len(args.named_children) != 1
+        ):
+            return None
+        state = states.get(text(fn))
+        source = args.named_children[0]
+        while source.type == "member_expression":
+            source = field(source, "object") or source.named_children[0]
+        if not state or source.type != "identifier" or source.text != param.text:
+            return None
+        return state, Trace(((self.row(param), RELAY_RESPONSE),)).via(
+            self.row(fn), "React state setter"
+        )
+
     def js_visit(
         self,
         n: Node,
@@ -831,6 +973,7 @@ class Inspector:
             returned: list[Trace] = []
             body = field(n, "body")
             if body:
+                self.js_component_state(body)
                 self.js_visit(body, local, funcs, returned, depth + 1)
             if returned and self.js_targets.get(text(field(n, "name"))) == n:
                 funcs[text(field(n, "name"))] = returned[0]
@@ -873,6 +1016,9 @@ class Inspector:
                 }:
                     self.js_bind_relay_data(left, right, env)
         elif n.type == "call_expression":
+            if update := self.js_state_updates.get(n.start_byte):
+                state, response = update
+                env[state] = response.via(self.row(n), "Relay callback registration")
             self.js_invoke(n, env, funcs, depth)
             call = text(field(n, "function"))
             args = field(n, "arguments")
