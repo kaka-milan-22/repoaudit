@@ -1,0 +1,130 @@
+from datetime import UTC, datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field, computed_field
+
+Severity = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
+Confidence = Literal["CONFIRMED", "HIGH", "MEDIUM", "LOW", "UNVERIFIED"]
+Category = Literal[
+    "Credential Theft",
+    "Data Exfiltration",
+    "Backdoor",
+    "Remote Code Execution",
+    "Persistence",
+    "Supply Chain",
+    "Cryptography",
+    "Access Control",
+    "Privacy",
+    "Known Vulnerability",
+]
+Level = Literal["quick", "standard", "deep"]
+
+
+class Evidence(BaseModel):
+    file: str
+    line: int = Field(ge=1)
+    digest: str
+    indicator: str
+
+
+class Advisory(BaseModel):
+    scanner: str
+    id: str
+    package: str
+    version: str
+    aliases: list[str] = []
+    native_severity: str
+    severity: Severity
+
+
+class Finding(BaseModel):
+    id: str
+    severity: Severity
+    confidence: Confidence
+    category: Category
+    title: str
+    evidence: Evidence
+    recommendation: str
+    verified: bool = False
+    advisories: list[Advisory] = []
+
+
+class Flow(BaseModel):
+    source: Evidence
+    sink: Evidence | None = None
+    data_type: str
+    transformations: list[str] = []
+    destination: str = "Unknown"
+    status: Literal["verified", "inferred", "untraceable"]
+    confidence: Confidence
+    lexical_only: bool = False
+    authorization: str = "Unknown"
+    consent: str = "Unknown"
+    encryption: str = "Unknown"
+    supporting_evidence: list[Evidence] = []
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def verification(self) -> str:
+        if self.lexical_only:
+            return "HEURISTIC_MATCH"
+        return {
+            "verified": "STATIC_PATH_VERIFIED",
+            "inferred": "PARTIAL_PATH",
+            "untraceable": "UNRESOLVED",
+        }[self.status]
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def path(self) -> list[Evidence]:
+        return [
+            self.source,
+            *self.supporting_evidence,
+            *([self.sink] if self.sink else []),
+        ]
+
+
+class Coverage(BaseModel):
+    status: str
+    unit: str
+    total: int | None = None
+    analyzed: int = 0
+    skipped: int = 0
+    failed: int = 0
+    unsupported: int | None = None
+    limitation: str
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def percentage(self) -> float | None:
+        return round(self.analyzed / self.total * 100, 1) if self.total else None
+
+
+class Check(BaseModel):
+    name: str
+    status: Literal["PASS", "FINDINGS", "FAILED", "SKIPPED", "NOT_AVAILABLE"]
+    detail: str = ""
+    version: str = "Unknown"
+
+
+class Report(BaseModel):
+    repository: str
+    commit_sha: str
+    revision_kind: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    configuration: dict[str, object]
+    metadata: dict[str, object] = {}
+    checks: list[Check] = []
+    findings: list[Finding] = []
+    capabilities: list[Finding] = []
+    endpoints: list[dict[str, str]] = []
+    coverage: dict[str, Coverage] = {}
+    flows: list[Flow] = []
+    domains: list[str] = []
+    domain_evidence: dict[str, list[Evidence]] = {}
+    inventory: dict[str, int] = {}
+    skipped_files: dict[str, str] = {}
+    changes: dict[str, list[str]] = {}
+    semantic_reviews: list[dict[str, str]] = []
+    status: str = "INCOMPLETE"
+    limitations: list[str] = []

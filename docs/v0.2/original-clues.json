@@ -1,0 +1,1338 @@
+[
+  {
+    "file": ".github/workflows/ai-automation.yml",
+    "line": 98,
+    "digest": "c99b1885ebec06f00afb2017405691577a1dd436e4fddcd0be79bf19fa65b537",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": ".github/workflows/ai-issue-format.yml",
+    "line": 33,
+    "digest": "4bdd38532d3f01c37b82aff52ae7d922b37372428e5aba72196c8cf6d62116fc",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": ".github/workflows/ai-spam-comments.yml",
+    "line": 32,
+    "digest": "53ca6a97da54998ab1299b66f6b675e7c37366578c03d0726fdb768a10bf1e14",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": ".github/workflows/release.yml",
+    "line": 1088,
+    "digest": "115d574276c65e367d677bc9276f17ad95b8f572572a6f8b7baef2d302c8c501",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": ".github/workflows/upload-r2.yml",
+    "line": 187,
+    "digest": "81fac430cd9c1c5fc08a0bb0b1bab454ac8cf4edaa47102e0f83e8056cbda86a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ai_chat_view/src/acp/connection/setup.rs",
+    "line": 352,
+    "digest": "659935ad7ae571acebe89bd4d8fff637a57ef203b927c702e2527ddab7dfea8e",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ai_chat_view/src/acp/probe.rs",
+    "line": 290,
+    "digest": "86896ec7e1e9756dabd92c4c56c7a0634a6c74581c25274ed03fb7e06b7ebac5",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ai_chat_view/src/agent_skills.rs",
+    "line": 152,
+    "digest": "0f0929675500bc58e2f6d6e4277d9d42dfd2b42136de06c9479aebb30c068c64",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ai_chat_view/tests/acp_connection.rs",
+    "line": 120,
+    "digest": "c30373fd9fe3727eb4751dd185104cca8c672f7af7d9abbe70e6658f9c993da6",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ai_chat_view/tests/acp_real_smoke.rs",
+    "line": 10,
+    "digest": "8bbc02a0c8cbcaef0f1aa887c9413ee75699cd7e675ddb246e2b29dd67e18969",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ai_chat_view/tests/real_model_smoke.rs",
+    "line": 15,
+    "digest": "0c613b839f418857334ea8392993d886e61f68062126e7361189de56be2d67ec",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/import/dialog.rs",
+    "line": 80,
+    "digest": "1a6e5a075ee677056a3f13bcdda396fc4c8786c28cc0b3214530904fed49a297",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/import/mod.rs",
+    "line": 51,
+    "digest": "83832d4dfc285aef79995c10decc85131547d96f60390a8b33bba0b65d5f04f9",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/import/mod.rs",
+    "line": 122,
+    "digest": "f74e01d5b2c21edf7f2900cd6f8889fedbff67cd56574afeae25954fcad33a2e",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/integration/single_instance/unix.rs",
+    "line": 44,
+    "digest": "2b07f3f9eacde2aa0623dfe47e4299c3109e63cefc771aa3e28511233d89b40e",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/integration/tray.rs",
+    "line": 195,
+    "digest": "e0d4fc865a8f49576a1d28170d4f36df43f37eb30adeb932148e5b93304205a2",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/update/appimage.rs",
+    "line": 7,
+    "digest": "1ec532a8b9215013459cfa781ceb03d072a76c9f3fd114fbef574df68f5862bb",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/app_kit/src/update/config.rs",
+    "line": 103,
+    "digest": "47096ae3dfef5a96c144adfb656535436f93add9bcd95e38ac776f19905eac87",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/connection-import-protocol/src/model.rs",
+    "line": 628,
+    "digest": "e9a147048d8c4dffef3c707572da4134d012f1ebc378e4efb6da449bf9de2921",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/connection_form/src/middleware_form/declarative.rs",
+    "line": 77,
+    "digest": "60ca7ce2cb58988e507eac2f127fa587e55b86d0edcd4483c785c00c97e44001",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/connection_form/src/ssh_tunnel.rs",
+    "line": 165,
+    "digest": "5b2a2fa95fd57eae4d45b91e180c8da2100c33bbc61f32716d598fbb6e6886b3",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/build.rs",
+    "line": 13,
+    "digest": "cd6317f585751c6bd223f4b79ff6a02095219ca2113d747715c08050b4714d21",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/app_dirs.rs",
+    "line": 92,
+    "digest": "a685c8d1decff580f275d7a578d8db8cfb651a9a8d59d37e4e12322aadde2cfe",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/app_paths.rs",
+    "line": 286,
+    "digest": "946966e1271e255d05cf45ad1fe4d6e46b06c52fa1b5093051d9ebdfd630fcb5",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/app_paths.rs",
+    "line": 277,
+    "digest": "e7060db1e582dc075873ce3353a9d4c62f8967d6a56645722058bb302bb75b2f",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/config.rs",
+    "line": 45,
+    "digest": "dd21ffb183321880287ad1c0a4e07cbdc07140431c10d636f58f16760dfc7824",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/settings.rs",
+    "line": 2768,
+    "digest": "94a14210548df2f8cd213f36e5d962df9f8678bdd2a382cbb9f2928d4b9e843b",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/storage/credential_vault/keygen.rs",
+    "line": 5,
+    "digest": "22058750fcfe6a6f03861b0b0be0f15d547758e4f7831718dfc5406210868c70",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/storage/credential_vault/repository.rs",
+    "line": 204,
+    "digest": "e1553217763fe014fb0562e163ef6f3de5638ddeb2f1e144080a3fa1886151fe",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/storage/credential_vault/tests/models_tests.rs",
+    "line": 32,
+    "digest": "fb9539319fdf35e280f08f603b7e01f5fde9392edd8cfbfd0f6ce80acf401d0c",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/storage/credential_vault/tests/repository_tests.rs",
+    "line": 184,
+    "digest": "9a72a4eea628440fd694afbc115854d177607d8597e5baa1abafdd1d28fd9c77",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/core/src/storage/models.rs",
+    "line": 3678,
+    "digest": "7d55cc16a593d880b68d532c0d0c9de75e882857185b1eb242789f869844b2b0",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/src/mssql/plugin.rs",
+    "line": 618,
+    "digest": "66f8bd14295a80c5746d84db143a72013e0c5c53a8f096dc7ea945f96c90af68",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/src/mysql/plugin.rs",
+    "line": 675,
+    "digest": "66f8bd14295a80c5746d84db143a72013e0c5c53a8f096dc7ea945f96c90af68",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/src/oracle/plugin.rs",
+    "line": 805,
+    "digest": "66f8bd14295a80c5746d84db143a72013e0c5c53a8f096dc7ea945f96c90af68",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/src/postgresql/plugin.rs",
+    "line": 1089,
+    "digest": "66f8bd14295a80c5746d84db143a72013e0c5c53a8f096dc7ea945f96c90af68",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/common/env.rs",
+    "line": 4,
+    "digest": "e83c23f9d46ad8498493dbc23634f73dd4c5a0ecd99786462a1e2d08e5acbdfa",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/core_flow.rs",
+    "line": 77,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/data.rs",
+    "line": 23,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/designer.rs",
+    "line": 22,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/export_all_types_roundtrip.rs",
+    "line": 27,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/export_fk_order.rs",
+    "line": 25,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/export_serial_restore.rs",
+    "line": 34,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/foreign_matview.rs",
+    "line": 45,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/import_export.rs",
+    "line": 23,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db/tests/real_databases/postgres/sequences.rs",
+    "line": 30,
+    "digest": "84ae206aa0318aa8e585cbb5b3bc2ab717f9518e0694e3711b45c866e5a1be7a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db_view/src/common/db_connection_form.rs",
+    "line": 469,
+    "digest": "59063cbab87031c3440fd3315b1b565fcafff55bcabbf733c73dd83ad070e20c",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db_view/src/compare/executor.rs",
+    "line": 1498,
+    "digest": "d8081ab5bb76822ebd64960bae6779859a1e8f7056a4649e8f814136d792073d",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/db_view/src/sql_editor.rs",
+    "line": 3314,
+    "digest": "6dd2d04049ac7eb64ce2cca231a434082aba407b16c6ea8546efad88e1dff789",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-component/src/connection_import.rs",
+    "line": 166,
+    "digest": "0ee0581d997c1260bb04249e9b23adb0fe10decc3cd844082efa8408c280f592",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-driver/src/lib.rs",
+    "line": 45,
+    "digest": "c54f14410fa788f80701b714b21de98a14bfbf58360c8621f36526e0c461daa7",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-plugin-adapter/src/provider_permissions.rs",
+    "line": 325,
+    "digest": "8b42912bd09a07287ebe2929020ecdb55f8a3f5c737f391dee7a6897c2bb8568",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-runtime/src/connection_import_provider/host.rs",
+    "line": 219,
+    "digest": "64c69d6e9e69a77a30951ba437c3b5960410a472c40e28c9dd62feafb7bf29ea",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-runtime/src/extension_runtime_wasm_contract_tests.rs",
+    "line": 97,
+    "digest": "f820e28c0e1cd2b76c217a3e98b309d8df8336c2b4837c30cc7acffbbf3b3b83",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-runtime/src/language_extensions/registry.rs",
+    "line": 203,
+    "digest": "3ab13fe6aca56f77574f5434287955c7ddb0be49a048fae7f6e11572f9d0fe38",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-wasm/src/document_exporter_tests.rs",
+    "line": 30,
+    "digest": "5304bed10bed0ad847e0f5670b716c1e5c7629ff845845aa01aedbd6fe38834e",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/extension-wasm/src/document_renderer_tests.rs",
+    "line": 5,
+    "digest": "acfbfbb00d5bfcd2e83afdfa33b97e196c590bccc061d9d2947f1b6bd45b566b",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ftp/tests/real_server_smoke.rs",
+    "line": 8,
+    "digest": "09f0338b3018727865b0312e2bd0ea153e0076862aeb2924049dcdf28bc63cf1",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ftp/tests/real_server_smoke.rs",
+    "line": 16,
+    "digest": "dd2a89756252d2e72d2bc73b8a6647682026df9af6bd3f65542b69fa434a43c5",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/llm-connector/src/core/client.rs",
+    "line": 277,
+    "digest": "10b327949e35693c8729926866e6775a9f23ee3c41aff437f24b6fa6200af62e",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/llm-connector/src/core/resolver.rs",
+    "line": 86,
+    "digest": "775ce2bf04646ede5d7a459b119ff5624778796958e0a60e901acd1fe49fd05b",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/llm-connector/tests/integration_test.rs",
+    "line": 8,
+    "digest": "27adafc4f5e7d194d5c22846620a8889272ca8bbb5c8b2ecd0b00565f331204d",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/markdown-editor/tests/code_highlighting.rs",
+    "line": 43,
+    "digest": "b3c6028d39da771b711074cce7579f8df72314fa2472906f3027c62c1bf49230",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/mcp_host/src/config.rs",
+    "line": 127,
+    "digest": "540fba90da0d407c24ac94dae441ae93103017bef18394d6bbf4c5ba30757c84",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/mongodb-runtime/tests/sidecar_integration.rs",
+    "line": 11,
+    "digest": "038705bb935a0871e271ecf0e59c78e97e1f40f5b79a7bab8b18f826da458786",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/navop_app/locales/main.yml",
+    "line": 7014,
+    "digest": "dd2c6381b5a3a6a875c08189d2c43d29f61a80f065b22785309cc260c68002d7",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/navop_app/src/ai_chat_acp.rs",
+    "line": 201,
+    "digest": "77eef23dbf95c7cd0360690cf1b5aaef28b46e769616cebcc46989cd8ba28d87",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/navop_app/src/ai_chat_acp/tests.rs",
+    "line": 80,
+    "digest": "949eb4d4a3eecfc0af7dccafe1d45c2586f8bcfb2cd3dae43685679670fa8b28",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/navop_app/src/home/connection_import_draft_tests.rs",
+    "line": 563,
+    "digest": "dd8b62b7c4774f842c650c327ed8b894dfb1cb06a141435275c4fa695bdfaead",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/navop_app/src/lib.rs",
+    "line": 438,
+    "digest": "a01a59a5975bb06ff076d731efa9bd7c8ec29c86b4b77d65537acf435cd5f02b",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/navop_app/tests/product_dependency_isolation.rs",
+    "line": 45,
+    "digest": "828a18c8f439fb0b6248105f509f1ff020128b9092fcc2503de3b0b31336ac78",
+    "matches": [
+      {
+        "verification": "PARTIAL_PATH",
+        "sink": {
+          "file": "crates/navop_app/tests/product_dependency_isolation.rs",
+          "line": 46,
+          "digest": "638b85d0a385f453a5c610621ab218bb3131c7d5a1ed8c60558370d54815cb16",
+          "indicator": "PROCESS argument"
+        }
+      }
+    ]
+  },
+  {
+    "file": "crates/process-util/src/program.rs",
+    "line": 56,
+    "digest": "47498c21a64495f6b29c2dc305062193f50af0480a219234b233088b680a4699",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/public_mcp/tests/client_config.rs",
+    "line": 205,
+    "digest": "8c86a9363d5dbe6174b4e620333218bc94935420de47614c99f429b9b8e44739",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/remote_desktop/src/provider_registry.rs",
+    "line": 165,
+    "digest": "b883c755688d03af586e1018bfd512dd506ece05cbc28618ad8ed761c8646ee1",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/remote_desktop_view/src/view.rs",
+    "line": 2476,
+    "digest": "d4dce0e9d25e485a9f942f2ba44e374a4252b0d3edcce676584bf9985742e06f",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/remote_desktop_view/src/view/windows_native.rs",
+    "line": 827,
+    "digest": "f392986e88ef1428dfef927d5f5616473ccdcc4b2ef3fa988d2f548d129377f5",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/remote_desktop_view/src/view/windows_native_overlay/diagnostics.rs",
+    "line": 28,
+    "digest": "b43768b2417214123137e8473d8eb148eb569eff218c8fdcfd9d8d9ecc7b373d",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/remote_file_editor/src/external_launcher.rs",
+    "line": 59,
+    "digest": "4ca2dd117e5a6706e0bf96aa99732a631acc1cbd5746445b3716333bea772924",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/scp/examples/scp_probe.rs",
+    "line": 20,
+    "digest": "9630536e7c8b7eafaf7be39faec324b64435524e27874b6d03644d7faeeee032",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/sftp/src/server_copy_auth.rs",
+    "line": 164,
+    "digest": "63dfcf6bc3a5fa9f2c91304afadbb347e8062bdec093d92c2cf9847fa5ae8cda",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/sftp/src/server_copy_auth.rs",
+    "line": 520,
+    "digest": "faac0a1705996ea9cd425a9c9ba59180229d9db195973985bfb9390f25d7f7d9",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/sftp/src/server_copy_command.rs",
+    "line": 76,
+    "digest": "7b9bfa3164b2983bcaa4121ae1cb385ba919f5ec3b2972b931e0bc095bb056ef",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/sftp/src/server_copy_direct_tests.rs",
+    "line": 202,
+    "digest": "66798943849b80e34b23c831842fe4db169a615f42f9da96d6217469b092a173",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/sftp/src/server_copy_direct_tests.rs",
+    "line": 279,
+    "digest": "4941c6fea9736933765cde954b6ddd42aff35e6c8c183e6e0c4f87c4c502d9cc",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/sftp_view/src/local_volume.rs",
+    "line": 127,
+    "digest": "ab98b33d93bfaafd7b845d40c3d9c0901973d3e0a02175d4ebd62f8636573724",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ssh/src/ppk.rs",
+    "line": 419,
+    "digest": "5ea4d6de8d2aa8fa8f515282674d6c0e38fb0397432296b86f10c3599bc8d548",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ssh/src/ssh.rs",
+    "line": 2215,
+    "digest": "45f40cdd2e7bc9bbed9462da5d34319009ce045ebc8dfba6d51d425debfebf51",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ssh/src/ssh.rs",
+    "line": 971,
+    "digest": "23150bdba4fe537ed4288f66b0a9d326da527f095b9a78c28ac52d2a8fb16c6f",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ssh_form/locales/ssh_form.yml",
+    "line": 429,
+    "digest": "34ffb8e08127ba9b773d462a0a507f153de4bff3f4c006fe301da2e21209a72b",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/ssh_form/src/ssh_form_window.rs",
+    "line": 4924,
+    "digest": "fcd1f7614e93b3dc64d43dc629285ebe053986e044327bb40e13cde6ec31c7d4",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/local_shell.rs",
+    "line": 159,
+    "digest": "4a61b6a069674540ca72a649eb36ae3ab0266565616f73bbd5d14fa6f0618b72",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/performance_metrics.rs",
+    "line": 464,
+    "digest": "05aee7097251b2fbfe01fa4f28f8a68366f9c5b0c450fc1a629092dcbbf451e4",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/session_password.rs",
+    "line": 613,
+    "digest": "ac6c71354725d9d42d6a3e531671a20c976872b123389c425913b2367510fc21",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/ssh_backend.rs",
+    "line": 290,
+    "digest": "294cbbbd9d10013defaa4da4b4ab5c3d38d6323481ca2e0ed29f6b677c1264a7",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/terminal.rs",
+    "line": 1057,
+    "digest": "e546b0ca24c5074d10128e51d668e329f1763b7f7e68cddfe2637d7860239705",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/windows_conpty.rs",
+    "line": 503,
+    "digest": "532b01092415436fc1ce576d67a2f8d56254250cb8eeabd26ddc2da20f9e567a",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/windows_environment_windows.rs",
+    "line": 37,
+    "digest": "7685efdb22196262445b0e40606b25c9d44d9da8790673310fcb336aae533a0d",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/src/workspace_source.rs",
+    "line": 343,
+    "digest": "4fa7a91b54d2f02ca59f4739d0a89d33b6de8c28aa36dac632de3c140455e098",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/tests/conpty_live.rs",
+    "line": 147,
+    "digest": "133605b3752ad908702adec0f89aba70199935bdedc7b8cfb44d2773e44f50d4",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/tests/ssh_runtime_integration_live.rs",
+    "line": 69,
+    "digest": "d3ceee16ea69527affb50f86bdf7deae08dee340dab2c2bff9046b023925acb9",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/tests/ssh_runtime_integration_live.rs",
+    "line": 30,
+    "digest": "466d8d1163a46d285a06a72a9326f8542e56286ccce12f83a19b6e78d96a6e06",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/tests/tmux_control_live.rs",
+    "line": 31,
+    "digest": "20bcfc6cb0543bbe9f152e6dadff72f7e8bb9a7bc406bb495d2912d77e05dbb9",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal/tests/wsl_workspace_root_live.rs",
+    "line": 72,
+    "digest": "23c7835f9f7e8bcc9599789d43d4b5d9eed6a10c98af926b160481f3c4602737",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal_view/locales/terminal_view.yml",
+    "line": 313,
+    "digest": "34ffb8e08127ba9b773d462a0a507f153de4bff3f4c006fe301da2e21209a72b",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal_view/src/addon.rs",
+    "line": 1766,
+    "digest": "72475feab959506a2352c6c1212bceebf501070f3335366d805668cb6482ed01",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal_view/src/sidebar/composer_context.rs",
+    "line": 345,
+    "digest": "43e37f47b70d64f0161c99a880f64b7d8c0ed0af989540eae3fd9c8a0e0ad5d4",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/terminal_view/src/sidebar/mod.rs",
+    "line": 1247,
+    "digest": "9af65a062edab7a03cb1d8055928bf867606e1e0331031025a7c21c08ed1aae3",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/universal-plugins/src/nsh_host/grant.rs",
+    "line": 220,
+    "digest": "d6bcd4d0bd500d72abe52d8a80c6f565f4b2c29fb9c7b38fd430cd3cb9591533",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_component/build.rs",
+    "line": 15,
+    "digest": "2bb328bd8728f8915e00d8c1d1bc96154d2e03e80e6b8cda6f1832dbc5a20783",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_component/src/bundle.rs",
+    "line": 175,
+    "digest": "d51596fc46515c3c63f3c6b83ac1a6310db1c6c6e4b81c38c5fb59c9db4826e9",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_component/src/launch.rs",
+    "line": 204,
+    "digest": "87aa533dac3791306605c837be99b71b3a6644e11532203cab24ae6c21169256",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_component/src/lock.rs",
+    "line": 57,
+    "digest": "7089ac049163d30ffac47cc39e903d5a3b4174153b8c40b5522105c461291ad2",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_component/src/process/tests.rs",
+    "line": 118,
+    "digest": "63cdff9ac33a4e1bdc2f1e8027906e8cd5e3133ffe4db47997dd37d92efd71f0",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_component/src/resolver.rs",
+    "line": 116,
+    "digest": "989c090c3a05f785da31dd35403703a59c87a5b07f1f49cfa50a9189ac6465c3",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "crates/x11_forwarding/src/detect.rs",
+    "line": 273,
+    "digest": "01b9a9657cd681377c3abf2f49f78c9c6edee97d7c868300a528594a22c2e444",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "docs/extension-resource-plugins/examples/kubernetes/extension.json",
+    "line": 11,
+    "digest": "b4655a2e85a715de35e3cad317619da19ebd05870c19a78dfbee2a73d8dce02d",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "script/release_pr.py",
+    "line": 190,
+    "digest": "297650b6a27f64b53e447044e85bb75b868575607fb7bbd6137c048a606c55a7",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "script/test-release-packaging.mjs",
+    "line": 141,
+    "digest": "e81d9f953af51dac290e942d8fdcbde6048c04d7c66c96a1db8d995a686c66cd",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "script/test-release-packaging.mjs",
+    "line": 825,
+    "digest": "7fc29bfb2cc1f45575668389446531edde1d5daf0a60512373a7a3b858629506",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "scripts/ai/agent.cjs",
+    "line": 42,
+    "digest": "a47f3f3a3b0b32fa898387e5e2bc1d83d38e1ab8736b4520d67605899731df0c",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  },
+  {
+    "file": "tools/gpui-rdp-smoke/src/windows_app/session.rs",
+    "line": 27,
+    "digest": "7d618244c248ac762644aa766f7d70edf76f7c49bfb2d5390f9271896146a61c",
+    "matches": [
+      {
+        "verification": "HEURISTIC_MATCH",
+        "sink": null
+      }
+    ]
+  }
+]

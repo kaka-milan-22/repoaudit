@@ -1,0 +1,1 @@
+{"name":"synthetic-only","private":true,"scripts":{"postinstall":"echo synthetic"}}

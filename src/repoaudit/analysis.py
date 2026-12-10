@@ -1,0 +1,353 @@
+import ast
+import hashlib
+import json
+import re
+import tomllib
+from collections import Counter
+from importlib.resources import files
+from pathlib import PurePosixPath
+
+import yaml
+from pydantic import BaseModel
+
+from .acquisition import Snapshot
+from .coverage import endpoint_class, rank
+from .flow import analyze_flows
+from .models import Category, Check, Evidence, Finding, Level, Report, Severity
+
+
+class Rule(BaseModel):
+    id: str
+    category: Category
+    title: str
+    pattern: str
+    severity: Severity = "INFO"
+
+
+RULE_BYTES = files("repoaudit").joinpath("rules.yaml").read_bytes()
+RULE_VERSION = hashlib.sha256(RULE_BYTES).hexdigest()
+RULES = [
+    (r, re.compile(r.pattern, re.MULTILINE))
+    for item in yaml.safe_load(RULE_BYTES)
+    if (r := Rule.model_validate(item))
+]
+DOMAIN = re.compile(
+    r"(?i)\b(?:https?|wss?)://(?:[^\s/@<>\"']{1,100}@)?(\[[0-9a-f:]+\]|[a-z0-9](?:[.a-z0-9-]{0,251}[a-z0-9])?)(?=[:/?#\s`'\")\]}]|$)"
+)
+EXT = {
+    ".py",
+    ".js",
+    ".cjs",
+    ".mjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".go",
+    ".rs",
+    ".sh",
+    ".bash",
+    ".ps1",
+    ".c",
+    ".cc",
+    ".cpp",
+    ".h",
+    ".toml",
+    ".yml",
+    ".yaml",
+    ".json",
+}
+
+
+def evidence(name: str, line: int, value: str, indicator: str) -> Evidence:
+    return Evidence(
+        file=name,
+        line=line,
+        digest=hashlib.sha256(value.encode()).hexdigest(),
+        indicator=indicator,
+    )
+
+
+def dependencies(name: str, value: str) -> list[str]:
+    base = PurePosixPath(name).name
+    if base == "package.json":
+        obj = json.loads(value)
+        return [
+            f"{name} {k} {str(v) if re.fullmatch(r'[~^<>=*0-9. x|-]{1,60}', str(v)) else 'spec#' + hashlib.sha256(str(v).encode()).hexdigest()[:12]}"
+            for group in ("dependencies", "devDependencies", "optionalDependencies")
+            for k, v in obj.get(group, {}).items()
+        ]
+    if base in {"Cargo.toml", "pyproject.toml"}:
+        obj = tomllib.loads(value)
+        specs = (
+            obj.get("dependencies", {})
+            if base == "Cargo.toml"
+            else {
+                re.split(r"[ @<>=!~;\[]", x)[0]: x
+                for x in obj.get("project", {}).get("dependencies", [])
+            }
+        )
+        return [
+            f"{name} {k} spec#{hashlib.sha256(str(v).encode()).hexdigest()[:12]}"
+            for k, v in specs.items()
+        ]
+    return []
+
+
+def analyze(
+    s: Snapshot, level: Level, cache: dict[str, list[tuple[str, int]]] | None = None
+) -> Report:
+    r = Report(
+        repository=s.repository,
+        commit_sha=s.commit,
+        revision_kind=s.kind,
+        configuration={"level": level, "rule_version": RULE_VERSION},
+        skipped_files=s.skipped,
+    )
+    r.inventory = {
+        "text_files": len(s.files),
+        "text_bytes": s.size,
+        "skipped": len(s.skipped),
+    }
+    r.metadata = {
+        key: "Unknown"
+        for key in (
+            "created_at",
+            "pushed_at",
+            "archived",
+            "commit_history",
+            "contributors",
+            "maintainer_changes",
+            "release_history",
+            "signed_commit",
+            "signed_tag",
+            "branch_protection",
+            "anomalous_changes",
+        )
+    }
+    r.metadata.update(s.metadata)
+    r.metadata.update(
+        {
+            "security_policy": any(
+                n.lower() in {"security.md", ".github/security.md", "docs/security.md"}
+                for n in s.files
+            ),
+            "licenses": sorted(
+                n for n in s.files if "/" not in n and "license" in n.lower()
+            ),
+            "submodules": ".gitmodules" in s.files,
+            "git_lfs": "filter=lfs" in s.files.get(".gitattributes", ""),
+            "workflows": sorted(
+                n for n in s.files if n.startswith(".github/workflows/")
+            ),
+            "release_binary": "Unverified",
+        }
+    )
+    domains: set[str] = set()
+    counts: Counter[str] = Counter()
+    changes: dict[str, set[str]] = {
+        k: set()
+        for k in (
+            "dependencies",
+            "permissions",
+            "install_scripts",
+            "binaries",
+            "cryptography",
+            "updates",
+            "sensitive_access",
+            "pipeline",
+        )
+    }
+    failures = 0
+    rule_files = 0
+    ast_nodes = 0
+    trees: dict[str, ast.Module] = {}
+    changes["binaries"].update(
+        n for n, reason in s.skipped.items() if reason.startswith("binary")
+    )
+    domain_limit = False
+    for name, value in sorted(s.files.items()):
+        visited_hosts: set[str] = set()
+        for endpoint in DOMAIN.finditer(value):
+            host = endpoint[1].lower()
+            if host in visited_hosts:
+                continue
+            if host not in domains and len(domains) >= 8192:
+                domain_limit = True
+                continue
+            visited_hosts.add(host)
+            domains.add(host)
+            citations = r.domain_evidence.setdefault(host, [])
+            if not any(c.file == name for c in citations):
+                offset = endpoint.start()
+                end = value.find("\n", offset)
+                raw = value[
+                    value.rfind("\n", 0, offset) + 1 : end if end >= 0 else len(value)
+                ]
+                citations.append(
+                    evidence(
+                        name,
+                        value.count("\n", 0, offset) + 1,
+                        raw.rstrip("\r"),
+                        endpoint_class(name, raw),
+                    )
+                )
+
+                citations.sort(key=rank)
+                del citations[4:]
+
+        path = PurePosixPath(name)
+        if path.suffix.lower() not in EXT and not value.startswith("#!"):
+            continue
+        rule_files += 1
+        if level != "quick":
+            try:
+                changes["dependencies"].update(dependencies(name, value))
+            except (ValueError, TypeError, AttributeError, RecursionError):
+                failures += 1
+        if path.suffix == ".py" and level != "quick":
+            try:
+                if len(value) > 256 << 10 or ast_nodes >= 300_000:
+                    raise ValueError("AST budget")
+                tree = ast.parse(value)
+                ast_nodes += sum(1 for _ in ast.walk(tree))
+                if ast_nodes <= 300_000:
+                    trees[name] = tree
+                else:
+                    raise ValueError("AST budget")
+            except (SyntaxError, RecursionError, ValueError):
+                failures += 1
+        rules = [
+            (rule, pattern)
+            for rule, pattern in RULES
+            if (rule.id != "RA-ACTION" or name.startswith(".github/workflows/"))
+            and (rule.id != "RA-LIFECYCLE" or path.name == "package.json")
+        ]
+        hits = []
+        # Search each file once per rule. Resolve line numbers only for matches.
+        digest = hashlib.sha256(
+            (
+                name
+                + "\0"
+                + (s.digests.get(name) or hashlib.sha256(value.encode()).hexdigest())
+            ).encode()
+        ).hexdigest()
+        # Cache offsets are hints. Missing or invalid entries cannot suppress a rule.
+        previous = dict(cache.get(digest, [])) if cache is not None else {}
+        for rule, pattern in rules:
+            cached_offset = previous.get(rule.id)
+            match = (
+                pattern.match(value, cached_offset)
+                if isinstance(cached_offset, int) and 0 <= cached_offset < len(value)
+                else None
+            )
+            if match is None:
+                match = pattern.search(value)
+            if match:
+                hits.append((rule, match.start()))
+        if cache is not None:
+            cache[digest] = [(rule.id, offset) for rule, offset in hits]
+        if path.name == "build.rs":
+            hits.append(
+                (
+                    Rule(
+                        id="RA-RUSTBUILD",
+                        category="Supply Chain",
+                        title="Rust build script",
+                        pattern="",
+                    ),
+                    0,
+                )
+            )
+        if path.name == "package.json" and not any(
+            str(path.with_name(lock)) in s.files
+            for lock in (
+                "package-lock.json",
+                "npm-shrinkwrap.json",
+                "pnpm-lock.yaml",
+                "yarn.lock",
+                "bun.lock",
+            )
+        ):
+            hits.append(
+                (
+                    Rule(
+                        id="RA-LOCK",
+                        category="Supply Chain",
+                        title="No sibling package lockfile",
+                        pattern="",
+                    ),
+                    0,
+                )
+            )
+        for rule, start in hits:
+            number = value.count("\n", 0, start) + 1
+            line = value[
+                value.rfind("\n", 0, start) + 1 : value.find("\n", start)
+                if "\n" in value[start:]
+                else len(value)
+            ]
+            ev = evidence(name, number, line.rstrip("\r"), rule.title)
+            r.findings.append(
+                Finding(
+                    id=rule.id,
+                    category=rule.category,
+                    severity=rule.severity,
+                    confidence="HIGH",
+                    title=rule.title,
+                    evidence=ev,
+                    recommendation="Inspect the cited operation, its caller and authorization boundary.",
+                )
+            )
+            counts[rule.id] += 1
+            group = {
+                "RA-CRED": "sensitive_access",
+                "RA-ENV": "sensitive_access",
+                "RA-LIFECYCLE": "install_scripts",
+                "RA-INSTALL": "install_scripts",
+                "RA-TLS": "cryptography",
+                "RA-UPDATE": "updates",
+            }.get(rule.id)
+            if group:
+                changes[group].add(f"{name} {rule.id} {ev.digest[:16]}")
+            if name.startswith(".github/workflows/") or rule.id in {
+                "RA-RUSTBUILD",
+                "RA-BUILD",
+                "RA-ACTION",
+            }:
+                changes["pipeline"].add(f"{name} {rule.id} {ev.digest[:16]}")
+        if name.startswith(".github/workflows/"):
+            for m in re.finditer(
+                r"(?m)^\s*([\w-]+):\s*(write|write-all|read-all)\s*$", value
+            ):
+                changes["permissions"].add(f"{name} {m[1]}={m[2]}")
+    r.inventory["python_eligible"] = sum(n.endswith(".py") for n in s.files)
+    r.inventory["rule_files"] = rule_files
+    r.inventory["python_ast_files"] = len(trees)
+    if domain_limit:
+        r.checks.append(
+            Check(
+                name="endpoint inventory",
+                status="FAILED",
+                detail="hostname limit reached",
+            )
+        )
+    r.domains = sorted(domains)
+    r.changes = {k: sorted(v) for k, v in changes.items()}
+    r.checks.append(
+        Check(
+            name="rules", status="FINDINGS" if counts else "PASS", version=RULE_VERSION
+        )
+    )
+    if failures:
+        r.checks.append(
+            Check(
+                name="manifest or source parsing", status="FAILED", detail=str(failures)
+            )
+        )
+    if level != "quick":
+        analyze_flows(s, trees, r, level == "deep")
+    if level == "deep":
+        from .taint import Engine
+
+        Engine(s, r).analyze()
+    return r

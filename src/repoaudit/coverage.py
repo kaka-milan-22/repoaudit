@@ -1,0 +1,171 @@
+"""Coverage denominators describe the unit actually counted in this audit."""
+
+import re
+from pathlib import PurePosixPath
+
+from .models import Coverage, Evidence, Report
+
+CAPABILITIES = {
+    "RA-CRED",
+    "RA-ENV",
+    "RA-NET",
+    "RA-EXEC",
+    "RA-BUILD",
+    "RA-RUSTBUILD",
+    "RA-UPDATE",
+}
+ORDER = [
+    "HARDCODED_RUNTIME_ENDPOINT",
+    "TELEMETRY_ENDPOINT",
+    "UPDATE_ENDPOINT",
+    "CONFIGURABLE_ENDPOINT",
+    "DYNAMIC_ENDPOINT",
+    "UNKNOWN",
+    "TEST_FIXTURE",
+    "DOCUMENTATION_REFERENCE",
+]
+
+
+def endpoint_class(name: str, line: str) -> str:
+    p = PurePosixPath(name.lower())
+    if p.suffix in {".md", ".rst", ".adoc"} or "docs" in p.parts:
+        return "DOCUMENTATION_REFERENCE"
+    if any(
+        x in {"test", "tests", "fixtures", "testdata"} for x in p.parts
+    ) or re.search(r"(?:_test|_tests|\.test|\.spec)\.", p.name):
+        return "TEST_FIXTURE"
+    if p.suffix in {".toml", ".json", ".ini", ".yaml", ".yml"} and re.search(
+        "endpoint|base_url|server_url", line, re.IGNORECASE
+    ):
+        return "CONFIGURABLE_ENDPOINT"
+    if re.search(r"\b(fetch|post|get|sendBeacon|NewRequest)\s*\(", line):
+        if re.search("telemetry|analytics", line, re.IGNORECASE):
+            return "TELEMETRY_ENDPOINT"
+        if re.search("update|release", line, re.IGNORECASE):
+            return "UPDATE_ENDPOINT"
+        return "HARDCODED_RUNTIME_ENDPOINT"
+    return "UNKNOWN"
+
+
+def rank(e: Evidence) -> int:
+    return ORDER.index(e.indicator) if e.indicator in ORDER else len(ORDER)
+
+
+def separate_capabilities(r: Report) -> None:
+    r.capabilities = [
+        f for f in r.findings if f.id in CAPABILITIES and f.severity == "INFO"
+    ]
+    r.findings = [
+        f for f in r.findings if f.id not in CAPABILITIES or f.severity != "INFO"
+    ]
+
+
+def finalize(r: Report) -> None:
+    if not r.capabilities:
+        separate_capabilities(r)
+    r.endpoints = [
+        {"host": host, "classification": min(citations, key=rank).indicator}
+        for host, citations in r.domain_evidence.items()
+        if citations
+    ]
+    if any(f.sink and f.destination == "Unknown" for f in r.flows):
+        r.endpoints.append({"host": "Unknown", "classification": "DYNAMIC_ENDPOINT"})
+    r.endpoints.sort(
+        key=lambda v: (
+            ORDER.index(v["classification"]) if v["classification"] in ORDER else 9,
+            v["host"],
+        )
+    )
+    linked = {(f.source.file, f.source.line) for f in r.flows if f.sink}
+    r.flows = [
+        f for f in r.flows if f.sink or (f.source.file, f.source.line) not in linked
+    ]
+    inv = r.inventory
+    checks = {c.name: c.status for c in r.checks}
+
+    def count(
+        name: str,
+        unit: str,
+        total: int,
+        analyzed: int,
+        limitation: str,
+        failed: int = 0,
+    ) -> None:
+        r.coverage[name] = Coverage(
+            status="COMPLETE"
+            if analyzed == total and total
+            else "PARTIAL"
+            if analyzed
+            else "NOT_ANALYZED",
+            unit=unit,
+            total=total,
+            analyzed=analyzed,
+            failed=failed,
+            skipped=max(0, total - analyzed - failed),
+            limitation=limitation,
+        )
+
+    count("acquisition", "snapshots", 1, 1, "Only the selected snapshot.")
+    count(
+        "inventory",
+        "inventory entries",
+        inv["text_files"] + inv["skipped"],
+        inv["text_files"],
+        "Skipped entries may represent entire directories.",
+    )
+    count(
+        "static_rules",
+        "text files",
+        inv["text_files"],
+        inv["rule_files"],
+        "First match per applicable rule per file.",
+    )
+    count(
+        "language_parser",
+        "eligible source files",
+        inv.get("ir_eligible", inv.get("python_eligible", 0)),
+        inv.get("ir_parsed", inv.get("python_ast_files", 0)),
+        "Only supported grammar families at this level.",
+        inv.get("ir_failed", 0),
+    )
+    count(
+        "sensitive_data_flow",
+        "indexed IR functions",
+        inv.get("ir_functions", 0),
+        inv.get("ir_analyzed", 0),
+        "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+    )
+    dep = sum(checks.get(n) in {"PASS", "FINDINGS"} for n in ("trivy", "osv-scanner"))
+    count(
+        "dependency_audit",
+        "dependency adapters",
+        2,
+        dep,
+        "Tool completion does not establish coverage of every dependency.",
+    )
+    llm = [
+        v
+        for v in r.semantic_reviews
+        if "assessment" in v and v["assessment"] != "Unverified Hypothesis"
+    ]
+    count(
+        "semantic_review",
+        "candidate findings",
+        len(r.findings),
+        min(len(llm), len(r.findings)),
+        "Only evidence-validated annotations.",
+    )
+    workflows = r.metadata.get("workflows", [])
+    count(
+        "build_pipeline",
+        "workflow files",
+        len(workflows) if isinstance(workflows, list) else 0,
+        len(workflows) if isinstance(workflows, list) else 0,
+        "Static rules only.",
+    )
+    for name in ("release_integrity", "runtime_analysis"):
+        r.coverage[name] = Coverage(
+            status="NOT_ANALYZED",
+            unit="artifacts" if name == "release_integrity" else "executions",
+            limitation="Not performed in a source scan.",
+        )

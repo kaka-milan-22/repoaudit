@@ -1,0 +1,16 @@
+# Patterns describe capabilities. Only data-flow analysis can elevate these signals.
+- {id: RA-CRED, category: Credential Theft, title: Sensitive credential location, pattern: '(?i)(?:[~/$\\]|HOME.{0,4})\.(?:ssh|aws|kube|gnupg|docker|config)\b|Login Data|login\.keychain|SecItemCopyMatching|\.kdbx\b|seed phrase|wallet\.dat|PRIVATE KEY-----'}
+- {id: RA-ENV, category: Privacy, title: Environment or clipboard access, pattern: 'os\.environ|os\.getenv|process\.env\b|std::env::var|os\.Getenv|Get-Clipboard|pbpaste|navigator\.clipboard'}
+- {id: RA-NET, category: Data Exfiltration, title: Network communication primitive, pattern: 'requests\.(post|get|put)|httpx\.(post|get|put)|fetch\(|WebSocket\(|sendto\(|socket\.connect|dns\.resolve|api\.telegram\.org|discord\.com/api/webhooks'}
+- {id: RA-TELEM, category: Privacy, title: Telemetry or diagnostics endpoint reference, pattern: '(?i)https?://(?:telemetry|analytics|diagnostics)\.'}
+- {id: RA-EXEC, category: Remote Code Execution, title: Dynamic code or process execution, pattern: '\b(?:eval|exec|os\.system|dlopen|LoadLibrary)\(|subprocess\.|child_process|Command::new|os/exec|Invoke-Expression|wasmtime::Linker'}
+- {id: RA-INSTALL, category: Supply Chain, title: Remote installer pipeline, severity: MEDIUM, pattern: '(?:curl|wget)[ \t][^|\n"''`]{0,300}\|\s*(?:sudo\s+)?(?:ba)?sh\b'}
+- {id: RA-PERSIST, category: Persistence, title: Persistence-related location or command, pattern: 'LaunchAgents|LaunchDaemons|/systemd/system|crontab\b|authorized_keys|\.bashrc\b|\.zshrc\b|CurrentVersion\\Run|StartupItems'}
+- {id: RA-TLS, category: Cryptography, title: Transport verification bypass, severity: MEDIUM, pattern: '(?i)verify\s*=\s*False|InsecureSkipVerify:\s*true|danger_accept_invalid_certs\(true\)|StrictHostKeyChecking[= ]no|rejectUnauthorized:\s*false'}
+- {id: RA-BYPASS, category: Access Control, title: Security control modification or debugger check, pattern: 'spctl --master-disable|com\.apple\.quarantine|IsDebuggerPresent|PTRACE_TRACEME|Set-MpPreference|iptables -F'}
+- {id: RA-OBF, category: Backdoor, title: Encoded payload or dynamic decoding, pattern: 'b64decode\(|FromBase64String\(|atob\(|EncodedCommand\b'}
+- {id: RA-ACTION, category: Supply Chain, title: Action reference without full commit pin, severity: MEDIUM, pattern: '^[ \t]*(?:-[ \t]*)?uses:\s*["'']?[\w.-]+/[\w./-]+@(?![a-fA-F0-9]{40}\b)'}
+- {id: RA-LIFECYCLE, category: Supply Chain, title: Package lifecycle hook, severity: MEDIUM, pattern: '"(?:preinstall|postinstall|install)"\s*:'}
+- {id: RA-BUILD, category: Supply Chain, title: Custom build configuration, pattern: 'build-backend\s*=|\bbuild\s*=\s*"[^"]+\.rs"'}
+- {id: RA-GITDEP, category: Supply Chain, title: Dependency sourced from Git, pattern: 'git\+https://|git\s*=\s*"https://'}
+- {id: RA-UPDATE, category: Supply Chain, title: Update or plugin verification surface, pattern: 'autoUpdater\.|check_for_updates\(|install_plugin\(|verify_signature\('}

@@ -1,0 +1,109 @@
+{
+  "scanners": {
+    "semgrep": {
+      "image": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40",
+      "version": "1.189.0",
+      "platform": "linux/arm64",
+      "local_image_id": "sha256:aae28fd64761ba1705d83986a8a31ab5241c524f4859eefc78bf1cdb184d0539",
+      "navop_check": {
+        "name": "semgrep",
+        "status": "PASS",
+        "detail": "JSON SHA256 deb55537b0266261b8b10e035671d4ccce7e3ddd809df16469fe435b1fcfe264",
+        "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+      }
+    },
+    "gitleaks": {
+      "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+      "version": "8.30.1",
+      "platform": "linux/arm64",
+      "local_image_id": "sha256:98cdb5c1bab61cb6687958ae769a04d74bb808bd0b65756e6e9c5cd119a7061c",
+      "navop_check": {
+        "name": "gitleaks",
+        "status": "FINDINGS",
+        "detail": "JSON SHA256 bd18ecc65b3fa443ae05514e2946bae498462e4d12c9ccde8b976712d9119d7b",
+        "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+      }
+    },
+    "syft": {
+      "image": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+      "version": "1.57.2",
+      "platform": "linux/arm64",
+      "local_image_id": "sha256:9b9f25cb8098c0bba8e5e09e8264890e87632f00ce4f8c9f6d09541aa4f04821",
+      "navop_check": {
+        "name": "syft",
+        "status": "PASS",
+        "detail": "JSON SHA256 161a1bf9477e2cc652bd831146e73a7dd64ad1d6958cf54118459803150a2f8c",
+        "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+      }
+    },
+    "trivy": {
+      "image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+      "version": "0.77.0",
+      "database": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+      "platform": "linux/arm64",
+      "local_image_id": "sha256:7499b0ba51c850cafe0c0c4cf9c5379b18a4c6d9cd3826828b061e3ec6692472",
+      "navop_check": {
+        "name": "trivy",
+        "status": "FINDINGS",
+        "detail": "JSON SHA256 87fc03747a20255260de3ef886b76bd83b9c4a1481f0e1437d8e30531a03d5a2",
+        "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+      }
+    },
+    "osv-scanner": {
+      "image": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+      "version": "2.7.1",
+      "platform": "linux/arm64",
+      "local_image_id": "sha256:596c703baa8cb8b1c94fcee200f772b6730de1ea9fe9d17552b67ebb7c245a38",
+      "navop_check": {
+        "name": "osv-scanner",
+        "status": "FINDINGS",
+        "detail": "JSON SHA256 41fbef592eb38ed0e26e1b09c6a073dfb153a766dfc0b358a86354982cd4f9c9",
+        "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+      }
+    },
+    "scorecard": {
+      "image": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f",
+      "version": "5.7.0",
+      "platform": "linux/arm64",
+      "local_image_id": "sha256:9f94f71bd7414a85025bca68dfc588f8335dd9a7eeb0683e7c794d7fc6be6bfd",
+      "navop_check": {
+        "name": "scorecard",
+        "status": "FINDINGS",
+        "detail": "JSON SHA256 436e198b06280bab9e22a028e3e01512e6ab46fff83e71926f97ae3502853704",
+        "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+      }
+    }
+  },
+  "trivy_db": {
+    "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+    "updated_at": "2026-12-10T01:14:34.603210461Z"
+  },
+  "osv_dbs": {
+    "crates.io": {
+      "generation": "1796845699453530",
+      "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+      "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+    },
+    "npm": {
+      "generation": "1796863722511563",
+      "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+      "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+    },
+    "PyPI": {
+      "generation": "1796862825835701",
+      "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+      "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+    },
+    "GitHub Actions": {
+      "generation": "1796261619430885",
+      "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+      "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+    },
+    "Go": {
+      "generation": "1796854746479569",
+      "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+      "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+    }
+  },
+  "other_scanners_db": "not applicable"
+}
