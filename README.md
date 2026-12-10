@@ -1,39 +1,52 @@
-# RepoAudit
+<p align="center">
+  <img src="docs/assets/repoaudit.svg" width="96" height="96" alt="RepoAudit">
+</p>
 
-RepoAudit is an evidence-driven CLI for reviewing malicious behavior and software supply chain risks in third-party source. It locates sensitive operations, follows selected data paths, and optionally asks a model to annotate cited evidence. Start with the [Navop v0.2 audit](docs/v0.2/navop.html) or the [Chinese guide](README_CN.md).
+<h1 align="center">RepoAudit — Inspect a repository before you run it</h1>
 
+<p align="center">Trace sensitive data from a source line to its destination.<br>Review the evidence for suspicious behavior and software supply chain risks at a specific commit.</p>
+
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.3">Download v0.2.3</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+
+<p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
+
+<p align="center"><strong>English</strong> · <a href="README_CN.md">简体中文</a></p>
+
+## Audit preview
+
+The AnB audit at `ec5c1c5` illustrates how to read the report. Two scanners returned eight observations about the same Go module. Four advisory identities remained after matching official aliases. The highest official severity was HIGH. The application imports `argon2` and `sha3`; the advisories name `ssh` and `openpgp`. Transitive reachability remained unknown.
+
+| Assessment | Recorded result |
+| --- | --- |
+| Malicious behavior | `NO_CONFIRMED_BEHAVIOR` |
+| Vulnerability risk | `HIGH` |
+| Supply chain integrity | `UNVERIFIED` |
+| Audit completeness | `PARTIAL` |
+
+The report recommends isolated evaluation. Static analysis cannot establish that arbitrary software is safe. [AnB JSON](docs/v0.2.1/anb.json) · [Evidence and comparison](docs/v0.2.1/comparison.md)
+
+## Installation
+
+Install the release wheel with uv, then check the installed version.
+
+```sh
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.3/repoaudit-0.2.3-py3-none-any.whl
+repoaudit --version
+```
+
+From a trusted RepoAudit checkout, use `uv sync --locked` and prefix commands with `uv run`. Run the CLI outside the repository being audited.
+
+## First scan
+
+Pass a public GitHub URL or a local directory. The default scan runs static analysis. Add `--ref` to revisit a particular revision.
 
 ```sh
 repoaudit scan https://github.com/owner/repo
+repoaudit scan ./local-project --offline
+repoaudit scan https://github.com/kaka-milan-22/AnB --ref ec5c1c5864ae5f8220753824e782d3807925faf4 --level deep --format html --output anb.html
 ```
 
-Install from a trusted checkout with `uv sync --locked` and use `uv run repoaudit`, or install the locally built wheel with `uv tool install dist/repoaudit-0.2.2-py3-none-any.whl`. AI is disabled by default. The four decisions at the top of each report distinguish malicious behavior, vulnerability risk, supply chain integrity and audit completeness. A critical dependency match retains its official severity even when production inclusion and vulnerable-function reachability are unknown. A source-only run leaves release integrity unverified. RepoAudit helps detect suspicious and potentially malicious behavior through static analysis and evidence-driven review. It cannot prove that arbitrary software is completely safe. [Third Navop audit](docs/hardening/navop.html) · [Release notes](CHANGELOG.md)
-
-**Experimental AI Review is off by default and reserved for human review.** On seven independent snippets, citations validated in 7/7 responses and the model matched the semantic label in 4/7. It added no confirmed Navop finding. [Static report](docs/hardening/navop.html) · [Static + AI](docs/hardening/navop-with-ai.html) · [Quality and cost](docs/hardening/semantic-results.json)
-
-### Advisory accuracy in v0.2.1
-
-Open the [AnB comparison](docs/v0.2.1/comparison.md) for an example where a HIGH official advisory matches the Go module version but the observed imports differ from the affected packages. Reported aliases, scanner-specific versions, scores and record provenance remain available in JSON. Effective application exposure can remain UNDETERMINED. Function-entry coverage counts visited bodies; unresolved calls, unsupported constructs and budget events have separate counters. Scorecard reports process completion and individual check applicability separately. A completed run with only unscored checks has aggregate SKIPPED coverage. Gitleaks test signals require content evidence for synthetic classification. No credentials are validated against live services.
-
-Use `repoaudit --version` to identify the installation and `scan --progress` for acquisition and scanner stages. Public GitHub requests are anonymous by default. An explicit `GITHUB_TOKEN` authenticates API requests after selecting a GitHub target. RepoAudit checks repository visibility before resolving the revision and downloads the SHA-addressed archive anonymously. Redirects and environment proxies are disabled. Transient errors receive up to two bounded retries. Optional metadata failures appear under `metadata.http_failures`. Choose a new output path for each report.
-
-## Run
-
-Use Python 3.12+ and uv. Run the CLI from this trusted installation. Pass the target as an argument. Running a package manager inside an untrusted project may load that project's configuration.
-
-```sh
-uv sync --locked
-uv run repoaudit doctor
-uv run repoaudit scan ./tests/fixtures/suspicious --no-ai
-uv run repoaudit scan ./tests/fixtures/benign --offline
-uv run repoaudit scan https://github.com/feigeCode/navop --ref b8b0c3e3614da0b5e18b6deefea678602cb1794b --level deep --official-scanners --no-ai --format json --output report.json
-uv run repoaudit scan ./tests/fixtures/benign --format html --output ./report
-uv run repoaudit diff old.json new.json
-uv run repoaudit history
-uv run repoaudit config init
-```
-
-Formats are terminal, json, markdown, html and sarif. An extensionless output path creates a directory. Existing report files are protected from overwrite. Exit 0 means the audit produced a result. In CI, evaluate the JSON status **and** the individual checks. Acquisition errors return exit 2.
+Reports support terminal, JSON, Markdown, HTML and SARIF. Choose a fresh output path for each run. Exit code 0 means a report was produced. In CI, inspect its assessment and check statuses. Use `repoaudit history` to list runs and `repoaudit diff old.json new.json` to compare two reports.
 
 ## Reading the evidence
 
@@ -51,6 +64,8 @@ HIGH or CRITICAL findings produce HIGH_RISK. MEDIUM produces REVIEW_REQUIRED. Wi
 
 ## Acquisition and privacy
 
+Public GitHub acquisition is anonymous by default. Set `GITHUB_TOKEN` explicitly for API access. Archive downloads remain anonymous. Use `--progress` to see the current stage. Optional metadata failures are recorded under `metadata.http_failures`.
+
 Remote audits resolve a public GitHub ref to a SHA and read a bounded source ZIP at that SHA. Metadata includes an author sample from up to 20 commits, five releases, the signing result reported by GitHub, and the available default branch protection flag. Record fields marked Unknown separately from negative evidence. Export attributes can omit source from archives. Submodule contents, LFS objects and release assets are outside the archive audit.
 
 A local Git **root** uses committed content, including a selected tag or ref. It copies only supported Git objects into a private temporary database and runs system Git plumbing without the target's config, alternates, hooks, helpers or checkout. Uncommitted edits are outside that audit. Linked worktrees, alternates-only stores and hard-linked object files are unsupported. A standalone directory (including a fixture directory) receives a deterministic synthetic Git commit identifier over the reviewed text. This identifier describes a snapshot, not a published revision.
@@ -67,7 +82,9 @@ Missing configuration is NOT_AVAILABLE. Errors, unusable results and timeouts ar
 
 ## Optional semantic review
 
-The following CLI examples apply to `main` after the v0.2.2 release tag. Run `repoaudit config init` once and edit the printed config file. For official OpenAI set `provider = "openai"`, `endpoint = "https://api.openai.com/v1/chat/completions"`, your model and budget, and `allow_send = true`. Supply the API key through the `OPENAI_API_KEY` environment variable.
+**Experimental AI Review is opt-in and intended for human review.** On seven independent snippets, all seven citations validated and four semantic classifications matched the labels. [Evaluation and cost](docs/hardening/semantic-results.json)
+
+Run `repoaudit config init` once and edit the printed config file. For official OpenAI set `provider = "openai"`, `endpoint = "https://api.openai.com/v1/chat/completions"`, your model and budget, and `allow_send = true`. Supply the API key through the `OPENAI_API_KEY` environment variable.
 
 ```sh
 repoaudit scan TARGET                         # Static, including with a configured provider

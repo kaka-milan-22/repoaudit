@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">RepoAudit</title>
+  <desc id="desc">A repository spine beside a magnifying lens enclosing a branch and two evidence nodes.</desc>
+  <rect x="2" y="2" width="124" height="124" rx="29" fill="#191d21" stroke="#3c464b" stroke-width="2"/>
+  <path d="M44 28H32a6 6 0 0 0-6 6v60a6 6 0 0 0 6 6h25" fill="none" stroke="#deded5" stroke-width="6" stroke-linecap="round"/>
+  <path d="M26 91h13" stroke="#deded5" stroke-width="5" stroke-linecap="round"/>
+  <g fill="none" stroke="#95c6b0" stroke-linecap="round">
+    <path d="m83 77 18 20" stroke-width="10"/>
+    <circle cx="66" cy="57" r="27" stroke-width="7"/>
+    <path d="M58 68V48m0 17 15-12" stroke-width="4"/>
+  </g>
+  <g fill="#e4e4d9">
+    <circle cx="58" cy="47" r="4.5"/><circle cx="74" cy="52" r="4.5"/>
+  </g>
+</svg>

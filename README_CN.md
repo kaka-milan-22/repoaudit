@@ -1,39 +1,52 @@
-# RepoAudit
+<p align="center">
+  <img src="docs/assets/repoaudit.svg" width="96" height="96" alt="RepoAudit">
+</p>
 
-RepoAudit 用于静态审计第三方开源项目中的 Credential Access、Data Exfiltration、隐藏后门及 Supply Chain 风险。每条 Finding 都能回到具体版本的文件、行号和 Evidence digest。同 Commit 复审见 [Navop HTML 报告](docs/v0.2/navop.html) 和 [新旧对照](docs/v0.2/navop-review.md)，配置细节见 [English README](README.md)。
+<h1 align="center">RepoAudit — 在运行开源项目之前，先审计源码</h1>
 
+<p align="center">追踪敏感数据从哪一行代码读入，又被传到哪里。<br>在指定 Commit 上核查可疑行为与 Supply Chain 风险，每条 Finding 都能回到源码。</p>
+
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.3">下载 v0.2.3</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+
+<p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
+
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
+
+## 报告预览
+
+以 AnB 的 `ec5c1c5` 为例。两个 Scanner 对同一 Go Module 给出 8 条记录，按官方 Alias 归并为 4 个 Advisory，最高 Severity 为 HIGH。源码中观察到的 Import 是 `argon2` 和 `sha3`，Advisory 涉及 `ssh` 和 `openpgp`。传递依赖是否会调用受影响代码仍为 Unknown。
+
+| 评估维度 | 报告结果 |
+| --- | --- |
+| Malicious behavior | `NO_CONFIRMED_BEHAVIOR` |
+| Vulnerability risk | `HIGH` |
+| Supply chain integrity | `UNVERIFIED` |
+| Audit completeness | `PARTIAL` |
+
+本次报告建议仅在隔离环境中评估。静态审计无法证明任意软件完全安全。[AnB JSON](docs/v0.2.1/anb.json) · [证据与对照](docs/v0.2.1/comparison.md)
+
+## 安装
+
+用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
+
+```sh
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.3/repoaudit-0.2.3-py3-none-any.whl
+repoaudit --version
+```
+
+从可信的 RepoAudit checkout 运行时，先执行 `uv sync --locked`，再通过 `uv run repoaudit` 调用。请在被审计项目目录之外运行 CLI。
+
+## 首次扫描
+
+传入公开 GitHub URL 或本地目录。默认执行静态扫描，可用 `--ref` 固定复审版本。
 
 ```sh
 repoaudit scan https://github.com/owner/repo
+repoaudit scan ./local-project --offline
+repoaudit scan https://github.com/kaka-milan-22/AnB --ref ec5c1c5864ae5f8220753824e782d3807925faf4 --level deep --format html --output anb.html
 ```
 
-在可信 checkout 内执行 `uv sync --locked`，用 `uv run repoaudit` 启动。安装本地构建的 wheel 可用 `uv tool install dist/repoaudit-0.2.2-py3-none-any.whl`。默认关闭 AI，`--no-ai` 保留静态规则、Data Flow、已配置 Scanner、评估与报告。首页分别显示恶意行为、漏洞风险、Supply Chain Integrity、审计完整性。Advisory 保留官方 Severity，同时单列锁定版本、依赖关系和运行时可达性。源码审计无法证明任意软件绝对安全。[第三轮 Navop 报告](docs/hardening/navop.html) · [Release Notes](CHANGELOG.md)
-
-**Experimental AI Review 默认关闭，仅供人工复核。** 七个独立样例均通过引用校验，语义分类命中 4/7；Navop 新增已确认 Finding 为零，模型意见不参与风险评级。[纯静态报告](docs/hardening/navop.html) · [Static + AI](docs/hardening/navop-with-ai.html) · [质量与费用](docs/hardening/semantic-results.json)
-
-### v0.2.1 的 Advisory 判读
-
-[AnB 实测对照](docs/v0.2.1/comparison.md)记录了官方 HIGH 命中 Go Module Version、实际 import 与受影响 Package 不同的场景。JSON 保留每个 Scanner 的原始版本、Alias、Severity 和证据来源。Effective Exposure 可以为 UNDETERMINED。函数入口访问数、未解析调用、Unsupported Constructs 和预算耗尽分别报告。Scorecard 分别记录进程执行与单项检查状态，全为无分值检查时覆盖状态为 SKIPPED。Synthetic Secret 分类要求测试上下文和内容证据，不调用第三方服务验证凭据。
-
-使用 `repoaudit --version` 核对安装版本，`scan --progress` 显示获取与扫描阶段。公开 GitHub Repository 默认匿名访问。显式设置 `GITHUB_TOKEN` 后仅对 GitHub API 启用认证，先检查 Repository 可见性，再解析 Revision。按 SHA 下载 Archive 始终使用匿名请求。Redirect 与环境 Proxy 默认禁用。瞬态错误最多重试两次，受统一时间与下载预算限制。可选 Metadata 的失败原因保存在 `metadata.http_failures`。每次生成报告请选择新路径。
-
-## 快速开始
-
-在 RepoAudit 自己的目录运行 uv，把目标作为 CLI 参数传入。需要 Python 3.12+。在第三方项目目录直接运行包管理器可能加载该项目的配置。
-
-```sh
-uv sync --locked
-uv run repoaudit doctor
-uv run repoaudit scan ./tests/fixtures/suspicious --no-ai
-uv run repoaudit scan ./tests/fixtures/benign --offline
-uv run repoaudit scan https://github.com/feigeCode/navop --ref b8b0c3e3614da0b5e18b6deefea678602cb1794b --level deep --official-scanners --no-ai --format json --output report.json
-uv run repoaudit scan ./tests/fixtures/suspicious --format html --output ./report
-uv run repoaudit diff old.json new.json
-uv run repoaudit history
-uv run repoaudit config init
-```
-
-支持 Terminal、JSON、Markdown、dark HTML、SARIF。无扩展名的输出路径按目录处理。已有报告受到覆盖保护。CLI 返回 0 表示生成了结果，CI 应同时判断顶层状态和每个 Check 的状态。
+支持 Terminal、JSON、Markdown、HTML 和 SARIF。每次输出请选择新路径。退出码 0 表示报告已生成，CI 还需读取评估结论与各项检查状态。用 `repoaudit history` 查看记录，用 `repoaudit diff old.json new.json` 比较两份报告。
 
 ## 分析范围
 
@@ -45,15 +58,21 @@ HIGH 或 CRITICAL 触发 HIGH_RISK，MEDIUM 触发 REVIEW_REQUIRED。缺少有�
 
 ## 获取与隔离
 
+公开 GitHub 项目默认匿名获取，显式设置 `GITHUB_TOKEN` 可为 API 请求启用认证。Archive 始终匿名下载。用 `--progress` 查看当前阶段，可选 Metadata 失败原因记录在 `metadata.http_failures`。
+
 远程获取仅支持公开 HTTPS GitHub URL。先通过 API 锁定 Commit SHA，再读取具有大小限制的源码 ZIP；不 checkout、不执行目标代码、不下载 Submodule 或 LFS 对象。Repository Metadata 包括最近最多 20 个 Commit 的作者分布、最多五个 Release、GitHub 报告的签名状态与可见的默认分支保护信息。无法获取的字段标为 Unknown。Archive 可能受 export-ignore 影响。
 
 本地 Git 根目录默认读取已提交版本，也可指定 ref。系统 Git 仅在隔离的临时对象库读取数据。未提交修改、linked worktree、仅依赖 alternates 的对象库不在此模式覆盖范围。普通目录使用受审文本生成确定性的 synthetic Git commit，并明确标记来源。本地遍历拒绝 Symlink、特殊文件、Hard Link 和敏感凭据路径。单文件上限 1 MiB，接受文本总量上限 128 MiB，CLI 总时限七分钟。
 
-## Scanner 与 LLM 配置
+## 外部 Scanner
 
 准备环境时运行 `uv run tools/prepare_scanners.py --images --trivy --osv`。运行 `repoaudit doctor --official-scanners` 核对本机镜像，再在 scan 加 `--official-scanners`。六个官方 Scanner 的 Registry、Digest 和数据库时间均有记录。扫描使用 non-root、禁网、只读容器；准备步骤可以独立更新离线数据库。用户提供的 Linux Scanner binary 也可按 SHA256 固定后放入容器执行。[Scanner 配置与实测](docs/scanner-integration.md)
 
-以下命令适用于 v0.2.2 Tag 之后的 `main`。首次运行 `repoaudit config init`，编辑输出路径中的配置文件。使用官方 OpenAI 时设置 `provider = "openai"`、`endpoint = "https://api.openai.com/v1/chat/completions"`、默认 Model、Budget 和 `allow_send = true`。API Key 通过环境变量 `OPENAI_API_KEY` 提供。
+## 可选 AI Review
+
+**Experimental AI Review 默认关闭，仅供人工复核。** 七个独立样例均通过引用校验，其中四个语义分类与标注一致。[评估结果与费用](docs/hardening/semantic-results.json)
+
+首次运行 `repoaudit config init`，编辑输出路径中的配置文件。使用官方 OpenAI 时设置 `provider = "openai"`、`endpoint = "https://api.openai.com/v1/chat/completions"`、默认 Model、Budget 和 `allow_send = true`。API Key 通过环境变量 `OPENAI_API_KEY` 提供。
 
 ```sh
 repoaudit scan TARGET                     # 纯静态扫描，包括已配置 Provider 的情况
