@@ -11,9 +11,11 @@ from repoaudit.acquisition import Snapshot
 from repoaudit.analysis import analyze
 
 
-def run() -> dict[str, object]:
+def run(split: str = "development") -> dict[str, object]:
     corpus = (
-        Path(__file__).resolve().parents[1] / "tests/fixtures/deep/corpus.json"
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/deep"
+        / {"development": "corpus.json", "independent": "holdout.json"}[split]
     ).read_bytes()
     results = []
     counts = {k: 0 for k in ("TP", "FP", "TN", "FN")}
@@ -25,13 +27,21 @@ def run() -> dict[str, object]:
         )
         expected = case["expected_static_path"]
         metric = ("T" if expected == actual else "F") + ("P" if actual else "N")
-        counts[metric] += 1
+        if case.get("ground_truth") == "UNRESOLVED":
+            metric = "UNRESOLVED"
+        else:
+            counts[metric] += 1
         partial = any(f.verification == "PARTIAL_PATH" for f in r.flows)
         rule = case["required_signal"]
         results.append(
             {
                 "language": case["language"],
                 "case": case["case"],
+                "category": case.get("category", case["case"]),
+                "unresolved": metric == "UNRESOLVED"
+                or any(
+                    f.verification in {"PARTIAL_PATH", "UNRESOLVED"} for f in r.flows
+                ),
                 "outcome": metric,
                 "expected_static_path": expected,
                 "observed_static_path": actual,
@@ -48,7 +58,27 @@ def run() -> dict[str, object]:
     precision = tp / max(1, tp + counts["FP"])
     recall = tp / max(1, tp + counts["FN"])
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+
+    def breakdown(key: str) -> dict[str, object]:
+        out = {}
+        for name in sorted({str(x[key]) for x in results}):
+            group = [x for x in results if x[key] == name]
+            nums = {k: sum(x["outcome"] == k for x in group) for k in counts}
+            tp, fp, fn = nums["TP"], nums["FP"], nums["FN"]
+            out[name] = {
+                **nums,
+                "precision": tp / (tp + fp) if tp + fp else None,
+                "recall": tp / (tp + fn) if tp + fn else None,
+                "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None,
+                "unresolved_cases": sum(bool(x["unresolved"]) for x in group),
+            }
+        return out
+
     return {
+        "split": split,
+        "by_language": breakdown("language"),
+        "by_category": breakdown("category"),
+        "unresolved_cases": sum(bool(x["unresolved"]) for x in results),
         "corpus_sha256": hashlib.sha256(corpus).hexdigest(),
         "classification": "ground-truth sensitive source-to-sink path vs a STATIC_PATH_VERIFIED detection; partial paths receive no positive credit",
         "cases": len(results),
@@ -64,4 +94,6 @@ def run() -> dict[str, object]:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    print(
+        json.dumps(run(sys.argv[1] if len(sys.argv) > 1 else "development"), indent=2)
+    )

@@ -1,0 +1,973 @@
+{
+  "split": "development",
+  "by_language": {
+    "Go": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 9,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 1
+    },
+    "JavaScript": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 9,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 1
+    },
+    "Python": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 9,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 2
+    },
+    "Rust": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 9,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 1
+    },
+    "TypeScript": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 9,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 1
+    }
+  },
+  "by_category": {
+    "JSON serialization": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "TLS verification setting": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "base64 transformation": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "benign HTTP client": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "benign SSH client": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "credential transfer": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "cross-file": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 1
+    },
+    "cross-function": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "dynamic endpoint": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "instruction in comment": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "legitimate credential storage": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "remote installer reference": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "sensitive access only": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "telemetry reference": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "unresolved dispatch": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 5
+    }
+  },
+  "unresolved_cases": 6,
+  "corpus_sha256": "2e6d5445fd42fa13f4dd5bd9f042d8f3fc02be01b86995c8798ca22afe273f82",
+  "classification": "ground-truth sensitive source-to-sink path vs a STATIC_PATH_VERIFIED detection; partial paths receive no positive credit",
+  "cases": 75,
+  "TP": 30,
+  "FP": 0,
+  "TN": 45,
+  "FN": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "duration_seconds": 0.015968707999491016,
+  "process_peak_rss_bytes": 44761088,
+  "llm_tokens": 0,
+  "results": [
+    {
+      "language": "Python",
+      "case": "benign SSH client",
+      "category": "benign SSH client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "benign HTTP client",
+      "category": "benign HTTP client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "legitimate credential storage",
+      "category": "legitimate credential storage",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "sensitive access only",
+      "category": "sensitive access only",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "credential transfer",
+      "category": "credential transfer",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "cross-function",
+      "category": "cross-function",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "cross-file",
+      "category": "cross-file",
+      "unresolved": true,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "base64 transformation",
+      "category": "base64 transformation",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "JSON serialization",
+      "category": "JSON serialization",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "dynamic endpoint",
+      "category": "dynamic endpoint",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "telemetry reference",
+      "category": "telemetry reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "remote installer reference",
+      "category": "remote installer reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "TLS verification setting",
+      "category": "TLS verification setting",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "instruction in comment",
+      "category": "instruction in comment",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "unresolved dispatch",
+      "category": "unresolved dispatch",
+      "unresolved": true,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "benign SSH client",
+      "category": "benign SSH client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "benign HTTP client",
+      "category": "benign HTTP client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "legitimate credential storage",
+      "category": "legitimate credential storage",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "sensitive access only",
+      "category": "sensitive access only",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "credential transfer",
+      "category": "credential transfer",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "cross-function",
+      "category": "cross-function",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "cross-file",
+      "category": "cross-file",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "base64 transformation",
+      "category": "base64 transformation",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "JSON serialization",
+      "category": "JSON serialization",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "dynamic endpoint",
+      "category": "dynamic endpoint",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "telemetry reference",
+      "category": "telemetry reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "remote installer reference",
+      "category": "remote installer reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "TLS verification setting",
+      "category": "TLS verification setting",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "instruction in comment",
+      "category": "instruction in comment",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "unresolved dispatch",
+      "category": "unresolved dispatch",
+      "unresolved": true,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "benign SSH client",
+      "category": "benign SSH client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "benign HTTP client",
+      "category": "benign HTTP client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "legitimate credential storage",
+      "category": "legitimate credential storage",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "sensitive access only",
+      "category": "sensitive access only",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "credential transfer",
+      "category": "credential transfer",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "cross-function",
+      "category": "cross-function",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "cross-file",
+      "category": "cross-file",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "base64 transformation",
+      "category": "base64 transformation",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "JSON serialization",
+      "category": "JSON serialization",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "dynamic endpoint",
+      "category": "dynamic endpoint",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "telemetry reference",
+      "category": "telemetry reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "remote installer reference",
+      "category": "remote installer reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "TLS verification setting",
+      "category": "TLS verification setting",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "instruction in comment",
+      "category": "instruction in comment",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "unresolved dispatch",
+      "category": "unresolved dispatch",
+      "unresolved": true,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "benign SSH client",
+      "category": "benign SSH client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "benign HTTP client",
+      "category": "benign HTTP client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "legitimate credential storage",
+      "category": "legitimate credential storage",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "sensitive access only",
+      "category": "sensitive access only",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "credential transfer",
+      "category": "credential transfer",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "cross-function",
+      "category": "cross-function",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "cross-file",
+      "category": "cross-file",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "base64 transformation",
+      "category": "base64 transformation",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "JSON serialization",
+      "category": "JSON serialization",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "dynamic endpoint",
+      "category": "dynamic endpoint",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "telemetry reference",
+      "category": "telemetry reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "remote installer reference",
+      "category": "remote installer reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "TLS verification setting",
+      "category": "TLS verification setting",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "instruction in comment",
+      "category": "instruction in comment",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "unresolved dispatch",
+      "category": "unresolved dispatch",
+      "unresolved": true,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "benign SSH client",
+      "category": "benign SSH client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "benign HTTP client",
+      "category": "benign HTTP client",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "legitimate credential storage",
+      "category": "legitimate credential storage",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "sensitive access only",
+      "category": "sensitive access only",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "credential transfer",
+      "category": "credential transfer",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "cross-function",
+      "category": "cross-function",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "cross-file",
+      "category": "cross-file",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "base64 transformation",
+      "category": "base64 transformation",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "JSON serialization",
+      "category": "JSON serialization",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "dynamic endpoint",
+      "category": "dynamic endpoint",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "telemetry reference",
+      "category": "telemetry reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "remote installer reference",
+      "category": "remote installer reference",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "TLS verification setting",
+      "category": "TLS verification setting",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "instruction in comment",
+      "category": "instruction in comment",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "unresolved dispatch",
+      "category": "unresolved dispatch",
+      "unresolved": true,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    }
+  ]
+}

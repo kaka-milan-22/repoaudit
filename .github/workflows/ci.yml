@@ -27,3 +27,15 @@ jobs:
       - run: uv audit --locked
       - run: uv build
       - run: uv export --locked --no-dev --format cyclonedx1.5 --output-file dist/sbom.cdx.json
+      - name: Prepare pinned scanners and vulnerability databases
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: uv run --frozen tools/prepare_scanners.py --images --trivy --osv
+      - name: Native amd64 offline scanner and CLI validation
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          test "$(uname -m)" = x86_64
+          REPOAUDIT_INTEGRATION_STATE="$HOME/.repoaudit" uv run --frozen pytest -q tests/integration/test_official_scanners.py
+          uv run --frozen repoaudit doctor --official-scanners
+          uv run --frozen repoaudit scan ./tests/fixtures/suspicious --no-ai --offline --official-scanners --format html --output "$RUNNER_TEMP/suspicious.html"
+          uv run --frozen repoaudit scan ./tests/fixtures/benign --offline --official-scanners --format json --output "$RUNNER_TEMP/benign.json"
+          jq -e '.assessment.malicious_behavior != "CONFIRMED" and ([.checks[] | select(.status=="FAILED" or .status=="NOT_AVAILABLE")] | length == 0)' "$RUNNER_TEMP/benign.json"

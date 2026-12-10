@@ -2,6 +2,15 @@
 
 RepoAudit is an evidence-driven CLI for reviewing malicious behavior and software supply chain risks in third-party source. It locates sensitive operations, follows selected data paths, and optionally asks a model to annotate cited evidence. Start with the [Navop v0.2 audit](docs/v0.2/navop.html) or the [Chinese guide](README_CN.md).
 
+
+```sh
+repoaudit scan https://github.com/owner/repo
+```
+
+Install from a trusted checkout with `uv sync --locked` and use `uv run repoaudit`, or install the locally built wheel with `uv tool install dist/repoaudit-0.2.0-py3-none-any.whl`. AI is disabled by default. The four decisions at the top of each report distinguish malicious behavior, vulnerability risk, supply chain integrity and audit completeness. A critical dependency match retains its official severity even when production inclusion and vulnerable-function reachability are unknown. A source-only run leaves release integrity unverified. RepoAudit helps detect suspicious and potentially malicious behavior through static analysis and evidence-driven review. It cannot prove that arbitrary software is completely safe. [Third Navop audit](docs/hardening/navop.html) · [Release notes](CHANGELOG.md)
+
+**Experimental AI Review is off by default and reserved for human review.** On seven independent snippets, citations validated in 7/7 responses and the model matched the semantic label in 4/7. It added no confirmed Navop finding. [Static report](docs/hardening/navop.html) · [Static + AI](docs/hardening/navop-with-ai.html) · [Quality and cost](docs/hardening/semantic-results.json)
+
 ## Run
 
 Use Python 3.12+ and uv. Run the CLI from this trusted installation. Pass the target as an argument. Running a package manager inside an untrusted project may load that project's configuration.

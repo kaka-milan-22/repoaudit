@@ -50,6 +50,9 @@ def render(r: Report, fmt: str) -> str:
     data = json.dumps(obj, ensure_ascii=True, indent=2)
     if fmt == "json":
         return data
+    decision = "\n".join(
+        f"{k.replace(chr(95), chr(32)).title()}    {v}" for k, v in r.assessment.items()
+    )
     if fmt == "markdown":
         # Indented literal block cannot be closed by a repository-controlled fence.
         summary = "\n".join(
@@ -65,7 +68,7 @@ def render(r: Report, fmt: str) -> str:
             for f in r.findings
         )
         return (
-            f"# RepoAudit\n\n{r.status}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
+            f"# RepoAudit\n\n{decision}\n\nLegacy overall: {r.status}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
             + "\n".join("    " + line for line in data.split("\n"))
         )
     if fmt == "html":
@@ -141,7 +144,8 @@ def render(r: Report, fmt: str) -> str:
         return (
             """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>RepoAudit</title><style>
             :root{color-scheme:dark}body{background:#16181c;color:#e4e4e2;font:16px/1.5 system-ui;margin:3vw auto;max-width:76rem;padding:1rem}h2,summary{color:#abc1b5}code,pre,td{overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#202328;padding:1em}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #383d42;padding:.45rem}th{color:#b9c4d0}details{margin:2rem 0}summary{cursor:pointer}</style><h1>RepoAudit</h1>"""
-            + f"<h2>{html.escape(r.status)}</h2><p>{html.escape(r.repository)}<br><code>{html.escape(r.commit_sha)}</code></p>"
+            + table(("Assessment", "Decision"), list(r.assessment.items()))
+            + f"<h2>Legacy overall · {html.escape(r.status)}</h2><p>{html.escape(r.repository)}<br><code>{html.escape(r.commit_sha)}</code></p>"
             + f"<p>{len(r.findings)} findings · {len(r.domains)} referenced domains · {len(r.flows)} flow records</p>"
             + "<h2>Source-to-sink evidence</h2>"
             + flows
@@ -211,6 +215,8 @@ def terminal(r: Report) -> None:
             style="bold",
         )
     )
+    for label, value in r.assessment.items():
+        console.print(label.replace("_", " ").title(), value)
     console.print(str(r.inventory), str(stats(r)))
     for c in r.checks:
         console.print(terminal_text(f"{c.name}: {c.status} {c.detail}"))

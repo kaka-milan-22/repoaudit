@@ -1,0 +1,111 @@
+"""Source-only decision policy. An advisory cannot establish intent or authorization."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .integrity import Verification
+    from .models import Report
+
+
+def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
+    ranks = ("INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL")
+    complete = r.coverage
+    parsed = complete.get("language_parser")
+    inspected = bool(r.inventory.get("rule_files"))
+    failed = any(c.status == "FAILED" for c in r.checks if c.name != "semantic")
+    if not inspected:
+        coverage = "FAILED" if failed else "INCOMPLETE"
+    elif failed or not parsed or not parsed.analyzed:
+        coverage = "INCOMPLETE"
+    elif all(
+        complete.get(k) and complete[k].status == "COMPLETE"
+        for k in (
+            "acquisition",
+            "inventory",
+            "language_parser",
+            "static_rules",
+            "dependency_audit",
+            "sensitive_data_flow",
+        )
+    ) and not any(
+        x.sink is None or x.verification != "STATIC_PATH_VERIFIED" for x in r.flows
+    ):
+        coverage = "COMPLETE_WITHIN_SCOPE"
+    else:
+        coverage = "PARTIAL"
+
+    malicious = (
+        "INSUFFICIENT_COVERAGE"
+        if coverage in {"INCOMPLETE", "FAILED"}
+        else "NO_CONFIRMED_BEHAVIOR"
+    )
+    for f in r.findings:
+        if (
+            f.category
+            in {"Credential Theft", "Backdoor", "Persistence", "Data Exfiltration"}
+            and f.verified
+            and f.confidence == "CONFIRMED"
+        ):
+            # Static paths alone never establish intent.
+            malicious = "SUSPICIOUS"
+            if any(
+                path.verification == "STATIC_PATH_VERIFIED"
+                and path.authorization == "UNAUTHORIZED"
+                and path.sink == f.evidence
+                for path in r.flows
+            ):
+                malicious = "CONFIRMED"
+                break
+        elif (
+            f.category in {"Data Exfiltration", "Backdoor", "Persistence"}
+            and f.verified
+            and f.severity in {"HIGH", "CRITICAL"}
+        ):
+            malicious = "SUSPICIOUS"
+    vulnerability = max(
+        (
+            f.severity
+            for f in r.findings
+            if f.category
+            in {"Known Vulnerability", "Access Control", "Privacy", "Cryptography"}
+            and f.severity != "INFO"
+        ),
+        key=ranks.index,
+        default=None,
+    )
+    risk = vulnerability or (
+        "NO_SIGNIFICANT_FINDINGS" if coverage == "COMPLETE_WITHIN_SCOPE" else "UNKNOWN"
+    )
+    integrity = "UNVERIFIED"
+    if artifact is not None:
+        states = (artifact.checksum, artifact.signature, artifact.provenance)
+        if "VERIFICATION_FAILED" in states:
+            integrity = "VERIFICATION_FAILED"
+        elif (
+            artifact.signature == "SIGNATURE_VERIFIED"
+            and artifact.provenance == "PROVENANCE_VERIFIED"
+        ):
+            # Verified provenance lacks source equivalence and a complete pipeline review.
+            integrity = "PARTIALLY_VERIFIED"
+    action = "MANUAL_REVIEW_REQUIRED"
+    if malicious == "CONFIRMED" or integrity == "VERIFICATION_FAILED":
+        action = "DO_NOT_EXECUTE"
+    elif risk in {"CRITICAL", "HIGH"} or malicious == "SUSPICIOUS":
+        action = "ISOLATED_EVALUATION_ONLY"
+    elif any(f.verified and f.severity == "MEDIUM" for f in r.findings):
+        action = "REMEDIATION_REQUIRED"
+    elif (
+        coverage == "COMPLETE_WITHIN_SCOPE"
+        and risk == "NO_SIGNIFICANT_FINDINGS"
+        and integrity == "PARTIALLY_VERIFIED"
+    ):
+        action = "NO_BLOCKING_FINDINGS_WITHIN_SCOPE"
+    return {
+        "malicious_behavior": malicious,
+        "vulnerability_risk": risk,
+        "supply_chain_integrity": integrity,
+        "audit_completeness": coverage,
+        "recommended_action": action,
+    }

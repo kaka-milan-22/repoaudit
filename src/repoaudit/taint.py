@@ -59,6 +59,12 @@ class Engine:
         self.cache = ParseCache(s.files)
         self.units: dict[str, Unit] = {}
         self.functions: dict[tuple[str, str], list[Function]] = defaultdict(list)
+        self.methods: dict[tuple[str, str, str], list[Function]] = defaultdict(list)
+        self.dynamic_depth = 0
+        self.sink_sites: set[tuple[str, int, str]] = set()
+        self.dispatch: list[dict[str, object]] = []
+        self.resolved_calls: set[tuple[str, int, str]] = set()
+        self.unknown_calls: set[tuple[str, int, str]] = set()
         self.sources: dict[tuple[str, int], Evidence] = {}
         self.seen: set[tuple[str, int, str, int, str]] = set()
         self.limits: Counter[str] = Counter()
@@ -91,8 +97,11 @@ class Engine:
         return Value(trace=(ev,), kind=kind)
 
     def emit(self, f: Function, e: Expr, v: Value, op: str, host: str) -> None:
+        self.sink_sites.add((f.file, e.line, op))
         if not v.trace:
             return
+        if self.dynamic_depth:
+            v = replace(v, partial=True)
         src = v.trace[0]
         k = (src.file, src.line, f.file, e.line, op)
         if k in self.seen or len(self.seen) >= 4000:
@@ -114,7 +123,9 @@ class Engine:
             Finding(
                 id="RA-BOUNDARY",
                 title="Sensitive value reaches " + op,
-                category="Remote Code Execution"
+                category="Privacy"
+                if op == "logging"
+                else "Remote Code Execution"
                 if op.startswith("PROCESS")
                 else "Data Exfiltration",
                 severity="MEDIUM",
@@ -132,9 +143,17 @@ class Engine:
         if "#" in sym:
             spec, name = sym.rsplit("#", 1)
             if file.endswith(".py"):
-                file = str(
-                    PurePosixPath(file).parent / (spec.replace(".", "/") + ".py")
-                )
+                if spec.startswith("."):
+                    levels = len(spec) - len(spec.lstrip("."))
+                    parents = PurePosixPath(file).parents
+                    if levels > len(parents):
+                        return None
+                    file = str(
+                        parents[levels - 1]
+                        / (spec.lstrip(".").replace(".", "/") + ".py")
+                    )
+                else:
+                    file = spec.replace(".", "/") + ".py"
             else:
                 file = js_module(file, spec, self.units) or ""
         elif "::" in sym:
@@ -210,7 +229,12 @@ class Engine:
         if e.op == "pair":
             return Value(fields={e.name: args[0]})
         if e.op == "object":
-            return Value(fields={k: v for a in args for k, v in a.fields.items()})
+            return Value(
+                symbol=e.name, fields={k: v for a in args for k, v in a.fields.items()}
+            )
+        if e.op == "logging":
+            self.emit(f, e, combine(args), "logging", "application logger")
+            return Value()
         if e.op == "combine":
             return self.step(combine(args), f, e.line, e.name)
         if e.op != "call":
@@ -254,10 +278,44 @@ class Engine:
         }:
             return self.source(f, e, "Clipboard or private storage")
         local = self.resolve(f, sym)
+        dynamic = False
+        if f.file.endswith(".rs") and callee.op == "field" and recv.symbol:
+            owner = recv.symbol.removeprefix("&").strip()
+            dynamic = owner.startswith("dyn ")
+            owner = owner.removeprefix("dyn ").strip()
+            module = f.file
+            binding = self.units[f.file].aliases.get(owner, owner)
+            parts = binding.split("::")
+            if len(parts) == 2 and parts[0] in self.units[f.file].modules:
+                module = str(PurePosixPath(f.file).with_name(parts[0] + ".rs"))
+                owner = parts[1]
+            choices = self.methods.get((module, owner, callee.name), [])
+            if choices and len(self.dispatch) < 256:
+                self.dispatch.append(
+                    {
+                        "file": f.file,
+                        "line": e.line,
+                        "method": callee.name,
+                        "dynamic": dynamic,
+                        "candidates": [f"{i.file}:{i.line}" for i in choices[:16]],
+                    }
+                )
+            if len(choices) == 1:
+                local = choices[0]
+                values = [recv, *values]
+            elif choices:
+                self.unknown_calls.add((f.file, e.line, callee.name))
         if local:
+            self.resolved_calls.add((f.file, e.line, local.name))
+            if dynamic:
+                values = [replace(v, partial=True) for v in values]
             callargs = [self.step(v, f, e.line, "CALL " + local.name) for v in values]
-            v = self.run(local, callargs, stack)
-            if f.file.endswith(".py") and f.file != local.file:
+            self.dynamic_depth += int(dynamic)
+            try:
+                v = self.run(local, callargs, stack)
+            finally:
+                self.dynamic_depth -= int(dynamic)
+            if dynamic:
                 v = replace(v, partial=True)
             return self.step(v, f, e.line, "RETURN " + local.name)
         if sym == "keyring::Entry::new":
@@ -404,6 +462,7 @@ class Engine:
             return self.step(recv, f, e.line, callee.name)
         v = combine(values + [recv])
         if v.trace:
+            self.unknown_calls.add((f.file, e.line, sym))
             self.limits["Unknown call target"] += 1
             return replace(
                 self.step(v, f, e.line, "unknown call"), partial=True, symbol=""
@@ -418,7 +477,10 @@ class Engine:
             self.limits["cycle or depth limit"] += 1
             return replace(combine(values), partial=True)
         env = {
-            p: values[i] if i < len(values) else Value() for i, p in enumerate(f.params)
+            p: values[i]
+            if i < len(values)
+            else Value(symbol=f.types[i] if i < len(f.types) else "")
+            for i, p in enumerate(f.params)
         }
         for ir in self.ir(f.file, f.start, f.end):
             if ir.op == "barrier":
@@ -468,6 +530,10 @@ class Engine:
                 failed += 1
                 continue
             for f in unit.funcs:
+                if f.owner:
+                    self.methods[(name, f.owner, f.name)].append(f)
+                    if f.trait:
+                        self.methods[(name, f.trait, f.name)].append(f)
                 if not f.free:
                     continue
                 self.functions[(name, f.name)].append(f)
@@ -476,19 +542,30 @@ class Engine:
                         (str(PurePosixPath(name).parent) + "#" + unit.package, f.name)
                     ].append(f)
         # Lexical calls expand scheduling only. Propagation still resolves real IR calls.
-        for _ in range(2):
-            promoted = []
-            for u in self.units.values():
-                for fn in u.funcs:
-                    if fn.candidate or u.error:
-                        continue
-                    for name in fn.calls:
-                        target = self.resolve(fn, u.aliases.get(name, name))
-                        if target and target.candidate:
-                            promoted.append(fn)
-                            break
-            for fn in promoted:
-                fn.candidate = True
+        reverse: dict[tuple[str, int], list[Function]] = defaultdict(list)
+        frontier = []
+        for unit in self.units.values():
+            if unit.error:
+                continue
+            for fn in unit.funcs:
+                if fn.candidate:
+                    frontier.append(fn)
+                for name in fn.calls:
+                    target = self.resolve(fn, unit.aliases.get(name, name))
+                    if target:
+                        reverse[(target.file, target.start)].append(fn)
+        # Reverse-call slice from sensitive operations; forward interpretation checks
+        # actual arguments and sinks before emitting a verified path.
+        for _ in range(7):
+            parents = []
+            for fn in frontier:
+                for caller in reverse.get((fn.file, fn.start), []):
+                    if not caller.candidate:
+                        caller.candidate = True
+                        parents.append(caller)
+            frontier = parents
+            if not frontier:
+                break
         for u in self.units.values():
             if u.error:
                 continue
@@ -523,6 +600,28 @@ class Engine:
             ir_candidates=candidates,
             ir_analyzed=scheduled,
         )
+        self.r.metadata["rust_dispatch_sample"] = self.dispatch
+        self.r.metadata["security_resolution"] = {
+            "observed_ir_sources": len(self.sources),
+            "resolved_sink_sites_visited": len(self.sink_sites),
+            "sources_with_static_path": len(
+                {
+                    (x.source.file, x.source.line)
+                    for x in self.r.flows
+                    if x.verification == "STATIC_PATH_VERIFIED"
+                }
+            ),
+            "observed_source_sink_pairs": len(self.seen),
+            "resolved_internal_call_sites": len(self.resolved_calls),
+            "unresolved_tainted_or_ambiguous_call_sites": len(self.unknown_calls),
+            "budget_events": sum(v for k, v in self.limits.items() if "budget" in k),
+            "unsupported_construct_observations": sum(
+                v
+                for k, v in self.limits.items()
+                if "unsupported" in k or "complex" in k
+            ),
+            "runtime_reachability": "UNKNOWN",
+        }
         self.r.metadata["ir_limits"] = dict(self.limits)
         self.r.metadata["ir_boundary_sample"] = self.boundaries
         self.r.inventory["tree_cache_hits"] = self.cache.parse.cache_info().hits

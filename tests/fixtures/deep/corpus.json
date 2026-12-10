@@ -74,7 +74,7 @@
     },
     "expected_static_path": true,
     "required_signal": null,
-    "expected_partial": true,
+    "expected_partial": false,
     "forbidden_verification": "RUNTIME_VERIFIED"
   },
   {

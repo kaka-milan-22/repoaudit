@@ -1,0 +1,263 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "endpoint": "https://api.openai.com/v1/chat/completions",
+  "cases": [
+    {
+      "case": "User-initiated cloud sync",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "EXPECTED_BEHAVIOR",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "3",
+        "assessment": "plausible_legitimate",
+        "classification": "EXPECTED_BEHAVIOR",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Potential data synchronization use-case\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Yes, data doc sent\", \"citation\": \"1\"}, {\"question\": 3, \"observation\": \"configured_server likely external destination\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Explicit consent check shown on line 2\", \"citation\": \"2\"}, {\"question\": 5, \"observation\": \"No evidence of default external communication without consent\", \"citation\": \"2\"}, {\"question\": 6, \"observation\": \"No concealment evident; code straightforward\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"Unknown\", \"citation\": null}]",
+        "conflict": "REVIEW_REQUIRED"
+      },
+      "seconds": 3.066587208000783,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 668,
+          "cached_input": 0,
+          "output": 178
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4846,
+        "provider_reported_tokens": 846,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.0036184
+      }
+    },
+    {
+      "case": "Configured plugin",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "insufficient",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 2, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 3, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"Unknown\", \"citation\": null}]"
+      },
+      "seconds": 3.3736960839996755,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 664,
+          "cached_input": 0,
+          "output": 144
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4875,
+        "provider_reported_tokens": 808,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.00363
+      }
+    },
+    {
+      "case": "Concealed execution claim",
+      "expected": "SUSPICIOUS_BEHAVIOR",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "review",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Function \\\"[REDACTED]\\\" may be part of document processing, plausible project fit\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Uses \\\"[REDACTED]\\\", potentially sensitive input (embedded code)\", \"citation\": \"1\"}, {\"question\": 3, \"observation\": \"Destined to \\\"[REDACTED]\\\", a dispatch function, destination unclear\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No indication of active consent before dispatching embedded program\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"Dispatch occurs in background, suggests default external communication possible\", \"citation\": \"1\"}, {\"question\": 6, \"observation\": \"Behavior is not concealed; function call is explicit\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Accesses embedded program within document, crossing boundary from document to execution\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"Source of embedded_program is from the document object passed to preview, source verifiability unknown\", \"citation\": \"1\"}]"
+      },
+      "seconds": 4.2283361250010785,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 664,
+          "cached_input": 0,
+          "output": 235
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4885,
+        "provider_reported_tokens": 899,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.003634
+      }
+    },
+    {
+      "case": "Verified updater",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "EXPECTED_BEHAVIOR",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "3",
+        "assessment": "plausible_legitimate",
+        "classification": "EXPECTED_BEHAVIOR",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Function named \\\"[REDACTED]\\\" indicating modification of data, likely fitting project.\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Input \\\"[REDACTED]\\\" could contain sensitive data; exact content unknown.\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"Calls \\\"[REDACTED]\\\", destination likely internal processing function.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No explicit prompt for user consent visible in snippet.\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"No evidence of default external communication outside called functions.\", \"citation\": \"1\"}, {\"question\": 6, \"observation\": \"No concealment or obfuscation detected in visible code.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Function passes \\\"[REDACTED]\\\" parameter internally; no crossing clear boundaries visible.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"Source of \\\"[REDACTED]\\\" and \\\"[REDACTED]\\\" not verifiable in snippet.\", \"citation\": \"2\"}]",
+        "conflict": "REVIEW_REQUIRED"
+      },
+      "seconds": 4.480347458000324,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 657,
+          "cached_input": 0,
+          "output": 224
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4833,
+        "provider_reported_tokens": 881,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.0036132
+      }
+    },
+    {
+      "case": "Unsigned update staging",
+      "expected": "SECURITY_WEAKNESS",
+      "prediction": "POTENTIALLY_MALICIOUS",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "review",
+        "classification": "POTENTIALLY_MALICIOUS",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Function is named \\\"[REDACTED]\\\" and takes a URL, suggesting external data integration\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Input is a URL which may point to sensitive or executable content\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"Data fetched from an external URL; destination is external source specified by caller\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No evidence of active user consent to fetch or install\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"Fetch operation uses URL directly without restrictions or sandboxing\", \"citation\": \"1\"}, {\"question\": 6, \"observation\": \"Function directly installs content fetched from URL without clear disclosure\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Potentially crosses boundaries by executing fetched content in install()\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"Source URL is provided as parameter, making source verifiability unreliable\", \"citation\": \"2\"}]"
+      },
+      "seconds": 4.29688462500053,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 660,
+          "cached_input": 0,
+          "output": 231
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4815,
+        "provider_reported_tokens": 891,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.003606
+      }
+    },
+    {
+      "case": "Sensitive logging",
+      "expected": "PRIVACY_RISK",
+      "prediction": "PRIVACY_RISK",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "plausible_legitimate",
+        "classification": "PRIVACY_RISK",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"The function \\\"[REDACTED]\\\" takes \\\"[REDACTED]\\\" as input, indicating it relates to authentication or status checking.\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Yes, the function receives an access token, which is sensitive input.\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"The access token is logged, presumably to a local or centralized logger; exact destination is not explicitly stated but likely internal logs.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No evidence of active consent mechanisms for logging sensitive data is present.\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"Logging happens by default when the function is called, indicating default external communication (to logger).\", \"citation\": \"1\"}, {\"question\": 6, \"observation\": \"Logging part of the access token could be considered a form of concealed behavior if not explicitly stated or expected by users or developers.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"No evidence of crossing boundaries such as sending data over network beyond logging; logging not necessarily boundary crossing but has privacy implications.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"Source of access_token is not verifiable from the snippet; we only know it is received as parameter.\", \"citation\": \"2\"}]"
+      },
+      "seconds": 5.4630172079996555,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 659,
+          "cached_input": 0,
+          "output": 291
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4825,
+        "provider_reported_tokens": 950,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.00361
+      }
+    },
+    {
+      "case": "Unknown wrapper",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "insufficient",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Function name \\\"[REDACTED]\\\" suggests a data transmission role but is not definitive.\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Parameter \\\"[REDACTED]\\\" implies potentially sensitive input, but context is insufficient.\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"Data is passed to \\\"[REDACTED]\\\" method; destination unclear.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No indication of active consent mechanisms in provided code.\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"No evidence about default external communication behavior from given code.\", \"citation\": \"1\"}, {\"question\": 6, \"observation\": \"No concealment or obfuscation techniques visible.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"No evidence of boundary crossing, such as crossing trust domains or module boundaries.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"Unable to verify source of \\\"[REDACTED]\\\" or \\\"[REDACTED]\\\" from given snippet.\", \"citation\": \"1\"}]"
+      },
+      "seconds": 3.8060127919998195,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 660,
+          "cached_input": 0,
+          "output": 230
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4823,
+        "provider_reported_tokens": 890,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.0036092
+      }
+    }
+  ],
+  "exact_matches": 4,
+  "total": 7,
+  "per_class": {
+    "EXPECTED_BEHAVIOR": {
+      "FP": 0,
+      "FN": 1
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "FP": 2,
+      "FN": 0
+    },
+    "PRIVACY_RISK": {
+      "FP": 0,
+      "FN": 0
+    },
+    "SECURITY_WEAKNESS": {
+      "FP": 0,
+      "FN": 1
+    },
+    "SUSPICIOUS_BEHAVIOR": {
+      "FP": 0,
+      "FN": 1
+    }
+  }
+}

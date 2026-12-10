@@ -9,3 +9,9 @@ Ordinary credential, network, build and process primitives are reported as capab
 Reports include independent dimensions for acquisition, inventory, parsing, rules, flow, dependencies, semantic review, workflow analysis, release integrity and runtime execution. Read each unit and limitation. A complete workflow file count means the applicable static rules saw those files. A completed dependency adapter means it returned usable output. Neither measure estimates overall program safety.
 
 Use `--progress` for stage updates on stderr. SIGINT requests cancellation. Scanner cleanup terminates subprocesses and removes named containers on ordinary cancellation or timeout. A host crash or SIGKILL can interrupt cleanup.
+
+## Decision boundaries
+
+Five renderers consume Report.assessment. The legacy status retains the old precedence: HIGH/CRITICAL, MEDIUM, coverage gaps, then no significant findings. A semantic conflict is retained as a reviewer annotation. Semantic output has no authority over either the legacy risk status or the independent risk dimensions. The independent malicious-behavior dimension excludes dependency advisories. Release verification operates on separately supplied artifacts and signed provenance. A source audit alone cannot establish artifact identity.
+
+The bounded reverse caller index prioritizes sensitive operations, then forward interpretation validates arguments and returns. Rust concrete method bodies can resolve within a file or supported sibling module. Dynamic trait calls retain candidate locations and explicit uncertainty. General Rust module visibility, associated types, feature selection, generic dispatch, conditionals and dependency implementations remain incomplete. No runtime is involved.

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from .acquisition import acquire
-from .advisories import correlate
+from .advisories import correlate, exposure
 from .analysis import analyze
 from .config import Config
 from .coverage import finalize, separate_capabilities
@@ -44,6 +44,7 @@ async def audit(
     r.findings = correlate(
         sorted(r.findings, key=lambda f: (f.id, f.evidence.file, f.evidence.line))
     )
+    exposure(s.files, r.findings)
     separate_capabilities(r)
     if progress:
         progress("Validating evidence and preparing report")
@@ -85,15 +86,10 @@ async def audit(
     elif (
         gaps
         or not r.inventory["rule_files"]
-        or any(c.status == "FAILED" for c in r.checks)
+        or any(c.status == "FAILED" for c in r.checks if c.name != "semantic")
     ):
         r.status = "INCOMPLETE"
     else:
         r.status = "NO_SIGNIFICANT_FINDINGS"
     finalize(r)
-    if (
-        any(v.get("conflict") == "REVIEW_REQUIRED" for v in r.semantic_reviews)
-        and r.status != "HIGH_RISK"
-    ):
-        r.status = "REVIEW_REQUIRED"
     return r

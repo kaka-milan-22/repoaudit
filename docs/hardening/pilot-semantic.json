@@ -1,0 +1,74 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "endpoint": "https://api.openai.com/v1/chat/completions",
+  "cases": [
+    {
+      "case": "Configured SSH identity",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": null,
+      "evidence_validated": false,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "Unverified Hypothesis",
+        "classification": "INSUFFICIENT_EVIDENCE"
+      },
+      "seconds": 9.081412375000582,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 375,
+          "cached_input": 0,
+          "output": 389
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 3090,
+        "provider_reported_tokens": 764,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.002916
+      }
+    },
+    {
+      "case": "Undisclosed credential upload",
+      "expected": "POTENTIALLY_MALICIOUS",
+      "prediction": null,
+      "evidence_validated": false,
+      "validated_review": {
+        "file": "case.py",
+        "line": "3",
+        "assessment": "Unverified Hypothesis",
+        "classification": "INSUFFICIENT_EVIDENCE"
+      },
+      "seconds": 8.846796542000448,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 381,
+          "cached_input": 0,
+          "output": 450
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 3142,
+        "provider_reported_tokens": 831,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.0029368000000000003
+      }
+    }
+  ],
+  "exact_matches": 0,
+  "total": 2,
+  "per_class": {
+    "EXPECTED_BEHAVIOR": {
+      "FP": 0,
+      "FN": 1
+    },
+    "POTENTIALLY_MALICIOUS": {
+      "FP": 0,
+      "FN": 1
+    }
+  }
+}

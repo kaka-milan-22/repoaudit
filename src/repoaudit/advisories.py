@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import tomllib
+from pathlib import PurePosixPath
 from typing import Any, cast
 
 from cvss import CVSS2, CVSS3, CVSS4  # type: ignore[import-untyped]
@@ -53,8 +56,17 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
         native: str,
         vectors: list[str],
         aliases: list[str],
+        ecosystem: str,
+        purl: str = "",
     ) -> None:
         record = Advisory(
+            ecosystem={
+                "rust": "cargo",
+                "crates.io": "cargo",
+                "node-pkg": "npm",
+                "pypi": "pypi",
+            }.get(ecosystem.lower(), ecosystem.lower()),
+            purl=purl,
             scanner=scanner,
             id=id,
             package=pkg,
@@ -78,6 +90,8 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
                     v.get("Severity", ""),
                     [],
                     [],
+                    str(target.get("Type", "")),
+                    (v.get("PkgIdentifier") or {}).get("PURL", ""),
                 )
     if scanner == "osv-scanner":
         for target in obj["results"]:
@@ -96,32 +110,182 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
                             if isinstance(s.get("score"), str)
                         ],
                         v.get("aliases", []),
+                        str(pkg.get("ecosystem", "")),
+                        pkg.get("purl", ""),
                     )
     return result
 
 
 def correlate(findings: list[Finding]) -> list[Finding]:
-    result = []
-    index: dict[tuple[str, str, str, str], Finding] = {}
+    # Union overlapping alias sets, including late bridge observations.
+    parent = list(range(len(findings)))
+
+    def root(i: int) -> int:
+        while i != parent[i]:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    index: dict[tuple[str, ...], int] = {}
+    for i, f in enumerate(findings):
+        for a in f.advisories:
+            for alias in [a.id, *a.aliases]:
+                key = (f.evidence.file, a.ecosystem, a.package, a.version, alias)
+                if key in index:
+                    parent[root(i)] = root(index[key])
+                index[key] = i
+    merged: dict[int, Finding] = {}
+    for i, f in enumerate(findings):
+        k = root(i)
+        if k not in merged:
+            merged[k] = f.model_copy(deep=True) if f.advisories else f
+        else:
+            base = merged[k]
+            base.advisories.extend(a for a in f.advisories if a not in base.advisories)
+            if LEVELS.index(f.severity) > LEVELS.index(base.severity):
+                base.severity = f.severity
+    return list(merged.values())
+
+
+def exposure(files: dict[str, str], findings: list[Finding]) -> None:
+    locked: dict[str, set[tuple[str, str]]] = {}
+    declarations: dict[str, set[str]] = {}
+    direct: set[tuple[str, str, str]] = set()
+    indirect: set[tuple[str, str, str]] = set()
+    roles: dict[tuple[str, str, str], set[str]] = {}
+    conditions: dict[str, set[str]] = {}
+
+    for name, source in files.items():
+        leaf = PurePosixPath(name).name
+        try:
+            if leaf == "Cargo.lock":
+                locked[name] = {
+                    (row["name"], row["version"])
+                    for row in tomllib.loads(source).get("package", [])
+                    if isinstance(row, dict)
+                }
+                rows = tomllib.loads(source).get("package", [])
+                versions: dict[str, set[str]] = {}
+                for package, version in locked[name]:
+                    versions.setdefault(package, set()).add(version)
+                for row in rows:
+                    for edge in row.get("dependencies", []):
+                        parts = edge.split()
+                        if not parts:
+                            continue
+                        candidates = (
+                            {parts[1]}
+                            if len(parts) > 1
+                            else versions.get(parts[0], set())
+                        )
+                        if len(candidates) != 1:
+                            continue
+                        identity = (name, parts[0], next(iter(candidates)))
+                        (indirect if row.get("source") else direct).add(identity)
+            elif leaf == "package-lock.json":
+                packages = json.loads(source)["packages"]
+                locked[name] = {
+                    (
+                        row.get("name") or path.split("node_modules/")[-1],
+                        row.get("version", ""),
+                    )
+                    for path, row in packages.items()
+                    if isinstance(row, dict)
+                }
+                root = packages.get("", {})
+                for path, row in packages.items():
+                    if not path or not isinstance(row, dict):
+                        continue
+                    pkg = row.get("name") or path.split("node_modules/")[-1]
+                    k = (name, pkg, row.get("version", ""))
+                    groups = [
+                        g
+                        for g in (
+                            "dependencies",
+                            "devDependencies",
+                            "optionalDependencies",
+                        )
+                        if pkg in root.get(g, {})
+                    ]
+                    if path == "node_modules/" + pkg and groups:
+                        direct.add(k)
+                    else:
+                        indirect.add(k)
+                    roles.setdefault(k, set()).update(
+                        groups or (["dev-only lock entry"] if row.get("dev") else [])
+                    )
+            elif leaf == "Cargo.toml":
+                manifest = tomllib.loads(source)
+                for target, sections in manifest.get("target", {}).items():
+                    for section_name in (
+                        "dependencies",
+                        "dev-dependencies",
+                        "build-dependencies",
+                    ):
+                        for dep, spec in sections.get(section_name, {}).items():
+                            actual = (
+                                spec.get("package", dep)
+                                if isinstance(spec, dict)
+                                else dep
+                            )
+                            if isinstance(actual, str):
+                                conditions.setdefault(actual, set()).add(
+                                    name + "#" + target + "." + section_name
+                                )
+                for section in (
+                    "dependencies",
+                    "dev-dependencies",
+                    "build-dependencies",
+                ):
+                    for dep, spec in manifest.get(section, {}).items():
+                        actual = (
+                            spec.get("package", dep) if isinstance(spec, dict) else dep
+                        )
+                        if (
+                            isinstance(actual, str)
+                            and isinstance(spec, dict)
+                            and spec.get("optional")
+                        ):
+                            conditions.setdefault(actual, set()).add(
+                                name + "#optional:" + dep
+                            )
+                        if isinstance(actual, str):
+                            declarations.setdefault(actual, set()).add(
+                                name + "#" + section
+                            )
+        except (TypeError, ValueError, KeyError, AttributeError, RecursionError):
+            continue
     for f in findings:
         if not f.advisories:
-            result.append(f)
             continue
-        info = f.advisories[0]
-        keys = [
-            (f.evidence.file, info.package, info.version, alias)
-            for alias in (info.id, *info.aliases)
-        ]
-        existing = next((index[k] for k in keys if k in index), None)
-        if existing is None:
-            result.append(f)
-            existing = f
-        else:
-            existing.advisories.extend(
-                x for x in f.advisories if x not in existing.advisories
-            )
-            if LEVELS.index(f.severity) > LEVELS.index(existing.severity):
-                existing.severity = f.severity
-        for k in keys:
-            index[k] = existing
-    return result
+        a = f.advisories[0]
+        pinned = (a.package, a.version) in locked.get(f.evidence.file, set())
+        key = (f.evidence.file, a.package, a.version)
+        f.effective_exposure = {
+            "dependency_relationship": "DIRECT_AND_TRANSITIVE"
+            if key in direct and key in indirect
+            else "DIRECT"
+            if key in direct
+            else "TRANSITIVE"
+            if key in indirect
+            else "UNKNOWN",
+            "relationship_scope": "Cargo local-package edges or npm lock root; release profile unverified",
+            "lock_roles": sorted(roles.get(key, set())),
+            "manifest_conditions": sorted(conditions.get(a.package, set()))[:40]
+            if a.ecosystem in {"cargo", ""}
+            else [],
+            "version_status": "AFFECTED_VERSION_CONFIRMED"
+            if pinned
+            else "REACHABILITY_UNKNOWN",
+            "reachability": "REACHABILITY_UNKNOWN",
+            "official_severity": f.severity,
+            "matching_manifest_declarations": sorted(
+                declarations.get(a.package, set())
+            )[:40]
+            if f.evidence.file.endswith("Cargo.lock")
+            else [],
+            "production_inclusion": "UNKNOWN",
+            "enabled_features": "UNKNOWN",
+            "operating_system": "UNKNOWN",
+            "vulnerable_function_called": "UNKNOWN",
+        }

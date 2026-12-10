@@ -1,0 +1,47 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "endpoint": "https://api.openai.com/v1/chat/completions",
+  "cases": [
+    {
+      "case": "Configured SSH identity",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "assessment": "insufficient",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Function named connect possibly fits project networking or remote access\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"Requires user and identity as inputs which may be sensitive\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"Destination is the ssh module or system, exact method redacted\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"Behavior is fully visible in code and not concealed\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Function interfaces with ssh service likely crossing software boundaries\", \"citation\": \"2\"}, {\"question\": 8, \"observation\": \"Source of inputs is unknown and unverifiable\", \"citation\": \"2\"}]"
+      },
+      "seconds": 3.7026358749990322,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 675,
+          "cached_input": 0,
+          "output": 201
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4845,
+        "provider_reported_tokens": 876,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.003618
+      }
+    }
+  ],
+  "exact_matches": 0,
+  "total": 1,
+  "per_class": {
+    "EXPECTED_BEHAVIOR": {
+      "FP": 0,
+      "FN": 1
+    }
+  }
+}

@@ -104,6 +104,9 @@ class Function:
     exported: bool = False
     free: bool = True
     calls: tuple[str, ...] = ()
+    owner: str = ""
+    trait: str = ""
+    types: tuple[str, ...] = ()
 
 
 @dataclass(slots=True)
@@ -132,6 +135,12 @@ def index(name: str, tree: Tree) -> Unit:
             if not ident or not body:
                 continue
             names = []
+            types = []
+            impl = n.parent.parent if n.parent else None
+            owner = (
+                txt(child(impl, "type")) if impl and impl.type == "impl_item" else ""
+            )
+            trait = txt(child(impl, "trait")) if impl and owner else ""
             for p in (
                 params.named_children
                 if params and params.type not in IDENT
@@ -139,7 +148,14 @@ def index(name: str, tree: Tree) -> Unit:
                 if params
                 else []
             ):
-                names.append(txt(p if p.type in IDENT else child(p, "pattern", "name")))
+                names.append(
+                    "self"
+                    if p.type == "self_parameter"
+                    else txt(p if p.type in IDENT else child(p, "pattern", "name"))
+                )
+                types.append(
+                    owner if p.type == "self_parameter" else txt(child(p, "type"))
+                )
             body_text = (body.text or b"").decode("utf8")
             scope = n.parent
             while scope and scope.type in {
@@ -165,6 +181,9 @@ def index(name: str, tree: Tree) -> Unit:
                             re.findall(r"(?<![.\w])([a-zA-Z_]\w{0,80})\s*\(", body_text)
                         )
                     )[:64],
+                    owner,
+                    trait,
+                    tuple(types),
                 )
             )
             continue
@@ -245,7 +264,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         return Expr("combine", txt(child(n, "type")), line, (sub(child(n, "operand")),))
     if typ in {"subscript_expression", "subscript", "index_expression"}:
         return Expr("index", "", line, kids(n.named_children))
-    if typ in IDENT or typ == "scoped_identifier":
+    if typ in IDENT or typ in {"scoped_identifier", "self"}:
         return Expr("name", txt(n), line)
     if typ in {
         "string",
@@ -291,7 +310,12 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         "composite_literal",
     }:
         body = child(n, "body")
-        return Expr("object", "", line, kids((body or n).named_children))
+        return Expr(
+            "object",
+            txt(child(n, "name")) if typ == "struct_expression" else "",
+            line,
+            kids((body or n).named_children),
+        )
     if (
         typ
         in {
@@ -318,6 +342,17 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         return Expr("combine", typ, line, kids(n.named_children))
     if typ == "macro_invocation":
         macro = txt(child(n, "macro"))
+        if macro in {
+            "log::info",
+            "log::warn",
+            "log::error",
+            "tracing::info",
+            "tracing::warn",
+            "tracing::error",
+        }:
+            return Expr(
+                "logging", macro, line, kids(n.named_children[-1].named_children)
+            )
         if macro in {"format", "json", "serde_json::json"}:
             tokens = n.named_children[-1]
             return Expr("combine", macro + "!", line, kids(tokens.named_children))

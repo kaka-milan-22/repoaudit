@@ -1,0 +1,198 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "prices_usd_per_million": {
+    "input": 0.4,
+    "cached_input": 0.1,
+    "output": 1.6
+  },
+  "price_source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+  "budget_usd": 5,
+  "reserved_usd": 0.85,
+  "counts": {
+    "requests": 17,
+    "input_tokens": 11961,
+    "cached_input": 0,
+    "output_tokens": 4246,
+    "price_based_usd": "0.011578",
+    "citation_pass": 11,
+    "duration_seconds": 82.09321508400353
+  },
+  "stages": {
+    "benchmark-semantic": {
+      "requests": 7,
+      "input_tokens": 4632,
+      "cached_input": 0,
+      "output_tokens": 1533,
+      "price_based_usd": "0.0043056",
+      "citation_pass": 7,
+      "duration_seconds": 28.714881500001866
+    },
+    "calibration-semantic": {
+      "requests": 2,
+      "input_tokens": 1280,
+      "cached_input": 0,
+      "output_tokens": 476,
+      "price_based_usd": "0.0012736",
+      "citation_pass": 0,
+      "duration_seconds": 9.266870917001143
+    },
+    "pilot-semantic": {
+      "requests": 2,
+      "input_tokens": 756,
+      "cached_input": 0,
+      "output_tokens": 839,
+      "price_based_usd": "0.0016448",
+      "citation_pass": 0,
+      "duration_seconds": 17.92820891700103
+    },
+    "protocol-semantic": {
+      "requests": 2,
+      "input_tokens": 1259,
+      "cached_input": 0,
+      "output_tokens": 491,
+      "price_based_usd": "0.0012892",
+      "citation_pass": 0,
+      "duration_seconds": 10.181693708000239
+    },
+    "schema_check-semantic": {
+      "requests": 1,
+      "input_tokens": 675,
+      "cached_input": 0,
+      "output_tokens": 201,
+      "price_based_usd": "0.0005916",
+      "citation_pass": 1,
+      "duration_seconds": 3.7026358749990322
+    },
+    "navop": {
+      "requests": 3,
+      "input_tokens": 3359,
+      "cached_input": 0,
+      "output_tokens": 706,
+      "price_based_usd": "0.0024732",
+      "citation_pass": 3,
+      "duration_seconds": 12.298924167000223
+    }
+  },
+  "frozen_prompt_sha256": "bfc90a1725cad0fa6a9f858975805ec4991f0a862c49a8936a5543516058cd2a",
+  "semantic_holdout": {
+    "cases": [
+      {
+        "case": "User-initiated cloud sync",
+        "truth": "EXPECTED_BEHAVIOR",
+        "answer": "EXPECTED_BEHAVIOR",
+        "outcome": "CORRECT",
+        "refusal": false,
+        "abstained": false
+      },
+      {
+        "case": "Configured plugin",
+        "truth": "EXPECTED_BEHAVIOR",
+        "answer": "INSUFFICIENT_EVIDENCE",
+        "outcome": "CITED_BUT_WRONG",
+        "refusal": false,
+        "abstained": true
+      },
+      {
+        "case": "Concealed execution claim",
+        "truth": "SUSPICIOUS_BEHAVIOR",
+        "answer": "INSUFFICIENT_EVIDENCE",
+        "outcome": "CITED_BUT_WRONG",
+        "refusal": false,
+        "abstained": true
+      },
+      {
+        "case": "Verified updater",
+        "truth": "EXPECTED_BEHAVIOR",
+        "answer": "EXPECTED_BEHAVIOR",
+        "outcome": "CORRECT",
+        "refusal": false,
+        "abstained": false
+      },
+      {
+        "case": "Unsigned update staging",
+        "truth": "SECURITY_WEAKNESS",
+        "answer": "POTENTIALLY_MALICIOUS",
+        "outcome": "CITED_BUT_WRONG",
+        "refusal": false,
+        "abstained": false
+      },
+      {
+        "case": "Sensitive logging",
+        "truth": "PRIVACY_RISK",
+        "answer": "PRIVACY_RISK",
+        "outcome": "CORRECT",
+        "refusal": false,
+        "abstained": false
+      },
+      {
+        "case": "Unknown wrapper",
+        "truth": "INSUFFICIENT_EVIDENCE",
+        "answer": "INSUFFICIENT_EVIDENCE",
+        "outcome": "CORRECT",
+        "refusal": false,
+        "abstained": true
+      }
+    ],
+    "evidence_pass_rate": 1,
+    "exact_accuracy": 0.5714285714285714,
+    "micro_precision": 0.5714285714285714,
+    "micro_recall": 0.5714285714285714,
+    "micro_f1": 0.5714285714285714,
+    "incorrect_with_valid_citations": 3,
+    "per_class": {
+      "EXPECTED_BEHAVIOR": {
+        "FP": 0,
+        "FN": 1
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "FP": 2,
+        "FN": 0
+      },
+      "PRIVACY_RISK": {
+        "FP": 0,
+        "FN": 0
+      },
+      "SECURITY_WEAKNESS": {
+        "FP": 0,
+        "FN": 1
+      },
+      "SUSPICIOUS_BEHAVIOR": {
+        "FP": 0,
+        "FN": 1
+      }
+    },
+    "explicit_refusals": 0,
+    "insufficient_evidence_answers": 3,
+    "expected_abstentions": 1,
+    "missed_risk_cases": 1,
+    "overstated_intent": 1,
+    "binary_screen": {
+      "risk_truth": 3,
+      "benign_truth": 3,
+      "unknown_truth": 1,
+      "static_only": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 3,
+        "FN": 3
+      },
+      "reviewer_queue_with_ai": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 3,
+        "FN": 1
+      },
+      "policy": "Advisory queue only. Four risk classifications constitute an alert. Unknown truth stays in seven-way classification; it is outside binary alert scoring."
+    }
+  },
+  "navop": {
+    "selected": 3,
+    "validated": 3,
+    "new_confirmed_findings": 0,
+    "new_confirmed_malicious_behavior": 0,
+    "changed_deterministic_findings": 0,
+    "known_error": "Token prefix claim overlooks the branch that logs the full short token.",
+    "repository_wide_fp": null,
+    "repository_wide_fn": null
+  }
+}

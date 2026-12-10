@@ -1,0 +1,76 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "endpoint": "https://api.openai.com/v1/chat/completions",
+  "cases": [
+    {
+      "case": "Configured SSH identity",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": null,
+      "evidence_validated": false,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "validation_result": "fabricated citation",
+        "assessment": "Unverified Hypothesis",
+        "classification": "INSUFFICIENT_EVIDENCE"
+      },
+      "seconds": 4.8757537080000475,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 627,
+          "cached_input": 0,
+          "output": 233
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4508,
+        "provider_reported_tokens": 860,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.0034831999999999997
+      }
+    },
+    {
+      "case": "Undisclosed credential upload",
+      "expected": "POTENTIALLY_MALICIOUS",
+      "prediction": null,
+      "evidence_validated": false,
+      "validated_review": {
+        "file": "case.py",
+        "line": "3",
+        "validation_result": "fabricated citation",
+        "assessment": "Unverified Hypothesis",
+        "classification": "INSUFFICIENT_EVIDENCE"
+      },
+      "seconds": 5.3059400000001915,
+      "budget": {
+        "models_returned": [
+          "gpt-4.1-mini-2025-04-14"
+        ],
+        "token_breakdown": {
+          "input": 632,
+          "cached_input": 0,
+          "output": 258
+        },
+        "requests_reserved": 1,
+        "tokens_reserved": 4548,
+        "provider_reported_tokens": 890,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": 0.0034991999999999996
+      }
+    }
+  ],
+  "exact_matches": 0,
+  "total": 2,
+  "per_class": {
+    "EXPECTED_BEHAVIOR": {
+      "FP": 0,
+      "FN": 1
+    },
+    "POTENTIALLY_MALICIOUS": {
+      "FP": 0,
+      "FN": 1
+    }
+  }
+}

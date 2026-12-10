@@ -28,6 +28,8 @@ class Evidence(BaseModel):
 
 
 class Advisory(BaseModel):
+    ecosystem: str = ""
+    purl: str = ""
     scanner: str
     id: str
     package: str
@@ -47,6 +49,7 @@ class Finding(BaseModel):
     recommendation: str
     verified: bool = False
     advisories: list[Advisory] = []
+    effective_exposure: dict[str, object] = {}
 
 
 class Flow(BaseModel):
@@ -128,3 +131,10 @@ class Report(BaseModel):
     semantic_reviews: list[dict[str, str]] = []
     status: str = "INCOMPLETE"
     limitations: list[str] = []
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def assessment(self) -> dict[str, str]:
+        from .assessment import assess
+
+        return assess(self)

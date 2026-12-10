@@ -2,6 +2,15 @@
 
 RepoAudit 用于静态审计第三方开源项目中的 Credential Access、Data Exfiltration、隐藏后门及 Supply Chain 风险。每条 Finding 都能回到具体版本的文件、行号和 Evidence digest。同 Commit 复审见 [Navop HTML 报告](docs/v0.2/navop.html) 和 [新旧对照](docs/v0.2/navop-review.md)，配置细节见 [English README](README.md)。
 
+
+```sh
+repoaudit scan https://github.com/owner/repo
+```
+
+在可信 checkout 内执行 `uv sync --locked`，用 `uv run repoaudit` 启动。安装本地构建的 wheel 可用 `uv tool install dist/repoaudit-0.2.0-py3-none-any.whl`。默认关闭 AI，`--no-ai` 保留静态规则、Data Flow、已配置 Scanner、评估与报告。首页分别显示恶意行为、漏洞风险、Supply Chain Integrity、审计完整性。Advisory 保留官方 Severity，同时单列锁定版本、依赖关系和运行时可达性。源码审计无法证明任意软件绝对安全。[第三轮 Navop 报告](docs/hardening/navop.html) · [Release Notes](CHANGELOG.md)
+
+**Experimental AI Review 默认关闭，仅供人工复核。** 七个独立样例均通过引用校验，语义分类命中 4/7；Navop 新增已确认 Finding 为零，模型意见不参与风险评级。[纯静态报告](docs/hardening/navop.html) · [Static + AI](docs/hardening/navop-with-ai.html) · [质量与费用](docs/hardening/semantic-results.json)
+
 ## 快速开始
 
 在 RepoAudit 自己的目录运行 uv，把目标作为 CLI 参数传入。需要 Python 3.12+。在第三方项目目录直接运行包管理器可能加载该项目的配置。
