@@ -1,0 +1,63 @@
+{
+  "repository": "github/codeql",
+  "commit": "9b399e09f3ddb6117793c4fba12efecb54f64df8",
+  "policy": "Full files as text; each listed primary sink line is one case. Positive = upstream Alert annotation, negative = unmarked sink. Match RA-DOM-CONTEXT at exact primary line; unmatched reports count as FP. Verify evidence line digests. No tuning on outcomes.",
+  "files": [
+    {
+      "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/clipboard.ts",
+      "sha256": "44e0b43a71271ca24925109dcebe1d9c460e077b171d8423130edc70bb1ac491",
+      "positive": [
+        15,
+        50,
+        73
+      ],
+      "negative": []
+    },
+    {
+      "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/json-stringify.jsx",
+      "sha256": "0948b1695002af55edb74ee8462d0c43a53068a995590b191b063866e18c8805",
+      "positive": [
+        31,
+        35
+      ],
+      "negative": [
+        39
+      ]
+    },
+    {
+      "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/event-handler-receiver.js",
+      "sha256": "814a479bc6d6bd4bbe0a52458d55c69555b2fbce8aaf7e6e12beafb9810129af",
+      "positive": [
+        2
+      ],
+      "negative": []
+    },
+    {
+      "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/dates.js",
+      "sha256": "e611bec3bf2def0756966895e94bfeddef1da250ff6f207ccf703949a4cf9f8b",
+      "positive": [
+        11,
+        12,
+        13,
+        16,
+        18,
+        21,
+        37,
+        38,
+        39,
+        40,
+        48,
+        49,
+        50,
+        57,
+        59,
+        61
+      ],
+      "negative": [
+        14,
+        15,
+        17
+      ]
+    }
+  ]
+}

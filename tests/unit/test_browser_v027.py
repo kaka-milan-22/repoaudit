@@ -1,0 +1,57 @@
+import pytest
+
+from repoaudit.acquisition import Snapshot
+from repoaudit.analysis import analyze
+
+
+def hits(source, name="view.js"):
+    report = analyze(Snapshot("case", files={name: source}), "standard")
+    return {f.evidence.line for f in report.findings if f.id == "RA-DOM-CONTEXT"}
+
+
+@pytest.mark.parametrize(
+    "body,expected",
+    [
+        ("if (rx.test(v)) { el.innerHTML=v; } else { el.innerHTML=v; }", {3}),
+        ("if (!rx.test(v)) { el.innerHTML=v; }", set()),
+        ("if (!rx.test(other)) { el.innerHTML=v; }", {3}),
+        ("if (!rx.test(v)) { v=window.name; el.innerHTML=v; }", {3}),
+        ("if (enabled) { if (rx.test(v)) return; } el.innerHTML=v;", {3}),
+        ("if (!rx.test(v)) { el.innerHTML='<script>'+v+'</script>'; }", {3}),
+        ("if (rx.exec(v) == null) el.innerHTML=v; else el.innerHTML=v;", {3}),
+        ("if (!rx.test(v)) el.innerHTML=v; else\nel.innerHTML=v;", {4}),
+        ("if (rx.test(v)) el.innerHTML=v; else\nel.innerHTML=v;", {3}),
+        ("if (rx.test(v) == null) el.innerHTML=v;", {3}),
+    ],
+)
+def test_window_name_branch(body, expected):
+    source = (
+        """function view() { let v=window.name;
+const rx=/[<>'"&]/;
+"""
+        + body
+        + "\n}"
+    )
+    assert hits(source) == expected
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "function view(window) { el.innerHTML=window.name; }",
+        "import window from './other'; el.innerHTML=window.name;",
+    ],
+)
+def test_local_window(source):
+    assert not hits(source)
+
+
+def test_partial_replacement_keeps_text_evidence():
+    source = r"""function quotes(s) { return s.replace(/'/g, '%27'); }
+const v=window.name;
+el.innerHTML='<p>'+quotes(v)+'</p>';
+el.innerHTML='<p>'+quotes('constant')+'</p>';
+el.innerHTML=v.replace(/<\w+/g, '');
+el.innerHTML='constant'.replace(/<\w+/g, '');
+"""
+    assert hits(source) == {3, 5}

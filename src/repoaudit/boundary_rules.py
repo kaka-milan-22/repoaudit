@@ -170,6 +170,108 @@ def js_message_origin_guard(body: Node, param: Node) -> Node | None:
     return stmt
 
 
+def html_text_slot(value: Node) -> Node | None:
+    """A whole fragment or one interpolation in an inert element's text."""
+    if value.type != "binary_expression":
+        return value
+    left, end = field(value, "left"), field(value, "right")
+    if not left or left.type != "binary_expression" or not end:
+        return None
+    start = field(left, "left")
+    if (
+        text(field(value, "operator")) != "+"
+        or text(field(left, "operator")) != "+"
+        or not start
+        or start.type != "string"
+        or end.type != "string"
+    ):
+        return None
+    tag = re.fullmatch(r"<(b|div|span|p|i|em|strong)>", text(start)[1:-1])
+    return field(left, "right") if tag and text(end)[1:-1] == f"</{tag[1]}>" else None
+
+
+def excluded_markup(value: Node, slot: Node, regexes: dict[str, Node]) -> bool:
+    # Only an immediate, straight-line branch can establish this constraint.
+    expr = value.parent
+    # An effectful assignment receiver could reassign the checked variable.
+    left = (
+        field(expr, "left") if expr and expr.type == "assignment_expression" else None
+    )
+    receiver = field(left, "object") if left else None
+    if (
+        not left
+        or left.type != "member_expression"
+        or not receiver
+        or receiver.type != "identifier"
+    ):
+        return False
+    stmt = expr.parent if expr else None
+    if not stmt or stmt.type != "expression_statement":
+        return False
+    branch = stmt.parent
+    if branch and branch.type == "statement_block":
+        if [c for c in branch.named_children if c.type != "comment"] != [stmt]:
+            return False
+    else:
+        branch = stmt
+    parent = branch.parent
+    matched = True
+    if parent and parent.type == "else_clause":
+        matched = False
+        parent = parent.parent
+    elif not parent or field(parent, "consequence") != branch:
+        return False
+    if not parent or parent.type != "if_statement":
+        return False
+    condition = field(parent, "condition")
+    if not condition or len(condition.named_children) != 1:
+        return False
+    call = condition.named_children[0]
+    if call.type == "unary_expression" and text(field(call, "operator")) == "!":
+        matched = not matched
+        call = field(call, "argument") or call
+    elif call.type == "binary_expression" and text(field(call, "right")) == "null":
+        op = text(field(call, "operator"))
+        if op not in {"==", "===", "!=", "!=="}:
+            return False
+        matched ^= op in {"==", "==="}
+        call = field(call, "left") or call
+        method = field(call, "function")
+        if not method or text(field(method, "property")) != "exec":
+            return False
+    method = field(call, "function")
+    args = field(call, "arguments")
+    if matched or not method or not args or len(args.named_children) != 1:
+        return False
+    arg = args.named_children[0]
+    if (
+        arg.type != "identifier"
+        or arg.text != slot.text
+        or text(field(method, "property")) not in {"test", "exec"}
+    ):
+        return False
+    receiver = field(method, "object")
+    if receiver and receiver.type == "identifier":
+        decl = regexes.get(text(receiver))
+        if (
+            not decl
+            or not decl.parent
+            or decl.parent.parent != parent.parent
+            or decl.end_byte > parent.start_byte
+        ):
+            return False
+        receiver = field(decl, "value")
+    # A plain, stateless class containing exactly the HTML metacharacters.
+    pattern = text(receiver)
+    return bool(
+        receiver
+        and receiver.type == "regex"
+        and pattern.startswith("/[")
+        and pattern.endswith("]/")
+        and set(pattern[2:-2]) == set("<>'\"&")
+    )
+
+
 class Inspector:
     def __init__(self, file: str, source: str, report: Report):
         self.file = file
@@ -262,6 +364,8 @@ class Inspector:
                 .parse(script.encode())
                 .root_node
             )
+            identifiers: dict[str, list[Node]] = {}
+            self.js_regexes: dict[str, Node] = {}
             self.js_targets: dict[str, Node] = {}
             declarations: dict[str, list[Node]] = {}
             self.js_string_shadowed = False
@@ -269,6 +373,8 @@ class Inspector:
             uncertain_names: set[str] = set()
             imported_names: set[str] = set()
             for item in nodes(root):
+                if item.type in {"identifier", "shorthand_property_identifier"}:
+                    identifiers.setdefault(text(item), []).append(item)
                 if item.type in {
                     "catch_clause",
                     "class_declaration",
@@ -400,6 +506,24 @@ class Inspector:
                     if decl.type == "function_declaration"
                     else field(decl, "value")
                 )
+                if (
+                    target
+                    and target.type == "regex"
+                    and decl.parent
+                    and decl.parent.children[0].type == "const"
+                    and all(
+                        ref == field(decl, "name")
+                        or (
+                            ref.parent
+                            and field(ref.parent, "object") == ref
+                            and text(field(ref.parent, "property")) in {"test", "exec"}
+                            and ref.parent.parent
+                            and field(ref.parent.parent, "function") == ref.parent
+                        )
+                        for ref in identifiers.get(name, [])
+                    )
+                ):
+                    self.js_regexes[name] = decl
                 parent = decl.parent
                 if parent and parent.type in {
                     "lexical_declaration",
@@ -903,6 +1027,8 @@ class Inspector:
                     return trace.via(self.row(n), "Relay response index")
             return None
         if n.type == "member_expression":
+            if text(n) == "window.name" and not self.js_window_shadowed:
+                return Trace(((self.row(n), "browser window name"),))
             if text(n) in env:
                 return env[text(n)]
             if text(field(n, "property")) == "length":
@@ -946,6 +1072,22 @@ class Inspector:
                 values = [arg for arg in args.named_children if arg.type != "comment"]
                 if len(values) == 1:
                     return self.js_value(values[0], env, funcs, depth + 1)
+            if text(field(call, "property")) == "replace":
+                args = field(n, "arguments")
+                obj = field(call, "object")
+                if (
+                    obj
+                    and args
+                    and len(args.named_children) == 2
+                    and text(args.named_children[0]) == r"/<\w+/g"
+                    and text(args.named_children[1]) in {"''", '""'}
+                ):
+                    src = self.js_value(obj, env, funcs, depth + 1)
+                    return (
+                        src.via(self.row(n), "partial tag-name removal")
+                        if src
+                        else None
+                    )
             if call.type == "member_expression" and text(field(call, "property")) in {
                 "json",
                 "text",
@@ -983,6 +1125,70 @@ class Inspector:
     def html_sink(
         self, value: Node, env: dict[str, Trace], funcs: dict[str, Trace], row: int
     ) -> None:
+        slot = html_text_slot(value)
+        if (
+            slot
+            and slot.type == "identifier"
+            and excluded_markup(value, slot, self.js_regexes)
+        ):
+            return
+        # Removing quotes preserves markup delimiters in HTML text. Only
+        # resolve a single-return, unary helper made of known replacements.
+        if slot and slot.type == "call_expression":
+            fn = self.js_targets.get(text(field(slot, "function")))
+            body = field(fn, "body") if fn else None
+            params = field(fn, "parameters") if fn else None
+            args = field(slot, "arguments")
+            if (
+                body
+                and len(body.named_children) == 1
+                and params
+                and len(params.named_children) == 1
+                and args
+                and len(args.named_children) == 1
+            ):
+                ret = body.named_children[0]
+                if ret.type == "return_statement" and len(ret.named_children) == 1:
+                    expr = ret.named_children[0]
+                    quotes = 0
+                    while expr.type == "call_expression":
+                        method = field(expr, "function")
+                        inputs = field(expr, "arguments")
+                        if (
+                            not method
+                            or not inputs
+                            or text(field(method, "property")) != "replace"
+                        ):
+                            break
+                        parts = inputs.named_children
+                        obj = field(method, "object")
+                        if (
+                            not obj
+                            or len(parts) != 2
+                            or text(parts[0]) not in {"/'/g", '/"/g'}
+                            or parts[1].type != "string"
+                            or not re.fullmatch(
+                                r"%[0-9A-Fa-f]{2}", text(parts[1])[1:-1]
+                            )
+                        ):
+                            break
+                        expr = obj
+                        quotes += 1
+                    if quotes and text(expr) in {
+                        text(params.named_children[0]),
+                        text(params.named_children[0]) + ".toString()",
+                    }:
+                        src = self.js_value(args.named_children[0], env, funcs)
+                        if src:
+                            self.dom_finding(
+                                src.via(
+                                    self.row(ret), "quote-only replacement in HTML text"
+                                ),
+                                self.row(slot),
+                                row,
+                                "HTML_FRAGMENT",
+                            )
+                            return
         local = env.copy()
 
         def walk(n: Node, bindings: dict[str, Trace], depth: int) -> None:
