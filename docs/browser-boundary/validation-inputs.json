@@ -1,0 +1,254 @@
+[
+  {
+    "label": "V01",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.js": "preview.outerHTML = document.location.hash;\n"
+    }
+  },
+  {
+    "label": "V02",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.js": "preview.insertAdjacentHTML('beforeend', document.location.search);\n"
+    }
+  },
+  {
+    "label": "V03",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.js": "const url = document.location.href; preview.innerHTML = url.trim();\n"
+    }
+  },
+  {
+    "label": "V04",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.js": "preview.innerHTML = window.location.hash.substring(1);\n"
+    }
+  },
+  {
+    "label": "V05",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.js": "preview.outerHTML = location.search.slice(1).trim();\n"
+    }
+  },
+  {
+    "label": "V06",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.js": "const v = document.location.href; preview.innerHTML = v.substring(2, 10);\n"
+    }
+  },
+  {
+    "label": "V07",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.js": "preview.textContent = document.location.href;\n"
+    }
+  },
+  {
+    "label": "V08",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.js": "preview.innerHTML = 'fixed'.substring(document.location.href.length);\n"
+    }
+  },
+  {
+    "label": "V09",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.js": "const localDocument = {location: {href: 'fixed'}}; preview.innerHTML = localDocument.location.href;\n"
+    }
+  },
+  {
+    "label": "V10",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.js": "function render(document) { preview.innerHTML = document.location.hash; }\n"
+    }
+  },
+  {
+    "label": "V11",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.js": "preview.innerHTML = opaqueTransform(document.location.href);\n"
+    }
+  },
+  {
+    "label": "V12",
+    "reference": "https://developer.mozilla.org/en-US/docs/Web/API/Document/location",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.js": "preview.innerHTML = document.location.href.length;\n"
+    }
+  },
+  {
+    "label": "V13",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.tsx": "export const note = <aside dangerouslySetInnerHTML={{__html: location.search}} />;\n"
+    }
+  },
+  {
+    "label": "V14",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.tsx": "const raw = {__html: document.location.hash}; export const note = <section dangerouslySetInnerHTML={raw} />;\n"
+    }
+  },
+  {
+    "label": "V15",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.tsx": "function Note(s: string) { return <article dangerouslySetInnerHTML={{__html: s}} />; } Note(location.href);\n"
+    }
+  },
+  {
+    "label": "V16",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export const note = <aside>{document.location.hash}</aside>;\n"
+    }
+  },
+  {
+    "label": "V17",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export const note = <aside dangerouslySetInnerHTML={{__html: 'fixed', label: location.hash}} />;\n"
+    }
+  },
+  {
+    "label": "V18",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export function Note(s: string) { return <section dangerouslySetInnerHTML={{__html: s}} />; }\n"
+    }
+  },
+  {
+    "label": "V19",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "const raw = {__html: document.location.href}; const safe = {__html: 'fixed'}; export const note = <aside dangerouslySetInnerHTML={safe} />;\n"
+    }
+  },
+  {
+    "label": "V20",
+    "reference": "https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export const note = <aside dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(location.hash)}} />;\n"
+    }
+  },
+  {
+    "label": "V21",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.tsx": "export const note = React.createElement('aside', {dangerouslySetInnerHTML: {__html: location.hash}});\n"
+    }
+  },
+  {
+    "label": "V22",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.tsx": "const markup = {__html: document.location.search}; const attrs = {dangerouslySetInnerHTML: markup}; export const note = React.createElement('section', attrs);\n"
+    }
+  },
+  {
+    "label": "V23",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "view.tsx": "const attrs = {dangerouslySetInnerHTML: {__html: location.hash}}; const alias = attrs; export const note = React.createElement('main', alias);\n"
+    }
+  },
+  {
+    "label": "V24",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export const note = React.createElement('aside', {title: location.hash}, location.search);\n"
+    }
+  },
+  {
+    "label": "V25",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export const note = document.createElement('aside', {dangerouslySetInnerHTML: {__html: location.hash}});\n"
+    }
+  },
+  {
+    "label": "V26",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "let props = {dangerouslySetInnerHTML: {__html: location.hash}}; props = {}; export const note = React.createElement('aside', props);\n"
+    }
+  },
+  {
+    "label": "V27",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "export const note = React.createElement(CustomComponent, {dangerouslySetInnerHTML: {__html: location.hash}});\n"
+    }
+  },
+  {
+    "label": "V28",
+    "reference": "https://react.dev/reference/react/createElement",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "view.tsx": "const label = location.hash; export const note = React.createElement('aside', {dangerouslySetInnerHTML: {__html: 'fixed'}, label});\n"
+    }
+  }
+]

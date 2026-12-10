@@ -122,7 +122,7 @@ class Inspector:
         )
         for start, script in slices:
             if not re.search(
-                r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|setAttribute|\.href",
+                r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|setAttribute|\.href|dangerouslySetInnerHTML",
                 script,
             ):
                 continue
@@ -151,6 +151,7 @@ class Inspector:
                         for ident in nodes(names):
                             if ident.type == "identifier":
                                 declarations.setdefault(text(ident), []).append(ident)
+            self.js_bound_names = declarations.keys()
             for name, defs in declarations.items():
                 if len(defs) != 1:
                     continue
@@ -304,7 +305,21 @@ class Inspector:
                     self.dom_finding(
                         href, self.row(right), self.row(left), "URL_ATTRIBUTE"
                     )
+                elif left.type in {"member_expression", "subscript_expression"}:
+                    # Property writes may change any alias of a saved markup object.
+                    for key in tuple(env):
+                        if key.endswith(".__html"):
+                            del env[key]
                 elif left.type == "identifier":
+                    for path in (("__html",), ("dangerouslySetInnerHTML", "__html")):
+                        key = ".".join((text(left), *path))
+                        markup = self.js_markup_value(right, path, env, funcs)
+                        if markup:
+                            env[key] = markup.via(
+                                self.row(left), "markup object binding"
+                            )
+                        else:
+                            env.pop(key, None)
                     trace = self.js_value(right, env, funcs)
                     if trace:
                         env[text(left)] = trace.via(self.row(left), "assignment")
@@ -314,6 +329,21 @@ class Inspector:
             self.js_invoke(n, env, funcs, depth)
             call = text(field(n, "function"))
             args = field(n, "arguments")
+            if (
+                call == "React.createElement"
+                and "React" not in self.js_bound_names
+                and args
+                and len(args.named_children) >= 2
+                and args.named_children[0].type == "string"
+            ):
+                markup = self.js_markup_value(
+                    args.named_children[1],
+                    ("dangerouslySetInnerHTML", "__html"),
+                    env,
+                    funcs,
+                )
+                if markup:
+                    self.dom_finding(markup, self.row(n), self.row(n), "HTML_FRAGMENT")
             if (
                 call.endswith(".setAttribute")
                 and args
@@ -344,12 +374,65 @@ class Inspector:
                 )
             ):
                 self.html_sink(args.named_children[-1], env, funcs, self.row(n))
+        elif n.type in {"jsx_opening_element", "jsx_self_closing_element"}:
+            tag = field(n, "name")
+            if tag and re.fullmatch(r"[a-z][a-z0-9-]*", text(tag)):
+                for attr in reversed(n.children_by_field_name("attribute")):
+                    if attr.type != "jsx_attribute":
+                        break  # A later spread can override the HTML prop.
+                    children = attr.named_children
+                    if not children or text(children[0]) != "dangerouslySetInnerHTML":
+                        continue
+                    if len(children) == 2 and children[1].type == "jsx_expression":
+                        values = children[1].named_children
+                        if len(values) == 1 and (
+                            markup := self.js_markup_value(
+                                values[0], ("__html",), env, funcs
+                            )
+                        ):
+                            row = self.row(attr)
+                            self.dom_finding(markup, row, row, "HTML_FRAGMENT")
+                    break
         elif n.type == "return_statement" and n.named_children:
             result = self.js_value(n.named_children[0], env, funcs)
             if result:
                 returns.append(result.via(self.row(n), "function return candidate"))
         for k in n.named_children:
             self.js_visit(k, env, funcs, returns, depth + 1)
+
+    def js_markup_value(
+        self,
+        n: Node,
+        path: tuple[str, ...],
+        env: dict[str, Trace],
+        funcs: dict[str, Trace],
+    ) -> Trace | None:
+        if not path:
+            return self.js_value(n, env, funcs)
+        if n.type in {"identifier", "member_expression"}:
+            return env.get(".".join((text(n), *path)))
+        if n.type != "object":
+            return None
+        for prop in reversed(n.named_children):
+            if prop.type == "comment":
+                continue
+            if prop.type == "shorthand_property_identifier":
+                if text(prop) == path[0]:
+                    return (
+                        env.get(".".join((text(prop), *path[1:])))
+                        if len(path) > 1
+                        else env.get(text(prop))
+                    )
+                continue
+            key = field(prop, "key")
+            if not key or key.type not in {"property_identifier", "string", "number"}:
+                return None  # An unknown property can override any earlier key.
+            if text(key).strip("\"'") == path[0]:
+                value = field(prop, "value")
+                return (
+                    self.js_markup_value(value, path[1:], env, funcs) if value else None
+                )
+        return None
 
     def js_value(
         self, n: Node, env: dict[str, Trace], funcs: dict[str, Trace], depth: int = 0
@@ -365,6 +448,10 @@ class Inspector:
                 return None
             if re.fullmatch(
                 r"(?:window\.)?location\.(?:search|hash|href)|document\.cookie", text(n)
+            ):
+                return Trace(((self.row(n), "browser-controlled value"),))
+            if "document" not in self.js_bound_names and re.fullmatch(
+                r"document\s*\.\s*location\s*\.\s*(?:search|hash|href)", text(n)
             ):
                 return Trace(((self.row(n), "browser-controlled value"),))
             obj = field(n, "object")
@@ -390,6 +477,8 @@ class Inspector:
                 "json",
                 "text",
                 "trim",
+                "substring",
+                "slice",
                 "toString",
             }:
                 obj = field(call, "object")

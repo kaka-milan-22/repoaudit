@@ -300,3 +300,93 @@ def test_call_parameter_boundary(source, expected):
     assert all(
         any("parameter" in e.indicator for e in f.supporting_evidence) for f in hits
     )
+
+
+@pytest.mark.parametrize(
+    "ext,source,source_line,sink_line",
+    [
+        (
+            "js",
+            'document.write("<OPTION value=1>"+document.location.href.substring(document.location.href.indexOf("default=")+8)+"</OPTION>");',
+            1,
+            1,
+        ),
+        (
+            "tsx",
+            (
+                "const fragment = document.location.hash.substring(1);\n"
+                "const markup = {__html: fragment};\n"
+                "const props = {dangerouslySetInnerHTML: markup};\n"
+                "React.createElement('div', props);"
+            ),
+            1,
+            4,
+        ),
+        (
+            "tsx",
+            (
+                "function View({html}: {html: string}) {\n"
+                "  return <div dangerouslySetInnerHTML={{__html: html}} />;\n"
+                "}\nView({html: document.location.search});"
+            ),
+            4,
+            2,
+        ),
+        (
+            "tsx",
+            (
+                "function TestComponent2(foo) {\n"
+                "  let params = {smth: 'test123', dangerouslySetInnerHTML: {__html: foo.bar},a:b};\n"
+                "  return React.createElement('div', params);\n}"
+            ),
+            None,
+            None,
+        ),
+        ("tsx", "<div dangerouslySetInnerHTML={{__html: 'fixed'}} />", None, None),
+        (
+            "tsx",
+            "<div dangerouslySetInnerHTML={{__html: sanitize(document.location.href)}} />",
+            None,
+            None,
+        ),
+        (
+            "tsx",
+            (
+                "const data = {__html: document.location.href}; const alias = data; "
+                "data.__html = 'fixed'; <div dangerouslySetInnerHTML={alias} />;"
+            ),
+            None,
+            None,
+        ),
+        (
+            "tsx",
+            "<div dangerouslySetInnerHTML={{__html: document.location.href, ...unknown}} />",
+            None,
+            None,
+        ),
+        (
+            "tsx",
+            (
+                "const props = {dangerouslySetInnerHTML: {__html: location.hash}}; "
+                "<div dangerouslySetInnerHTML={props.dangerouslySetInnerHTML} />;"
+            ),
+            1,
+            1,
+        ),
+    ],
+)
+def test_browser_markup_provenance(ext, source, source_line, sink_line):
+    report = analyze(Snapshot("case", files={f"view.{ext}": source}), "standard")
+    hits = [f for f in report.findings if f.id == "RA-DOM-CONTEXT"]
+    if sink_line is None:
+        assert not hits
+        return
+    assert len(hits) == 1
+    hit = hits[0]
+    assert hit.evidence.line == sink_line
+    assert hit.verification == "PARTIAL_PATH"
+    assert any(
+        evidence.line == source_line
+        and evidence.indicator == "browser-controlled value"
+        for evidence in hit.supporting_evidence
+    )
