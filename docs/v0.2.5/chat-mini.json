@@ -1,0 +1,65 @@
+{
+  "usage": {
+    "candidate_count": 1,
+    "eligible_candidates": 1,
+    "requests_sent": 1,
+    "validated_annotations": 1,
+    "rejected_annotations": 0,
+    "provider_failures": 0,
+    "insufficient_evidence": 1,
+    "estimated_cost_usd": null,
+    "models_returned": [
+      "gpt-4.1-mini-2025-04-14"
+    ],
+    "token_breakdown": {
+      "input": 831,
+      "cached_input": 0,
+      "output": 222,
+      "reasoning": 0
+    },
+    "diagnostics": [],
+    "retry_count": 0,
+    "requests_reserved": 1,
+    "tokens_reserved": 5961,
+    "provider_reported_tokens": 1053,
+    "cache_hits": 0,
+    "estimated_cost_ceiling_usd": null,
+    "classified_annotations": 0,
+    "execution_status": "PASS",
+    "evidence_validation_status": "PASS",
+    "analysis_status": "INCONCLUSIVE",
+    "rates": {
+      "candidate_admission": 1.0,
+      "provider_success": 1.0,
+      "evidence_validation": 1.0,
+      "effective_classification": 0.0,
+      "insufficient_evidence": 1.0
+    }
+  },
+  "review": [
+    {
+      "file": "file.py",
+      "line": "3",
+      "finding_id": "RA-ENV",
+      "model": "gpt-4.1-mini",
+      "provider_reported_model": "gpt-4.1-mini-2025-04-14",
+      "model_reported_confidence": "HIGH",
+      "explanation": "The code reads an environment variable and returns its boolean value. Accessing environment variables is common and not inherently risky by itself. No other context is provided about the environment variable name or its use.",
+      "limitations": "Only a single line is given; no information about how the environment variable is set or used elsewhere.",
+      "attack_preconditions": "Unknown",
+      "evidence_digest": "98c702424c9ddef558ed0fa7324193234776ad225c4be13bb3d4a0b8aafb900f",
+      "evidence": "return bool(os.getenv(\"[REDACTED]\"))",
+      "citation_file": "file.py",
+      "citation_line": "3",
+      "validation_status": "PASSED",
+      "agreement": "NOT_ESTABLISHED",
+      "assessment": "review",
+      "classification": "INSUFFICIENT_EVIDENCE",
+      "schema": "full",
+      "verified_consent": "Unknown",
+      "verified_call_path": "UNRESOLVED",
+      "evidence_validation": "SOURCE_CITATIONS_ONLY",
+      "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 2, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 3, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"Unknown\", \"citation\": null}]"
+    }
+  ]
+}

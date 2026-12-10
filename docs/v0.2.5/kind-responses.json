@@ -1,0 +1,90 @@
+{
+  "commit": "cdd9f7deae18c79b7161b1fc0feb70ac9c16abbd",
+  "usage": {
+    "candidate_count": 8,
+    "eligible_candidates": 2,
+    "requests_sent": 2,
+    "validated_annotations": 2,
+    "rejected_annotations": 0,
+    "provider_failures": 0,
+    "insufficient_evidence": 0,
+    "estimated_cost_usd": null,
+    "models_returned": [
+      "gpt-6.2-sol"
+    ],
+    "token_breakdown": {
+      "input": 2791,
+      "cached_input": 0,
+      "output": 857,
+      "reasoning": 0
+    },
+    "diagnostics": [],
+    "retry_count": 0,
+    "requests_reserved": 2,
+    "tokens_reserved": 14057,
+    "provider_reported_tokens": 3648,
+    "cache_hits": 0,
+    "estimated_cost_ceiling_usd": null,
+    "classified_annotations": 2,
+    "execution_status": "PASS",
+    "evidence_validation_status": "PASS",
+    "analysis_status": "SUCCESS",
+    "rates": {
+      "candidate_admission": 0.25,
+      "provider_success": 1.0,
+      "evidence_validation": 1.0,
+      "effective_classification": 1.0,
+      "insufficient_evidence": 0.0
+    }
+  },
+  "review": [
+    {
+      "file": "go.mod",
+      "line": "1",
+      "finding_id": "osv-scanner/GHSA-3fxj-6jh8-hvhx",
+      "model": "gpt-6.2-sol",
+      "provider_reported_model": "gpt-6.2-sol",
+      "model_reported_confidence": "HIGH",
+      "explanation": "The declared chi version, v5.2.5, falls within the supplied affected range for GHSA-3fxj-6jh8-hvhx (v5.2.1 up to but not including v5.3.0). The imports show a static dependency reference, not a call to affected code. Upgrade to v5.3.0 or later.",
+      "limitations": "Affected symbols and call sites are not supplied, so static reachability of the vulnerable code cannot be established. Runtime reachability, configuration, and exposure are unknown.",
+      "attack_preconditions": "Unknown",
+      "evidence_digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+      "evidence": "github.com/go-chi/chi/v5 v5.2.5",
+      "citation_file": "go.mod",
+      "citation_line": "6",
+      "validation_status": "PASSED",
+      "agreement": "NOT_ESTABLISHED",
+      "assessment": "review",
+      "classification": "SECURITY_WEAKNESS",
+      "schema": "full",
+      "verified_consent": "Unknown",
+      "verified_call_path": "UNRESOLVED",
+      "evidence_validation": "SOURCE_CITATIONS_ONLY",
+      "answers": "[{\"question\": 1, \"observation\": \"The router import in internal/api/api.go is consistent with use in an API layer.\", \"citation\": \"3\"}, {\"question\": 2, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 3, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"The supplied manifest names the dependency and version; the dependency source itself is not shown.\", \"citation\": \"2\"}]"
+    },
+    {
+      "file": "go.mod",
+      "line": "1",
+      "finding_id": "osv-scanner/GHSA-j6qf-3m9c-vwj3",
+      "model": "gpt-6.2-sol",
+      "provider_reported_model": "gpt-6.2-sol",
+      "model_reported_confidence": "HIGH",
+      "explanation": "The declared chi version, v5.2.5, falls within the supplied affected range for GHSA-j6qf-3m9c-vwj3 (MEDIUM). The supplied advisory lists v5.4.0 as the fix. Imports establish a static dependency reference, not a call path to affected code or runtime exposure.",
+      "limitations": "The advisory was not independently verified. The supplied evidence identifies no affected symbols, call paths, or runtime configuration.",
+      "attack_preconditions": "Unknown",
+      "evidence_digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+      "evidence": "github.com/go-chi/chi/v5 v5.2.5",
+      "citation_file": "go.mod",
+      "citation_line": "6",
+      "validation_status": "PASSED",
+      "agreement": "NOT_ESTABLISHED",
+      "assessment": "review",
+      "classification": "SECURITY_WEAKNESS",
+      "schema": "full",
+      "verified_consent": "Unknown",
+      "verified_call_path": "UNRESOLVED",
+      "evidence_validation": "SOURCE_CITATIONS_ONLY",
+      "answers": "[{\"question\": 1, \"observation\": \"A chi router dependency fits the observed import in the project\\\"[REDACTED]\\\"\", \"citation\": \"3\"}, {\"question\": 2, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 3, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"The module path and declared version are visible in go.mod; the dependency source is not supplied.\", \"citation\": \"2\"}]"
+    }
+  ]
+}

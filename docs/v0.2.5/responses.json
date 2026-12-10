@@ -1,0 +1,65 @@
+{
+  "usage": {
+    "candidate_count": 1,
+    "eligible_candidates": 1,
+    "requests_sent": 1,
+    "validated_annotations": 1,
+    "rejected_annotations": 0,
+    "provider_failures": 0,
+    "insufficient_evidence": 0,
+    "estimated_cost_usd": null,
+    "models_returned": [
+      "gpt-6.2-sol"
+    ],
+    "token_breakdown": {
+      "input": 954,
+      "cached_input": 0,
+      "output": 386,
+      "reasoning": 0
+    },
+    "diagnostics": [],
+    "retry_count": 0,
+    "requests_reserved": 1,
+    "tokens_reserved": 5891,
+    "provider_reported_tokens": 1340,
+    "cache_hits": 0,
+    "estimated_cost_ceiling_usd": null,
+    "classified_annotations": 1,
+    "execution_status": "PASS",
+    "evidence_validation_status": "PASS",
+    "analysis_status": "SUCCESS",
+    "rates": {
+      "candidate_admission": 1.0,
+      "provider_success": 1.0,
+      "evidence_validation": 1.0,
+      "effective_classification": 1.0,
+      "insufficient_evidence": 0.0
+    }
+  },
+  "review": [
+    {
+      "file": "file.py",
+      "line": "3",
+      "finding_id": "RA-ENV",
+      "model": "gpt-6.2-sol",
+      "provider_reported_model": "gpt-6.2-sol",
+      "model_reported_confidence": "MEDIUM",
+      "explanation": "The function reads an environment variable and returns whether its value is nonempty, which is consistent with a configuration check. The lookup is in the function body and would run if execution reached line 3; the excerpt does not show any caller or establish runtime execution.",
+      "limitations": "The variable name is redacted, the commit SHA is absent, and no callers or surrounding project code are supplied.",
+      "attack_preconditions": "Unknown",
+      "evidence_digest": "98c702424c9ddef558ed0fa7324193234776ad225c4be13bb3d4a0b8aafb900f",
+      "evidence": "return bool(os.getenv(\"[REDACTED]\"))",
+      "citation_file": "file.py",
+      "citation_line": "3",
+      "validation_status": "PASSED",
+      "agreement": "NOT_ESTABLISHED",
+      "assessment": "plausible_legitimate",
+      "classification": "EXPECTED_BEHAVIOR",
+      "schema": "full",
+      "verified_consent": "Unknown",
+      "verified_call_path": "UNRESOLVED",
+      "evidence_validation": "SOURCE_CITATIONS_ONLY",
+      "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 2, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 3, \"observation\": \"Only a boolean is returned to the caller; the variable value is not returned.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"The shown line performs a local environment lookup and does not initiate external communication.\", \"citation\": \"1\"}, {\"question\": 6, \"observation\": \"The environment lookup is explicit in the shown line; no concealment is visible there.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"The function reads from the process environment; no transfer outside the process is shown.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"Unknown\", \"citation\": null}]"
+    }
+  ]
+}

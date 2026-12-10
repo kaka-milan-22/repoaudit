@@ -1,0 +1,852 @@
+{
+  "commit_sha": "cdd9f7deae18c79b7161b1fc0feb70ac9c16abbd",
+  "timestamp": "2026-12-10T08:21:36.335757Z",
+  "status": "REVIEW_REQUIRED",
+  "assessment": {
+    "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+    "vulnerability_risk": "MEDIUM",
+    "supply_chain_integrity": "UNVERIFIED",
+    "audit_completeness": "PARTIAL",
+    "recommended_action": "MANUAL_REVIEW_REQUIRED"
+  },
+  "inventory": {
+    "text_files": 68,
+    "text_bytes": 280520,
+    "skipped": 2,
+    "python_eligible": 0,
+    "rule_files": 52,
+    "python_ast_files": 0,
+    "ir_eligible": 48,
+    "ir_parsed": 48,
+    "ir_failed": 0,
+    "ir_functions": 221,
+    "ir_candidates": 221,
+    "ir_analyzed": 221,
+    "tree_cache_hits": 181,
+    "ir_cache_hits": 76
+  },
+  "coverage": {
+    "acquisition": {
+      "status": "COMPLETE",
+      "unit": "snapshots",
+      "total": 1,
+      "analyzed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only the selected snapshot.",
+      "percentage": 100.0
+    },
+    "inventory": {
+      "status": "PARTIAL",
+      "unit": "inventory entries",
+      "total": 70,
+      "analyzed": 68,
+      "skipped": 2,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Skipped entries may represent entire directories.",
+      "percentage": 97.1
+    },
+    "static_rules": {
+      "status": "PARTIAL",
+      "unit": "text files",
+      "total": 68,
+      "analyzed": 52,
+      "skipped": 16,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "First match per applicable rule per file.",
+      "percentage": 76.5
+    },
+    "language_parser": {
+      "status": "COMPLETE",
+      "unit": "eligible source files",
+      "total": 48,
+      "analyzed": 48,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only supported grammar families at this level.",
+      "percentage": 100.0
+    },
+    "sensitive_data_flow": {
+      "status": "COMPLETE",
+      "unit": "indexed IR functions",
+      "total": 221,
+      "analyzed": 221,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+      "percentage": 100.0
+    },
+    "call_target_resolution": {
+      "status": "OBSERVED",
+      "unit": "resolved internal call sites",
+      "total": null,
+      "analyzed": 62,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "source_to_sink_resolution": {
+      "status": "OBSERVED",
+      "unit": "observed IR source/sink pairs",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unresolved_calls": {
+      "status": "OBSERVED",
+      "unit": "unresolved security-relevant call sites",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unsupported_constructs": {
+      "status": "OBSERVED",
+      "unit": "unsupported construct observations",
+      "total": null,
+      "analyzed": 564,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "budget_exhaustion": {
+      "status": "OBSERVED",
+      "unit": "analysis budget events",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "dependency_audit": {
+      "status": "COMPLETE",
+      "unit": "dependency adapters",
+      "total": 2,
+      "analyzed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Tool completion does not establish coverage of every dependency.",
+      "percentage": 100.0
+    },
+    "semantic_review": {
+      "status": "NOT_ANALYZED",
+      "unit": "candidate findings",
+      "total": 36,
+      "analyzed": 0,
+      "skipped": 36,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only evidence-validated annotations.",
+      "percentage": 0.0
+    },
+    "build_pipeline": {
+      "status": "NOT_ANALYZED",
+      "unit": "workflow files",
+      "total": 0,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Static rules only.",
+      "percentage": null
+    },
+    "release_integrity": {
+      "status": "NOT_ANALYZED",
+      "unit": "artifacts",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    },
+    "runtime_analysis": {
+      "status": "NOT_ANALYZED",
+      "unit": "executions",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    }
+  },
+  "repository": "https://github.com/kaka-milan-22/kind-reminder",
+  "source_report_sha256": "6d3be1f0cae2f34b50979261fb1d1f10cdcaffdbe024afc41466bc9a5d59cf74",
+  "checks": [
+    {
+      "name": "gitleaks",
+      "status": "PASS",
+      "failure_reason": null,
+      "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+    },
+    {
+      "name": "osv-scanner",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+    },
+    {
+      "name": "rules",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "5a33e56c96a250971c8fc4a2d3d2e3820800ae83912e38f2704571a8a4abdf89"
+    },
+    {
+      "name": "scorecard",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+    },
+    {
+      "name": "semantic",
+      "status": "SKIPPED",
+      "failure_reason": null,
+      "version": "Unknown"
+    },
+    {
+      "name": "semgrep",
+      "status": "PASS",
+      "failure_reason": null,
+      "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+    },
+    {
+      "name": "syft",
+      "status": "PASS",
+      "failure_reason": null,
+      "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+    },
+    {
+      "name": "trivy",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+    }
+  ],
+  "metadata": {
+    "ir_limits": {
+      "complex control flow": 221,
+      "unsupported expression: func_literal": 17,
+      "unsupported expression: slice_type": 4,
+      "unsupported expression: int_literal": 210,
+      "unsupported expression: depth or missing operand": 56,
+      "unsupported expression: expression_switch_statement": 2,
+      "unsupported expression: nil": 17,
+      "unsupported expression: defer_statement": 9,
+      "unsupported expression: false": 7,
+      "unsupported expression: const_declaration": 3,
+      "unsupported expression: true": 13,
+      "unsupported expression: comment": 5
+    },
+    "security_resolution": {
+      "observed_ir_sources": 2,
+      "resolved_sink_sites_visited": 0,
+      "sources_with_static_path": 0,
+      "observed_source_sink_pairs": 0,
+      "resolved_internal_call_sites": 62,
+      "unresolved_tainted_or_ambiguous_call_sites": 0,
+      "budget_events": 0,
+      "unsupported_construct_observations": 564,
+      "runtime_reachability": "UNKNOWN"
+    },
+    "trivy_database": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+      "updated_at": "2026-12-10T01:14:34.603210461Z"
+    },
+    "osv_databases": {
+      "crates.io": {
+        "generation": "1796845699453530",
+        "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+        "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+      },
+      "npm": {
+        "generation": "1796863722511563",
+        "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+        "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+      },
+      "PyPI": {
+        "generation": "1796862825835701",
+        "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+        "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+      },
+      "GitHub Actions": {
+        "generation": "1796261619430885",
+        "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+        "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+      },
+      "Go": {
+        "generation": "1796854746479569",
+        "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+        "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "backup_state.sh",
+        "line": 21,
+        "digest": "0befd7c290d777d50b09eb85dbd52527a3d223d7714a83b887a50ea8db9c52f5",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "cmd/server/main.go",
+        "line": 14,
+        "digest": "f3da2aea02ba36303d6c5261abffe26360ca010945f2ddaed1409a2d720af336",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "osv-scanner/GHSA-3fxj-6jh8-hvhx",
+      "category": "Known Vulnerability",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GHSA-3fxj-6jh8-hvhx"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GHSA-3fxj-6jh8-hvhx",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "5.2.5",
+          "severity": "MEDIUM",
+          "native_severity": "MODERATE"
+        },
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5774",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "5.2.5",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        },
+        {
+          "scanner": "trivy",
+          "id": "GHSA-3fxj-6jh8-hvhx",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "v5.2.5",
+          "severity": "MEDIUM",
+          "native_severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GHSA-j6qf-3m9c-vwj3",
+      "category": "Known Vulnerability",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GHSA-j6qf-3m9c-vwj3"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GHSA-j6qf-3m9c-vwj3",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "5.2.5",
+          "severity": "MEDIUM",
+          "native_severity": "MODERATE"
+        },
+        {
+          "scanner": "trivy",
+          "id": "CVE-2026-114437",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "v5.2.5",
+          "severity": "MEDIUM",
+          "native_severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GO-2026-5024",
+      "category": "Known Vulnerability",
+      "severity": "INFO",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GO-2026-5024"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5024",
+          "package": "golang.org/x/sys",
+          "version": "0.37.0",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        },
+        {
+          "scanner": "trivy",
+          "id": "CVE-2026-39824",
+          "package": "golang.org/x/sys",
+          "version": "v0.37.0",
+          "severity": "INFO",
+          "native_severity": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GO-2026-5775",
+      "category": "Known Vulnerability",
+      "severity": "INFO",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GO-2026-5775"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5775",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "5.2.5",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GO-2026-5777",
+      "category": "Known Vulnerability",
+      "severity": "INFO",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GO-2026-5777"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5777",
+          "package": "github.com/go-chi/chi/v5",
+          "version": "5.2.5",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        }
+      ]
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/api.go",
+        "line": 13,
+        "digest": "6ddb5c66f40dbe2541fbfa4ddedaf077376d63ef6d3aa73468ee3e0367f839ca",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/channel.go",
+        "line": 11,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/provider.go",
+        "line": 10,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/send.go",
+        "line": 11,
+        "digest": "594dd22e8e6362e1de57b4a7176ab06ff03a101b70a117310543cf6ed31a2fc9",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/smtp_diagnostic.go",
+        "line": 9,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/stats.go",
+        "line": 9,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/api/trigger.go",
+        "line": 12,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/executor/executor.go",
+        "line": 6,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/executor/notification.go",
+        "line": 9,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/executor/shell.go",
+        "line": 8,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/executor/shell_test.go",
+        "line": 9,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/executor/webhook.go",
+        "line": 10,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/executor/webhook_test.go",
+        "line": 12,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/channel.go",
+        "line": 8,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/email.go",
+        "line": 12,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/email_deadline_test.go",
+        "line": 10,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/format.go",
+        "line": 7,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/format_test.go",
+        "line": 8,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/notifier.go",
+        "line": 6,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/smtp_probe.go",
+        "line": 15,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/telegram.go",
+        "line": 13,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/notifier/webhook.go",
+        "line": 12,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/scheduler/continue_on_error_test.go",
+        "line": 12,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/scheduler/scheduler.go",
+        "line": 11,
+        "digest": "9926fe54ba471ddf16de0884bd728c273f8ba7cd935214a877d46ebb835f1a14",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/scheduler/scheduler_test.go",
+        "line": 11,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/store/store.go",
+        "line": 12,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "internal/tmpl/tmpl.go",
+        "line": 9,
+        "digest": "864486b8370282cb9249f484ddb95cab0769275a11331577026bbb1226ac2903",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "restart.sh",
+        "line": 5,
+        "digest": "5a447a185500ffe228005f519b7499f12bb3135a163eff439133c8b9a6dcca59",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "restore.sh",
+        "line": 70,
+        "digest": "ae68278acdab813880ecc80e42e679eae5257ba0663fce44d3af0a4910fa9b57",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    }
+  ]
+}

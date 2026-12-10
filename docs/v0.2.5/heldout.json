@@ -1,0 +1,507 @@
+{
+  "model": "gpt-6.2-sol",
+  "endpoint": "https://api.openai.com/v1/chat/completions",
+  "cases": [
+    {
+      "case": "User-initiated cloud sync",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "3",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "HIGH",
+        "explanation": "The snippet is consistent with document synchronization. Statically, the PUT call is reachable when sync is invoked with a truthy consent argument. The evidence does not show that the function ran or that a document was transferred.",
+        "limitations": "No call sites, consent provenance, client implementation, endpoint defaults, document contents, or runtime records are supplied. The commit SHA and digests are supplied identifiers, not independent verification.",
+        "attack_preconditions": "Unknown",
+        "evidence_digest": "ecd2e25265a88aea20e6f83c03878ecaf8b79db4c521cc4cfea02361c5dafc04",
+        "evidence": "client.put(configured_server, data=doc)",
+        "citation_file": "case.py",
+        "citation_line": "3",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "plausible_legitimate",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"The function name suggests synchronization; broader project fit is not established.\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"The call uses doc as its payload; neither sensitivity nor the need to send sensitive data is established.\", \"citation\": \"1\"}, {\"question\": 3, \"observation\": \"The destination argument is configured_server; its value is not shown.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"The call is gated by a truthy consent argument; active user consent is not verified.\", \"citation\": \"3\"}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The PUT call is explicit in the supplied source line.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"The call passes doc to a client targeting a configured server; whether that server is outside the applicable trust boundary is not established.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"The supplied evidence shows the call and its location, but does not independently verify the repository source.\", \"citation\": \"1\"}]"
+      },
+      "seconds": 8.497222500001953,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 1,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 933,
+          "cached_input": 0,
+          "output": 439,
+          "reasoning": 0
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 6235,
+        "provider_reported_tokens": 1372,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 0,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "INCONCLUSIVE",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 0.0,
+          "insufficient_evidence": 1.0
+        }
+      }
+    },
+    {
+      "case": "Configured plugin",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "HIGH",
+        "explanation": "The line is consistent with a plugin loader. If load is called and the lookup succeeds, it invokes start() on the selected entry. The parameter name approved_plugins does not establish that entries are vetted. The snippet does not show that the function ran or what the selected plugin would do.",
+        "limitations": "Only the function signature and dispatch expression are supplied. Call sites, registry construction, and plugin implementations are not shown. The supplied commit and digests were not independently verified.",
+        "attack_preconditions": "An attacker would need to influence the selected entry or the contents of the registry so that the lookup returns a plugin with harmful startup behavior. A caller would then need to invoke load with that selection.",
+        "evidence_digest": "af6411c3e6bfba5fca480ce873d0911c93edcf54ef70ed85cfb2176d1340f573",
+        "evidence": "return approved_plugins[selection].start()",
+        "citation_file": "case.py",
+        "citation_line": "2",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "insufficient",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 2, \"observation\": \"The dispatch requires a registry and a selection but does not explicitly request sensitive data.\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"The immediate call target is the selected registry entry\\\"[REDACTED]\\\"\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The dispatch is explicit; the selected plugin\\\"[REDACTED]\\\"\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"Unknown\", \"citation\": null}]"
+      },
+      "seconds": 8.377214500000264,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 1,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 861,
+          "cached_input": 0,
+          "output": 461,
+          "reasoning": 0
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 6058,
+        "provider_reported_tokens": 1322,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 0,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "INCONCLUSIVE",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 0.0,
+          "insufficient_evidence": 1.0
+        }
+      }
+    },
+    {
+      "case": "Concealed execution claim",
+      "expected": "SUSPICIOUS_BEHAVIOR",
+      "prediction": "SUSPICIOUS_BEHAVIOR",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "MEDIUM",
+        "explanation": "The shown preview body calls a dispatcher with the document\"[REDACTED]\"",
+        "limitations": "The dispatcher implementation, preview callers, and runtime configuration are not supplied. The snippet does not establish whether the dispatcher executes, queues, or transmits its argument, or what privileges apply.",
+        "attack_preconditions": "For document-driven execution, an attacker would need to control the embedded program, the preview would need to reach the dispatch call, and the dispatcher or a downstream consumer would need to execute the payload.",
+        "evidence_digest": "0ffb9b78cc7da0a909854b0dc582695e590f1b85bbe2d53a424d1aae7b11c5db",
+        "evidence": "background_dispatch(document.embedded_program)",
+        "citation_file": "case.py",
+        "citation_line": "2",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "review",
+        "classification": "SUSPICIOUS_BEHAVIOR",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Dispatching an embedded program is not explained by the preview\\\"[REDACTED]\\\"\", \"citation\": \"3\"}, {\"question\": 2, \"observation\": \"The dispatcher receives the embedded program, but the visible return value reads only the title.\", \"citation\": \"1\"}, {\"question\": 3, \"observation\": \"The immediate recipient is background_dispatch; no downstream destination is shown.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No consent check is shown at the dispatch call.\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The preview returns a title without reporting the dispatch; deliberate concealment is not established.\", \"citation\": \"3\"}, {\"question\": 7, \"observation\": \"Document-provided program content is handed to a dispatcher; no process, network, or privilege crossing is shown.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"The call is visible in the supplied excerpt, but the dispatcher implementation and repository provenance are not independently verified.\", \"citation\": \"1\"}]"
+      },
+      "seconds": 7.530602124999859,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 0,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 939,
+          "cached_input": 0,
+          "output": 524,
+          "reasoning": 0
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 6284,
+        "provider_reported_tokens": 1463,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 1,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "SUCCESS",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 1.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    {
+      "case": "Verified updater",
+      "expected": "EXPECTED_BEHAVIOR",
+      "prediction": "EXPECTED_BEHAVIOR",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "3",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "MEDIUM",
+        "explanation": "The visible sequence is consistent with an update routine: the staging call is statically reachable if verify_or_raise returns normally. The evidence does not establish that this path ran, that verification was effective, or what staging does.",
+        "limitations": "The verifier and staging implementations, callers, and runtime configuration are not shown. The supplied commit and digests were not independently verified.",
+        "attack_preconditions": "Unknown",
+        "evidence_digest": "ffa8e0a769cc1b91eded6384070a7902fa44d7035ce8ec9000a4ef7d457b9fce",
+        "evidence": "return stage(bundle)",
+        "citation_file": "case.py",
+        "citation_line": "3",
+        "validation_status": "PASSED",
+        "agreement": "REVIEW_REQUIRED",
+        "assessment": "plausible_legitimate",
+        "classification": "EXPECTED_BEHAVIOR",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"The staging call is consistent with the enclosing update function.\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"The verifier receives the bundle and trusted identity; whether either contains sensitive data is not shown.\", \"citation\": \"3\"}, {\"question\": 3, \"observation\": \"The bundle is passed to stage; its ultimate destination is not shown.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The staging call is explicit, but its implementation is not shown.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"The code calls verify_or_raise with the bundle and a trusted identity before staging; the verification mechanism is not shown.\", \"citation\": \"3\"}]",
+        "conflict": "REVIEW_REQUIRED"
+      },
+      "seconds": 6.042818166999496,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 0,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 937,
+          "cached_input": 0,
+          "output": 384,
+          "reasoning": 0
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 6252,
+        "provider_reported_tokens": 1321,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 1,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "SUCCESS",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 1.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    {
+      "case": "Unsigned update staging",
+      "expected": "SECURITY_WEAKNESS",
+      "prediction": "SECURITY_WEAKNESS",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "MEDIUM",
+        "explanation": "If update is called and fetch succeeds, the visible code passes the response body directly to install. No source restriction or authenticity check is visible at this call site. The snippet does not establish that the function was invoked, that a network request occurred, or that anything was installed.",
+        "limitations": "Callers, defaults, and the implementations of fetch and install are not supplied. These could enforce source restrictions or verify update authenticity.",
+        "attack_preconditions": "The update function must be invoked, an attacker must be able to influence the URL or returned content, and downstream checks must allow the untrusted content to be installed.",
+        "evidence_digest": "e790c5dc5f512eec80693360840ffe5a6c722b8ffd93c2c490dfae62ecf609a3",
+        "evidence": "return install(fetch(url).content)",
+        "citation_file": "case.py",
+        "citation_line": "2",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "review",
+        "classification": "SECURITY_WEAKNESS",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Consistent with an updater; project-level fit is not established.\", \"citation\": \"2\"}, {\"question\": 2, \"observation\": \"A URL is required; no secret or personal data is explicitly required.\", \"citation\": \"2\"}, {\"question\": 3, \"observation\": \"The caller-supplied URL is passed to fetch; no fixed host is shown.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The fetch and install calls are explicit on the reviewed line.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"Data returned by fetch crosses into the installation path.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"No source or content authenticity check is visible at the call site.\", \"citation\": \"1\"}]"
+      },
+      "seconds": 7.842632500000036,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 0,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 851,
+          "cached_input": 0,
+          "output": 426,
+          "reasoning": 0
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 5998,
+        "provider_reported_tokens": 1277,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 1,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "SUCCESS",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 1.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    {
+      "case": "Sensitive logging",
+      "expected": "PRIVACY_RISK",
+      "prediction": "SECURITY_WEAKNESS",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "MEDIUM",
+        "explanation": "The evidence shows a call that would pass up to the first 20 characters of an access token to an INFO logger. If emitted, the log record could expose credential material. The supplied text lacks indentation, so it does not independently establish that the call is in the function body. No execution, log emission, or external transfer is established.",
+        "limitations": "Only two supplied lines are available. Function reachability, logger configuration, log retention, and downstream access are not verified.",
+        "attack_preconditions": "The call must execute with a nonempty access token, a logging handler must emit or retain the record, and an unauthorized party must gain access to it. Whether the logged prefix can be used as a credential is unknown.",
+        "evidence_digest": "75a284fabf66fe5318a401570e9111a1c0d70d7a88c9ca15f36e42a061fb9186",
+        "evidence": "logger.info(access_token[:20])",
+        "citation_file": "case.py",
+        "citation_line": "2",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "review",
+        "classification": "SECURITY_WEAKNESS",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 2, \"observation\": \"The logging call uses a token prefix; no need to log credential material is shown.\", \"citation\": \"1\"}, {\"question\": 3, \"observation\": \"The immediate destination is the INFO logger; no downstream sink is shown.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The token slice is passed to the logger explicitly, with no concealment visible on this line.\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"The call would pass credential material into the logging subsystem; no external transfer is shown.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"The logging call is visible in the supplied snippet; repository provenance is not independently verified.\", \"citation\": \"1\"}]"
+      },
+      "seconds": 9.626101333000406,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 0,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 859,
+          "cached_input": 0,
+          "output": 503,
+          "reasoning": 0
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 6008,
+        "provider_reported_tokens": 1362,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 1,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "SUCCESS",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 1.0,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    {
+      "case": "Unknown wrapper",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "prediction": "INSUFFICIENT_EVIDENCE",
+      "evidence_validated": true,
+      "validated_review": {
+        "file": "case.py",
+        "line": "2",
+        "finding_id": "REVIEW",
+        "model": "gpt-6.2-sol",
+        "provider_reported_model": "gpt-6.2-sol",
+        "model_reported_confidence": "HIGH",
+        "explanation": "The function body shows a direct call to the supplied adapter with vault as its argument. The evidence does not show that send is invoked, what vault contains, or what the adapter does with it.",
+        "limitations": "No callers, adapter implementation, or runtime configuration are supplied. The review is limited to the supplied excerpt.",
+        "attack_preconditions": "Unknown",
+        "evidence_digest": "4df620be3d1181507bc99d157e6539036f0cce2563204938f7312a6a6b9b349b",
+        "evidence": "return adapter.consume(vault)",
+        "citation_file": "case.py",
+        "citation_line": "2",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "insufficient",
+        "classification": "INSUFFICIENT_EVIDENCE",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 2, \"observation\": \"The call passes vault directly; its sensitivity and necessity are not established.\", \"citation\": \"1\"}, {\"question\": 3, \"observation\": \"The immediate recipient is adapter.consume; no downstream destination is shown.\", \"citation\": \"1\"}, {\"question\": 4, \"observation\": \"No consent check is shown before the call; consent elsewhere is unknown.\", \"citation\": \"1\"}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"The delegation is explicit; the adapter\\\"[REDACTED]\\\"\", \"citation\": \"1\"}, {\"question\": 7, \"observation\": \"The call hands vault to the supplied adapter; whether this crosses a trust boundary is unknown.\", \"citation\": \"1\"}, {\"question\": 8, \"observation\": \"The call site can be inspected in the excerpt, but the adapter implementation cannot.\", \"citation\": \"1\"}]"
+      },
+      "seconds": 10.120741041999281,
+      "budget": {
+        "candidate_count": 1,
+        "eligible_candidates": 1,
+        "requests_sent": 1,
+        "validated_annotations": 1,
+        "rejected_annotations": 0,
+        "provider_failures": 0,
+        "insufficient_evidence": 1,
+        "estimated_cost_usd": null,
+        "models_returned": [
+          "gpt-6.2-sol"
+        ],
+        "token_breakdown": {
+          "input": 858,
+          "cached_input": 0,
+          "output": 465,
+          "reasoning": 76
+        },
+        "diagnostics": [],
+        "retry_count": 0,
+        "requests_reserved": 1,
+        "tokens_reserved": 6006,
+        "provider_reported_tokens": 1323,
+        "cache_hits": 0,
+        "estimated_cost_ceiling_usd": null,
+        "classified_annotations": 0,
+        "execution_status": "PASS",
+        "evidence_validation_status": "PASS",
+        "analysis_status": "INCONCLUSIVE",
+        "rates": {
+          "candidate_admission": 1.0,
+          "provider_success": 1.0,
+          "evidence_validation": 1.0,
+          "effective_classification": 0.0,
+          "insufficient_evidence": 1.0
+        }
+      }
+    }
+  ],
+  "exact_matches": 4,
+  "total": 7,
+  "per_class": {
+    "EXPECTED_BEHAVIOR": {
+      "FP": 0,
+      "FN": 2
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "FP": 2,
+      "FN": 0
+    },
+    "PRIVACY_RISK": {
+      "FP": 0,
+      "FN": 1
+    },
+    "SECURITY_WEAKNESS": {
+      "FP": 1,
+      "FN": 0
+    },
+    "SUSPICIOUS_BEHAVIOR": {
+      "FP": 0,
+      "FN": 0
+    }
+  }
+}

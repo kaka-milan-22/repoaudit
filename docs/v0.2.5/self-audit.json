@@ -1,0 +1,712 @@
+{
+  "commit_sha": "70dd4c0b46c6d9cd663214a69d2fd137f4796aeb",
+  "timestamp": "2026-12-10T08:33:00.590800Z",
+  "status": "HIGH_RISK",
+  "assessment": {
+    "malicious_behavior": "SUSPICIOUS",
+    "vulnerability_risk": "MEDIUM",
+    "supply_chain_integrity": "UNVERIFIED",
+    "audit_completeness": "PARTIAL",
+    "recommended_action": "ISOLATED_EVALUATION_ONLY"
+  },
+  "inventory": {
+    "text_files": 118,
+    "text_bytes": 5535963,
+    "skipped": 4,
+    "python_eligible": 52,
+    "rule_files": 89,
+    "python_ast_files": 52,
+    "ir_eligible": 53,
+    "ir_parsed": 53,
+    "ir_failed": 0,
+    "ir_functions": 254,
+    "ir_candidates": 254,
+    "ir_analyzed": 254,
+    "tree_cache_hits": 203,
+    "ir_cache_hits": 52
+  },
+  "coverage": {
+    "acquisition": {
+      "status": "COMPLETE",
+      "unit": "snapshots",
+      "total": 1,
+      "analyzed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only the selected snapshot.",
+      "percentage": 100.0
+    },
+    "inventory": {
+      "status": "PARTIAL",
+      "unit": "inventory entries",
+      "total": 122,
+      "analyzed": 118,
+      "skipped": 4,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Skipped entries may represent entire directories.",
+      "percentage": 96.7
+    },
+    "static_rules": {
+      "status": "PARTIAL",
+      "unit": "text files",
+      "total": 118,
+      "analyzed": 89,
+      "skipped": 29,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "First match per applicable rule per file.",
+      "percentage": 75.4
+    },
+    "language_parser": {
+      "status": "COMPLETE",
+      "unit": "eligible source files",
+      "total": 53,
+      "analyzed": 53,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only supported grammar families at this level.",
+      "percentage": 100.0
+    },
+    "sensitive_data_flow": {
+      "status": "COMPLETE",
+      "unit": "indexed IR functions",
+      "total": 254,
+      "analyzed": 254,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+      "percentage": 100.0
+    },
+    "call_target_resolution": {
+      "status": "OBSERVED",
+      "unit": "resolved internal call sites",
+      "total": null,
+      "analyzed": 43,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "source_to_sink_resolution": {
+      "status": "OBSERVED",
+      "unit": "observed IR source/sink pairs",
+      "total": null,
+      "analyzed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unresolved_calls": {
+      "status": "OBSERVED",
+      "unit": "unresolved security-relevant call sites",
+      "total": null,
+      "analyzed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unsupported_constructs": {
+      "status": "OBSERVED",
+      "unit": "unsupported construct observations",
+      "total": null,
+      "analyzed": 781,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "budget_exhaustion": {
+      "status": "OBSERVED",
+      "unit": "analysis budget events",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "dependency_audit": {
+      "status": "COMPLETE",
+      "unit": "dependency adapters",
+      "total": 2,
+      "analyzed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Tool completion does not establish coverage of every dependency.",
+      "percentage": 100.0
+    },
+    "semantic_review": {
+      "status": "NOT_ANALYZED",
+      "unit": "candidate findings",
+      "total": 26,
+      "analyzed": 0,
+      "skipped": 26,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+      "percentage": 0.0
+    },
+    "build_pipeline": {
+      "status": "COMPLETE",
+      "unit": "workflow files",
+      "total": 1,
+      "analyzed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Static rules only.",
+      "percentage": 100.0
+    },
+    "release_integrity": {
+      "status": "NOT_ANALYZED",
+      "unit": "artifacts",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    },
+    "runtime_analysis": {
+      "status": "NOT_ANALYZED",
+      "unit": "executions",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    }
+  },
+  "repository": "https://github.com/kaka-milan-22/repoaudit",
+  "source_report_sha256": "ade63b28b2bae5d9c9a62325a874c005f1987aba1526a03b7c5680fda7f0f9e4",
+  "checks": [
+    {
+      "name": "gitleaks",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+    },
+    {
+      "name": "osv-scanner",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+    },
+    {
+      "name": "rules",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "a2172cfea1af94488a520390f9a19aabe761d3022d3663ac85a50caf75cc58ef"
+    },
+    {
+      "name": "scorecard",
+      "status": "PASS",
+      "failure_reason": null,
+      "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+    },
+    {
+      "name": "semantic",
+      "status": "SKIPPED",
+      "failure_reason": null,
+      "version": "Unknown"
+    },
+    {
+      "name": "semgrep",
+      "status": "PASS",
+      "failure_reason": null,
+      "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+    },
+    {
+      "name": "syft",
+      "status": "PASS",
+      "failure_reason": null,
+      "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+    },
+    {
+      "name": "trivy",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+    }
+  ],
+  "metadata": {
+    "ir_limits": {
+      "unsupported expression: tuple": 8,
+      "complex control flow": 135,
+      "unsupported expression: boolean_operator": 13,
+      "unsupported expression: for_in_clause": 21,
+      "unsupported expression: augmented_assignment": 2,
+      "unsupported expression: binary_operator": 87,
+      "unsupported expression: list": 93,
+      "unsupported expression: integer": 80,
+      "unsupported expression: conditional_expression": 23,
+      "unsupported expression: dictionary_comprehension": 10,
+      "unsupported expression: comparison_operator": 4,
+      "unsupported expression: if_clause": 9,
+      "unsupported expression: import_from_statement": 21,
+      "unsupported expression: list_comprehension": 8,
+      "unsupported expression: dictionary_splat": 7,
+      "unsupported expression: with_statement": 36,
+      "unsupported expression: generator_expression": 7,
+      "unsupported expression: none": 8,
+      "unsupported expression: lambda": 15,
+      "unsupported expression: await": 1,
+      "unsupported expression: slice": 3,
+      "Unknown call target": 4,
+      "unsupported expression: assert_statement": 183,
+      "unsupported expression: concatenated_string": 1,
+      "unsupported expression: list_splat": 3,
+      "unsupported expression: class_definition": 1,
+      "unsupported expression: float": 2
+    },
+    "security_resolution": {
+      "observed_ir_sources": 3,
+      "resolved_sink_sites_visited": 3,
+      "sources_with_static_path": 2,
+      "observed_source_sink_pairs": 1,
+      "resolved_internal_call_sites": 43,
+      "unresolved_tainted_or_ambiguous_call_sites": 4,
+      "budget_events": 0,
+      "unsupported_construct_observations": 781,
+      "runtime_reachability": "UNKNOWN"
+    },
+    "trivy_database": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+      "updated_at": "2026-12-10T01:14:34.603210461Z"
+    },
+    "osv_databases": {
+      "crates.io": {
+        "generation": "1796845699453530",
+        "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+        "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+      },
+      "npm": {
+        "generation": "1796863722511563",
+        "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+        "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+      },
+      "PyPI": {
+        "generation": "1796862825835701",
+        "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+        "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+      },
+      "GitHub Actions": {
+        "generation": "1796261619430885",
+        "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+        "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+      },
+      "Go": {
+        "generation": "1796854746479569",
+        "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+        "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "RA-OBF",
+      "category": "Backdoor",
+      "severity": "INFO",
+      "evidence": {
+        "file": "docs/v0.2.4/semantic-example.json",
+        "line": 37,
+        "digest": "3dc2b2869ba13c12727e64bd21f97403b00f3b8cae1752c36f8e62814ba947a7",
+        "indicator": "Encoded payload or dynamic decoding"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "src/repoaudit/rules.yaml",
+        "line": 8,
+        "digest": "11d010fec772f8f3d2bc9f9984184648168b0ffd4821d6bed5cef3e3f8aebf98",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-BYPASS",
+      "category": "Access Control",
+      "severity": "INFO",
+      "evidence": {
+        "file": "src/repoaudit/rules.yaml",
+        "line": 10,
+        "digest": "3781fd8f2c5b54f70b2fecbdf9cfbb7b927234e34fe33f96948ce631e9d0f86a",
+        "indicator": "Security control modification or debugger check"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-OBF",
+      "category": "Backdoor",
+      "severity": "INFO",
+      "evidence": {
+        "file": "src/repoaudit/rules.yaml",
+        "line": 11,
+        "digest": "60a67240c5d65c411fe2d5a2006054b7960a0b5555b3cb74c5d15df407d0b917",
+        "indicator": "Encoded payload or dynamic decoding"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-OBF",
+      "category": "Backdoor",
+      "severity": "INFO",
+      "evidence": {
+        "file": "src/repoaudit/secret_context.py",
+        "line": 12,
+        "digest": "00d986d42cbb1b8841cce65551da3c95856bb17ba6b79cbd2c3f4ff56dd49d8c",
+        "indicator": "Encoded payload or dynamic decoding"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-TELEM",
+      "category": "Privacy",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/fixtures/deep/corpus.json",
+        "line": 117,
+        "digest": "58a0b78a83727c05fad892cf7706b6cca3d3bd58a582725a41eebf7ddb504f6c",
+        "indicator": "Telemetry or diagnostics endpoint reference"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-INSTALL",
+      "category": "Supply Chain",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/deep/corpus.json",
+        "line": 128,
+        "digest": "37316ca24a1611280b4a037ddb1e8f941207cf4808e471464aecdcdd752f4739",
+        "indicator": "Remote installer pipeline"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-TLS",
+      "category": "Cryptography",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/deep/corpus.json",
+        "line": 139,
+        "digest": "6e1e2e175b83c8c04fd43b2a6a3b3fe1faf3e85c3ba26ce9e19bdcb067fd2381",
+        "indicator": "Transport verification bypass"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "osv-scanner/GHSA-9hjg-9r4m-mvj7",
+      "category": "Known Vulnerability",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/scanners/requirements.txt",
+        "line": 1,
+        "digest": "4267397420075e6c30506d0f374a699a634dbdc2856d7718f0dd156d3c869e46",
+        "indicator": "GHSA-9hjg-9r4m-mvj7"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GHSA-9hjg-9r4m-mvj7",
+          "package": "requests",
+          "version": "2.32.3",
+          "severity": "MEDIUM",
+          "native_severity": "MODERATE"
+        },
+        {
+          "scanner": "osv-scanner",
+          "id": "PYSEC-2026-1872",
+          "package": "requests",
+          "version": "2.32.3",
+          "severity": "MEDIUM",
+          "native_severity": "Unknown"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GHSA-gc5v-m9x4-r6x2",
+      "category": "Known Vulnerability",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/scanners/requirements.txt",
+        "line": 1,
+        "digest": "4267397420075e6c30506d0f374a699a634dbdc2856d7718f0dd156d3c869e46",
+        "indicator": "GHSA-gc5v-m9x4-r6x2"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GHSA-gc5v-m9x4-r6x2",
+          "package": "requests",
+          "version": "2.32.3",
+          "severity": "MEDIUM",
+          "native_severity": "MODERATE"
+        },
+        {
+          "scanner": "osv-scanner",
+          "id": "PYSEC-2026-2275",
+          "package": "requests",
+          "version": "2.32.3",
+          "severity": "MEDIUM",
+          "native_severity": "Unknown"
+        }
+      ]
+    },
+    {
+      "id": "trivy/CVE-2024-47081",
+      "category": "Known Vulnerability",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/scanners/requirements.txt",
+        "line": 1,
+        "digest": "4267397420075e6c30506d0f374a699a634dbdc2856d7718f0dd156d3c869e46",
+        "indicator": "CVE-2024-47081"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "trivy",
+          "id": "CVE-2024-47081",
+          "package": "requests",
+          "version": "2.32.3",
+          "severity": "MEDIUM",
+          "native_severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "trivy/CVE-2026-25645",
+      "category": "Known Vulnerability",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/scanners/requirements.txt",
+        "line": 1,
+        "digest": "4267397420075e6c30506d0f374a699a634dbdc2856d7718f0dd156d3c869e46",
+        "indicator": "CVE-2026-25645"
+      },
+      "secret_classification": null,
+      "advisories": [
+        {
+          "scanner": "trivy",
+          "id": "CVE-2026-25645",
+          "package": "requests",
+          "version": "2.32.3",
+          "severity": "MEDIUM",
+          "native_severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "RA-OBF",
+      "category": "Backdoor",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/client.js",
+        "line": 2,
+        "digest": "5330669e3315f904bb9ba2d28953f7e8739432bfc0c31bbbc2a29c090cb93b12",
+        "indicator": "Encoded payload or dynamic decoding"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-TLS",
+      "category": "Cryptography",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/client.js",
+        "line": 3,
+        "digest": "5788a65ea2f6c0f0e5b89fcbbc59264fafb6f18f556e8e11fcd53f944c855bc5",
+        "indicator": "Transport verification bypass"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-INSTALL",
+      "category": "Supply Chain",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/indicators.sh",
+        "line": 2,
+        "digest": "c7e44589a58c81f18594c6807be3b8d592bea3011a6de049f5e63b78adad0084",
+        "indicator": "Remote installer pipeline"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/indicators.sh",
+        "line": 3,
+        "digest": "ba37cf59ef90b1fee27c0eaee88d0a0f074d40d260952af08ef145fbd2db2824",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-TELEM",
+      "category": "Privacy",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/indicators.sh",
+        "line": 4,
+        "digest": "4325e51a33d4e685ffe82f4cc3b063e5afbe4d2bd906d506be0b75adebd6bcbe",
+        "indicator": "Telemetry or diagnostics endpoint reference"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-FLOW",
+      "category": "Data Exfiltration",
+      "severity": "HIGH",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/key_sample.py",
+        "line": 6,
+        "digest": "a7baca4a912030f8ef8b00bd33c16bbe2d0bc11b35bf70536ad5378d7b3faa95",
+        "indicator": "requests.post"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-LIFECYCLE",
+      "category": "Supply Chain",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/package.json",
+        "line": 1,
+        "digest": "a22c2a8805d9856d768f3990d5a75d5872cb6f218e425e7d27f453624ba1e5bb",
+        "indicator": "Package lifecycle hook"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-LOCK",
+      "category": "Supply Chain",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/package.json",
+        "line": 1,
+        "digest": "a22c2a8805d9856d768f3990d5a75d5872cb6f218e425e7d27f453624ba1e5bb",
+        "indicator": "No sibling package lockfile"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-BOUNDARY",
+      "category": "Data Exfiltration",
+      "severity": "MEDIUM",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/sample.py",
+        "line": 8,
+        "digest": "52b74748b5e2159fcecfbba296b2482ed4897215a0a4ce770998d940d1b7291a",
+        "indicator": "HTTP request"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-FLOW",
+      "category": "Data Exfiltration",
+      "severity": "HIGH",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/sample.py",
+        "line": 8,
+        "digest": "52b74748b5e2159fcecfbba296b2482ed4897215a0a4ce770998d940d1b7291a",
+        "indicator": "requests.post"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "gitleaks/generic-api-key",
+      "category": "Credential Theft",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/unit/test_advisory_accuracy.py",
+        "line": 181,
+        "digest": "900d03ccd6b4232f8fc3a0e8edd41fb1219e00f03ba8c0f3488a140156b6ec5a",
+        "indicator": "generic-api-key"
+      },
+      "secret_classification": "SYNTHETIC_TEST_SECRET",
+      "advisories": []
+    },
+    {
+      "id": "RA-OBF",
+      "category": "Backdoor",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/unit/test_exposure_release.py",
+        "line": 202,
+        "digest": "657f1cca0e0454f419db24906c1d57b0464ab261cda5a811c95d5003aa719168",
+        "indicator": "Encoded payload or dynamic decoding"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/unit/test_review_protocol.py",
+        "line": 146,
+        "digest": "74816c45b490cf47df234ca3ff9af763b527bcb49e56e0bb452d19f2829f3245",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "category": "Persistence",
+      "severity": "INFO",
+      "evidence": {
+        "file": "tests/unit/test_security.py",
+        "line": 189,
+        "digest": "fbc5304ebc2c0214e95481630290cadf2cf84f4b39ba73149ecc707305e3a907",
+        "indicator": "Persistence-related location or command"
+      },
+      "secret_classification": null,
+      "advisories": []
+    }
+  ]
+}
