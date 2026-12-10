@@ -13,6 +13,19 @@ from tree_sitter import Node
 from .language_ir import parser
 from .models import Category, Evidence, Finding, Report
 
+RELAY_RETURNS = {
+    "react-relay": {
+        "useFragment": "value",
+        "useLazyLoadQuery": "value",
+        "usePreloadedQuery": "value",
+        "useClientQuery": "value",
+        "useRefetchableFragment": "tuple_data",
+        "usePaginationFragment": "object_data",
+    },
+    "relay-runtime": {"readFragment": "value"},
+}
+RELAY_RESPONSE = "Relay response data"
+
 JS_FUNCTIONS = {"function_declaration", "function_expression", "arrow_function"}
 
 
@@ -136,7 +149,20 @@ class Inspector:
             declarations: dict[str, list[Node]] = {}
             for item in nodes(root):
                 if item.type in {"function_declaration", "variable_declarator"}:
-                    declarations.setdefault(text(field(item, "name")), []).append(item)
+                    binding_node = field(item, "name")
+                    declarations.setdefault(text(binding_node), []).append(item)
+                    if binding_node and binding_node.type in {
+                        "array_pattern",
+                        "object_pattern",
+                    }:
+                        for binding in nodes(binding_node):
+                            if binding.type in {
+                                "identifier",
+                                "shorthand_property_identifier_pattern",
+                            }:
+                                declarations.setdefault(text(binding), []).append(
+                                    binding
+                                )
                 elif item.type in {
                     "assignment_expression",
                     "formal_parameters",
@@ -152,6 +178,25 @@ class Inspector:
                             if ident.type == "identifier":
                                 declarations.setdefault(text(ident), []).append(ident)
             self.js_bound_names = declarations.keys()
+            self.js_relay_imports: dict[str, str] = {}
+            for statement in root.named_children:
+                if statement.type != "import_statement" or any(
+                    child.type == "type" for child in statement.children
+                ):
+                    continue
+                module = text(field(statement, "source")).strip("\"'")
+                exports = RELAY_RETURNS.get(module)
+                if not exports:
+                    continue
+                for specifier in nodes(statement):
+                    if specifier.type != "import_specifier" or any(
+                        child.type == "type" for child in specifier.children
+                    ):
+                        continue
+                    imported = text(field(specifier, "name"))
+                    local = text(field(specifier, "alias")) or imported
+                    if imported in exports and local not in declarations:
+                        self.js_relay_imports[local] = exports[imported]
             for name, defs in declarations.items():
                 if len(defs) != 1:
                     continue
@@ -325,6 +370,11 @@ class Inspector:
                         env[text(left)] = trace.via(self.row(left), "assignment")
                     else:
                         env.pop(text(left), None)
+                elif n.type == "variable_declarator" and left.type in {
+                    "array_pattern",
+                    "object_pattern",
+                }:
+                    self.js_bind_relay_data(left, right, env)
         elif n.type == "call_expression":
             self.js_invoke(n, env, funcs, depth)
             call = text(field(n, "function"))
@@ -434,6 +484,37 @@ class Inspector:
                 )
         return None
 
+    def js_bind_relay_data(
+        self, pattern: Node, value: Node, env: dict[str, Trace]
+    ) -> None:
+        if value.type != "call_expression":
+            return
+        shape = self.js_relay_imports.get(text(field(value, "function")))
+        bindings: list[Node] = []
+        if shape == "tuple_data" and pattern.type == "array_pattern":
+            # A leading comma is an omitted slot, not the response binding.
+            first = next(
+                (child for child in pattern.children[1:] if child.type != "comment"),
+                None,
+            )
+            if first and first.type == "identifier":
+                bindings.append(first)
+        elif shape == "object_data" and pattern.type == "object_pattern":
+            for prop in pattern.named_children:
+                if (
+                    prop.type == "shorthand_property_identifier_pattern"
+                    and text(prop) == "data"
+                ):
+                    bindings.append(prop)
+                elif text(field(prop, "key")) == "data":
+                    binding = field(prop, "value")
+                    if binding and binding.type == "identifier":
+                        bindings.append(binding)
+        for binding in bindings:
+            env[text(binding)] = Trace(((self.row(value), RELAY_RESPONSE),)).via(
+                self.row(binding), "Relay response field binding"
+            )
+
     def js_value(
         self, n: Node, env: dict[str, Trace], funcs: dict[str, Trace], depth: int = 0
     ) -> Trace | None:
@@ -441,6 +522,13 @@ class Inspector:
             return None
         if n.type == "identifier":
             return env.get(text(n))
+        if n.type == "subscript_expression":
+            obj, index = field(n, "object"), field(n, "index")
+            if obj and index and re.fullmatch(r"(?:0|[1-9][0-9]*)", text(index)):
+                trace = self.js_value(obj, env, funcs, depth + 1)
+                if trace and trace.steps[0][1] == RELAY_RESPONSE:
+                    return trace.via(self.row(n), "Relay response index")
+            return None
         if n.type == "member_expression":
             if text(n) in env:
                 return env[text(n)]
@@ -461,6 +549,8 @@ class Inspector:
             if not call:
                 return None
             fn = text(call)
+            if self.js_relay_imports.get(fn) == "value":
+                return Trace(((self.row(n), RELAY_RESPONSE),))
             if fn == "fetch":
                 return Trace(((self.row(n), "network response"),))
             if result := self.js_invoke(n, env, funcs, depth):

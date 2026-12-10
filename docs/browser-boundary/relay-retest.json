@@ -1,0 +1,981 @@
+{
+  "manifest_sha256": "71cf5b1cbbad13e086d5318a59d67696b8b33863254cccf45c843f93e93c46ac",
+  "overall": {
+    "TP": 8,
+    "FP": 0,
+    "TN": 14,
+    "FN": 21,
+    "Precision": 1.0,
+    "Recall": 0.27586206896551724,
+    "F1": 0.43243243243243246
+  },
+  "js": {
+    "TP": 1,
+    "FP": 0,
+    "TN": 13,
+    "FN": 18,
+    "Precision": 1.0,
+    "Recall": 0.05263157894736842,
+    "F1": 0.1
+  },
+  "tsx": {
+    "TP": 7,
+    "FP": 0,
+    "TN": 1,
+    "FN": 3,
+    "Precision": 1.0,
+    "Recall": 0.7,
+    "F1": 0.8235294117647058
+  },
+  "findings": [
+    {
+      "file": "string-manipulations.js",
+      "line": 4,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 7,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 18,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 27,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 38,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 47,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 71,
+      "context": "HTML_FRAGMENT"
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 137,
+      "context": "HTML_FRAGMENT"
+    }
+  ],
+  "cases": [
+    {
+      "line": 2,
+      "accepted_lines": [
+        2
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 6,
+      "accepted_lines": [
+        6
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 11,
+      "accepted_lines": [
+        11
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 12,
+      "accepted_lines": [
+        12
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 13,
+      "accepted_lines": [
+        13
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 22,
+      "accepted_lines": [
+        22
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 27,
+      "accepted_lines": [
+        27
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "addEventListener.js",
+      "detected": false
+    },
+    {
+      "line": 4,
+      "accepted_lines": [
+        4
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "dom.js",
+      "detected": false
+    },
+    {
+      "line": 18,
+      "accepted_lines": [
+        18
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 19,
+      "accepted_lines": [
+        19
+      ],
+      "expected": true,
+      "basis": "MISSING: Alert",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 23,
+      "accepted_lines": [
+        23
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 25,
+      "accepted_lines": [
+        25
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 28,
+      "accepted_lines": [
+        28
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 30,
+      "accepted_lines": [
+        30
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 33,
+      "accepted_lines": [
+        33
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 35,
+      "accepted_lines": [
+        35
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 38,
+      "accepted_lines": [
+        38
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 40,
+      "accepted_lines": [
+        40
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 43,
+      "accepted_lines": [
+        43
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 45,
+      "accepted_lines": [
+        45
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 48,
+      "accepted_lines": [
+        48
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "sanitiser.js",
+      "detected": false
+    },
+    {
+      "line": 1,
+      "accepted_lines": [
+        1
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 3,
+      "accepted_lines": [
+        3
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 4,
+      "accepted_lines": [
+        4
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": true
+    },
+    {
+      "line": 5,
+      "accepted_lines": [
+        5
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 6,
+      "accepted_lines": [
+        6
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 7,
+      "accepted_lines": [
+        7
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 8,
+      "accepted_lines": [
+        8
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 9,
+      "accepted_lines": [
+        9
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 10,
+      "accepted_lines": [
+        10
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 11,
+      "accepted_lines": [
+        11
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 12,
+      "accepted_lines": [
+        12
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "string-manipulations.js",
+      "detected": false
+    },
+    {
+      "line": 7,
+      "accepted_lines": [
+        7
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 18,
+      "accepted_lines": [
+        18
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 27,
+      "accepted_lines": [
+        27,
+        28
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 38,
+      "accepted_lines": [
+        38
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 47,
+      "accepted_lines": [
+        47
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 48,
+      "accepted_lines": [
+        48
+      ],
+      "expected": false,
+      "basis": "unmarked sink",
+      "file": "testReactRelay.tsx",
+      "detected": false
+    },
+    {
+      "line": 71,
+      "accepted_lines": [
+        71
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    },
+    {
+      "line": 88,
+      "accepted_lines": [
+        88
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": false
+    },
+    {
+      "line": 113,
+      "accepted_lines": [
+        113
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": false
+    },
+    {
+      "line": 127,
+      "accepted_lines": [
+        127
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": false
+    },
+    {
+      "line": 137,
+      "accepted_lines": [
+        137
+      ],
+      "expected": true,
+      "basis": "Alert + Xss.expected",
+      "file": "testReactRelay.tsx",
+      "detected": true
+    }
+  ],
+  "base_commit": "699e909aecc984b0255ed670591949ad97658cd0",
+  "patch_sha256": "e5fdc3f275dc88783ed15cfcf0c16d596169bb15bdda15ab6c3fd0e54ed70948",
+  "baseline_metrics": {
+    "overall": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 14,
+      "FN": 28,
+      "Precision": 1.0,
+      "Recall": 0.034482758620689655,
+      "F1": 0.06666666666666667
+    },
+    "js": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 13,
+      "FN": 18,
+      "Precision": 1.0,
+      "Recall": 0.05263157894736842,
+      "F1": 0.1
+    },
+    "tsx": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 10,
+      "Precision": null,
+      "Recall": 0.0,
+      "F1": 0.0
+    }
+  },
+  "changes": [
+    {
+      "file": "testReactRelay.tsx",
+      "line": 7,
+      "before": false,
+      "after": true
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 18,
+      "before": false,
+      "after": true
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 27,
+      "before": false,
+      "after": true
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 38,
+      "before": false,
+      "after": true
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 47,
+      "before": false,
+      "after": true
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 71,
+      "before": false,
+      "after": true
+    },
+    {
+      "file": "testReactRelay.tsx",
+      "line": 137,
+      "before": false,
+      "after": true
+    }
+  ],
+  "frozen_manifest": {
+    "codeql_commit": "9b399e09f3ddb6117793c4fba12efecb54f64df8",
+    "repoaudit_commits": {
+      "v0.2.6": "66513fa740db2ef532e76f86fe5898b84d8e29e8",
+      "main": "699e909aecc984b0255ed670591949ad97658cd0"
+    },
+    "policy": {
+      "unit": "One selected sink operation; one finding per primary file/line after deduplication.",
+      "positive": "Upstream Alert or MISSING: Alert; cross-check Alert against Xss.expected.",
+      "negative": "An explicit markup sink with no upstream expectation; relative to this query, not a runtime safety label.",
+      "matching": "Match RA-DOM-CONTEXT primary line to frozen sink anchor; multiline JSX line 27 or 28 represents one operation. Unmatched findings count as off-label FP relative to upstream. Capabilities excluded.",
+      "scope": "Full selected files from both query suites; exclude tst.js because it repeats a previously used Semgrep example."
+    },
+    "files": [
+      {
+        "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/addEventListener.js",
+        "sha256": "06b448d99222160a6497afe7b1e621978f93b13c83cfdcdd1e136f05a57bcea4",
+        "expected_path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/Xss.expected",
+        "expected_sha256": "d82317498766f0592a61d54f1b7aac7aff276042be51a0528ae6ed74ac072f57",
+        "cases": [
+          {
+            "line": 2,
+            "accepted_lines": [
+              2
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 6,
+            "accepted_lines": [
+              6
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 11,
+            "accepted_lines": [
+              11
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 12,
+            "accepted_lines": [
+              12
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 13,
+            "accepted_lines": [
+              13
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 22,
+            "accepted_lines": [
+              22
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 27,
+            "accepted_lines": [
+              27
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          }
+        ]
+      },
+      {
+        "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/dom.js",
+        "sha256": "a2aca69b9664f23e043f0bb7cfdeb4eab53839ceae0aa773bd25521ca5ea226a",
+        "expected_path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/Xss.expected",
+        "expected_sha256": "d82317498766f0592a61d54f1b7aac7aff276042be51a0528ae6ed74ac072f57",
+        "cases": [
+          {
+            "line": 4,
+            "accepted_lines": [
+              4
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          }
+        ]
+      },
+      {
+        "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/sanitiser.js",
+        "sha256": "b61fd078e2862a63cb2b54ee0f374dc3707430b9d203a63c62a44eccd69594e8",
+        "expected_path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/Xss.expected",
+        "expected_sha256": "d82317498766f0592a61d54f1b7aac7aff276042be51a0528ae6ed74ac072f57",
+        "cases": [
+          {
+            "line": 18,
+            "accepted_lines": [
+              18
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 19,
+            "accepted_lines": [
+              19
+            ],
+            "expected": true,
+            "basis": "MISSING: Alert"
+          },
+          {
+            "line": 23,
+            "accepted_lines": [
+              23
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 25,
+            "accepted_lines": [
+              25
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 28,
+            "accepted_lines": [
+              28
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 30,
+            "accepted_lines": [
+              30
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 33,
+            "accepted_lines": [
+              33
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 35,
+            "accepted_lines": [
+              35
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 38,
+            "accepted_lines": [
+              38
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 40,
+            "accepted_lines": [
+              40
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 43,
+            "accepted_lines": [
+              43
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 45,
+            "accepted_lines": [
+              45
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 48,
+            "accepted_lines": [
+              48
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          }
+        ]
+      },
+      {
+        "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/string-manipulations.js",
+        "sha256": "1b1d19e5b56acb24359142a810c8374006016e32e05a32ebffab748e9cee8e45",
+        "expected_path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXss/Xss.expected",
+        "expected_sha256": "d82317498766f0592a61d54f1b7aac7aff276042be51a0528ae6ed74ac072f57",
+        "cases": [
+          {
+            "line": 1,
+            "accepted_lines": [
+              1
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 3,
+            "accepted_lines": [
+              3
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 4,
+            "accepted_lines": [
+              4
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 5,
+            "accepted_lines": [
+              5
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 6,
+            "accepted_lines": [
+              6
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 7,
+            "accepted_lines": [
+              7
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 8,
+            "accepted_lines": [
+              8
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 9,
+            "accepted_lines": [
+              9
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 10,
+            "accepted_lines": [
+              10
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 11,
+            "accepted_lines": [
+              11
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 12,
+            "accepted_lines": [
+              12
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          }
+        ]
+      },
+      {
+        "path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXssWithResponseThreat/testReactRelay.tsx",
+        "sha256": "a52e861047bd1f3f599e11f91725b81d92f9d92eaeffc6233646d67682db228f",
+        "expected_path": "javascript/ql/test/query-tests/Security/CWE-079/DomBasedXssWithResponseThreat/Xss.expected",
+        "expected_sha256": "45f9b5642551a79df7cc498bc4218fa8897c6ff688b125b74897daa82b9d8c14",
+        "cases": [
+          {
+            "line": 7,
+            "accepted_lines": [
+              7
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 18,
+            "accepted_lines": [
+              18
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 27,
+            "accepted_lines": [
+              27,
+              28
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 38,
+            "accepted_lines": [
+              38
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 47,
+            "accepted_lines": [
+              47
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 48,
+            "accepted_lines": [
+              48
+            ],
+            "expected": false,
+            "basis": "unmarked sink"
+          },
+          {
+            "line": 71,
+            "accepted_lines": [
+              71
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 88,
+            "accepted_lines": [
+              88
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 113,
+            "accepted_lines": [
+              113
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 127,
+            "accepted_lines": [
+              127
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          },
+          {
+            "line": 137,
+            "accepted_lines": [
+              137
+            ],
+            "expected": true,
+            "basis": "Alert + Xss.expected"
+          }
+        ]
+      }
+    ]
+  }
+}

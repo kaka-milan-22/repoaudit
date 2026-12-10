@@ -390,3 +390,40 @@ def test_browser_markup_provenance(ext, source, source_line, sink_line):
         and evidence.indicator == "browser-controlled value"
         for evidence in hit.supporting_evidence
     )
+
+
+def test_relay_response_fields_exclude_refetch_and_metadata():
+    source = """import { useRefetchableFragment, usePaginationFragment, useLazyLoadQuery as query } from 'react-relay';
+const [data, refetch] = useRefetchableFragment(fragment, key);
+const [, skipped] = useRefetchableFragment(fragment, key);
+const {data: page, hasNext} = usePaginationFragment(fragment, key);
+const result = query(request, {});
+<div dangerouslySetInnerHTML={{__html: data}} />;
+<div dangerouslySetInnerHTML={{__html: refetch}} />;
+<div dangerouslySetInnerHTML={{__html: skipped}} />;
+<div dangerouslySetInnerHTML={{__html: page}} />;
+<div dangerouslySetInnerHTML={{__html: hasNext}} />;
+<div dangerouslySetInnerHTML={{__html: result.comments[0].text}} />;
+"""
+    report = analyze(Snapshot("case", files={"view.tsx": source}), "standard")
+    hits = [f for f in report.findings if f.id == "RA-DOM-CONTEXT"]
+    observed = {
+        (f.evidence.line, e.line)
+        for f in hits
+        for e in f.supporting_evidence
+        if e.indicator == "Relay response data"
+    }
+    assert observed == {(6, 2), (9, 4), (11, 5)}
+    assert len(hits) == 3
+
+
+def test_relay_source_requires_unshadowed_relay_import():
+    source = """import { useFragment } from 'react-relay';
+import { useLazyLoadQuery } from './local';
+function render(useFragment) {
+    return <div dangerouslySetInnerHTML={{__html: useFragment(query, key)}} />;
+}
+<div dangerouslySetInnerHTML={{__html: useLazyLoadQuery(query, {})}} />;
+"""
+    report = analyze(Snapshot("case", files={"view.tsx": source}), "standard")
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in report.findings)
