@@ -30,7 +30,7 @@ async def audit(
         "offline": offline,
         "no_ai": no_ai,
         "preview_ai": preview_ai,
-        "engine": "0.2.0",
+        "engine": "0.2.1",
         **c.model_dump(),
     }
     if progress:

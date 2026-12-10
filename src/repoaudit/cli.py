@@ -161,7 +161,7 @@ def doctor(official_scanners: bool = False) -> None:
     if official_scanners:
         import tempfile
 
-        from .scanners import CATALOG, capture
+        from .scanners import CATALOG, ERR, capture
 
         c = official_config(c)
 
@@ -184,6 +184,13 @@ def doctor(official_scanners: bool = False) -> None:
                 )
             except (OSError, TimeoutError, ValueError):
                 code = 1
+            if code:
+                reason = ERR.get()[0] or (
+                    "DOCKER_SOCKET_UNAVAILABLE"
+                    if not Path("/var/run/docker.sock").exists()
+                    else "IMAGE_NOT_AVAILABLE"
+                )
+                return f"{name} {reason} {image}"
             return f"{name} {CATALOG[name]['version']} {'PRESENT' if code == 0 else 'NOT_AVAILABLE'} {image}"
 
         async def inventory() -> list[str]:
@@ -192,6 +199,30 @@ def doctor(official_scanners: bool = False) -> None:
                     await asyncio.gather(*(present(a.name, config) for a in ADAPTERS))
                 )
 
+        db = private_state() / "databases"
+        for product, locations in {
+            "trivy": [
+                db / CATALOG["trivy"]["database"].split(":")[-1] / "db" / n
+                for n in ("trivy.db", "metadata.json")
+            ],
+            "osv-scanner": [
+                db / "osv" / "manifest.json",
+                *[
+                    db / "osv" / "osv-scalibr" / eco / "all.zip"
+                    for eco in ("Go", "crates.io", "npm", "PyPI", "GitHub Actions")
+                ],
+            ],
+        }.items():
+            ok = all(p.resolve() == p and p.is_file() for p in locations)
+            console.print(
+                product,
+                "offline database PRESENT"
+                if ok
+                else "DATABASE_UNAVAILABLE: prepare the offline database",
+            )
+        console.print(
+            "Scorecard uses offline local file checks. Hosted repository metadata requires separate network acquisition."
+        )
         for item in asyncio.run(inventory()):
             console.print(item)
     for a in ADAPTERS:

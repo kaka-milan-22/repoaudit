@@ -135,6 +135,38 @@ def finalize(r: Report) -> None:
         inv.get("ir_analyzed", 0),
         "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
     )
+    counters = r.metadata.get("security_resolution")
+    if isinstance(counters, dict):
+        for metric, field, unit in [
+            (
+                "call_target_resolution",
+                "resolved_internal_call_sites",
+                "resolved internal call sites",
+            ),
+            (
+                "source_to_sink_resolution",
+                "observed_source_sink_pairs",
+                "observed IR source/sink pairs",
+            ),
+            (
+                "unresolved_calls",
+                "unresolved_tainted_or_ambiguous_call_sites",
+                "unresolved security-relevant call sites",
+            ),
+            (
+                "unsupported_constructs",
+                "unsupported_construct_observations",
+                "unsupported construct observations",
+            ),
+            ("budget_exhaustion", "budget_events", "analysis budget events"),
+        ]:
+            if isinstance(counters.get(field), int):
+                r.coverage[metric] = Coverage(
+                    status="OBSERVED",
+                    unit=unit,
+                    analyzed=counters[field],
+                    limitation="Observed count. Total population and runtime reachability are unknown.",
+                )
     dep = sum(checks.get(n) in {"PASS", "FINDINGS"} for n in ("trivy", "osv-scanner"))
     count(
         "dependency_audit",

@@ -312,7 +312,7 @@ def test_all_scanner_adapters(monkeypatch):
     )
     statuses = {c.name: c.status for c in r.checks}
     assert statuses["trivy"] == statuses["osv-scanner"] == "FINDINGS"
-    assert statuses["scorecard"] == "FAILED" and statuses["syft"] == "PASS"
+    assert statuses["scorecard"] == "SKIPPED" and statuses["syft"] == "PASS"
     assert "fixture@1" in r.changes["dependencies"]
 
 

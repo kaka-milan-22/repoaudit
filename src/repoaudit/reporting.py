@@ -8,12 +8,18 @@ from urllib.parse import quote
 from rich.console import Console
 from rich.text import Text
 
-from .models import Finding, Report
+from .models import Check, Finding, Report
 
 
 def key(f: Finding) -> tuple[str, str, str]:
     package = f.advisories[0] if f.advisories else None
     identity = f.id + (f" {package.package}@{package.version}" if package else "")
+    if package and package.canonical_purl:
+        identity = (
+            str(f.effective_exposure.get("canonical_advisory", f.id))
+            + " "
+            + package.canonical_purl
+        )
     return identity, f.evidence.file, f.evidence.digest
 
 
@@ -44,9 +50,23 @@ def stats(r: Report) -> dict[str, int]:
     return dict(Counter(f.severity for f in r.findings))
 
 
+def check_detail(c: Check) -> str:
+    parts = [c.detail]
+    if c.execution_status:
+        parts.append("Execution " + c.execution_status)
+    for row in c.individual_checks:
+        parts.append(
+            f"{row.get('name')} {row.get('status')} (score {row.get('score')}, {row.get('reason') or 'reason unavailable'})"
+        )
+    if c.failure_reason:
+        parts.extend([c.failure_reason, c.sanitized_stderr, c.suggested_remediation])
+    return " · ".join(p for p in parts if p)
+
+
 def render(r: Report, fmt: str) -> str:
     obj = r.model_dump(mode="json")
     obj["risk_summary"] = stats(r)
+    exposure_note = "Vulnerability risk includes official dependency severity. Application exploitability and production inclusion require separate reachability evidence."
     data = json.dumps(obj, ensure_ascii=True, indent=2)
     if fmt == "json":
         return data
@@ -56,7 +76,7 @@ def render(r: Report, fmt: str) -> str:
     if fmt == "markdown":
         # Indented literal block cannot be closed by a repository-controlled fence.
         summary = "\n".join(
-            "    " + json.dumps([c.name, c.status, c.detail], ensure_ascii=True)
+            "    " + json.dumps([c.name, c.status, check_detail(c)], ensure_ascii=True)
             for c in r.checks
         )
         rows = "\n".join(
@@ -68,7 +88,7 @@ def render(r: Report, fmt: str) -> str:
             for f in r.findings
         )
         return (
-            f"# RepoAudit\n\n{decision}\n\nLegacy overall: {r.status}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
+            f"# RepoAudit\n\n{decision}\n\n{exposure_note}\n\nLegacy overall: {r.status}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
             + "\n".join("    " + line for line in data.split("\n"))
         )
     if fmt == "html":
@@ -91,10 +111,16 @@ def render(r: Report, fmt: str) -> str:
 
         coverage = table(
             ("Check", "Status", "Detail"),
-            [(c.name, c.status, c.detail) for c in r.checks],
+            [(c.name, c.status, check_detail(c)) for c in r.checks],
         )
         findings = table(
-            ("Severity", "Signal", "Package", "Evidence"),
+            (
+                "Severity",
+                "Signal",
+                "Package",
+                "Effective exposure / secret classification",
+                "Evidence",
+            ),
             [
                 (
                     f.severity,
@@ -102,6 +128,16 @@ def render(r: Report, fmt: str) -> str:
                     (f.advisories[0].package + "@" + f.advisories[0].version)
                     if f.advisories
                     else "",
+                    f.secret_classification
+                    or (
+                        str(
+                            f.effective_exposure.get(
+                                "effective_exposure", "UNDETERMINED"
+                            )
+                        )
+                        if f.advisories
+                        else ""
+                    ),
                     f"{f.evidence.file}:{f.evidence.line}",
                 )
                 for f in sorted(
@@ -111,6 +147,37 @@ def render(r: Report, fmt: str) -> str:
                     ),
                 )
             ],
+        )
+        go_rows = [
+            (
+                str(e.get("canonical_advisory")),
+                str(e.get("official_severity")),
+                str(e.get("effective_exposure")),
+                ", ".join(map(str, observed)),
+                ", ".join(map(str, affected)),
+                str(e.get("production_import_evidence")),
+                str(e.get("test_import_evidence")),
+            )
+            for f in r.findings
+            if (e := f.effective_exposure)
+            and isinstance((observed := e.get("observed_module_imports")), list)
+            and isinstance((affected := e.get("affected_packages")), list)
+        ]
+        go_table = (
+            table(
+                (
+                    "Advisory",
+                    "Official severity",
+                    "Effective exposure",
+                    "Observed module imports",
+                    "Affected packages",
+                    "Production import hits",
+                    "Test import hits",
+                ),
+                go_rows,
+            )
+            if go_rows
+            else ""
         )
         dimensions = table(
             ("Dimension", "Analyzed / total", "Unit", "Limitation"),
@@ -145,8 +212,12 @@ def render(r: Report, fmt: str) -> str:
             """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>RepoAudit</title><style>
             :root{color-scheme:dark}body{background:#16181c;color:#e4e4e2;font:16px/1.5 system-ui;margin:3vw auto;max-width:76rem;padding:1rem}h2,summary{color:#abc1b5}code,pre,td{overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#202328;padding:1em}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #383d42;padding:.45rem}th{color:#b9c4d0}details{margin:2rem 0}summary{cursor:pointer}</style><h1>RepoAudit</h1>"""
             + table(("Assessment", "Decision"), list(r.assessment.items()))
+            + "<p>"
+            + exposure_note
+            + "</p>"
             + f"<h2>Legacy overall · {html.escape(r.status)}</h2><p>{html.escape(r.repository)}<br><code>{html.escape(r.commit_sha)}</code></p>"
             + f"<p>{len(r.findings)} findings · {len(r.domains)} referenced domains · {len(r.flows)} flow records</p>"
+            + go_table
             + "<h2>Source-to-sink evidence</h2>"
             + flows
             + "<h2>Check coverage</h2>"
@@ -190,7 +261,7 @@ def render(r: Report, fmt: str) -> str:
                 "version": "2.1.0",
                 "runs": [
                     {
-                        "tool": {"driver": {"name": "RepoAudit", "version": "0.2.0"}},
+                        "tool": {"driver": {"name": "RepoAudit", "version": "0.2.1"}},
                         "results": results,
                         "properties": obj,
                     }
@@ -217,15 +288,21 @@ def terminal(r: Report) -> None:
     )
     for label, value in r.assessment.items():
         console.print(label.replace("_", " ").title(), value)
+    if any(f.advisories for f in r.findings):
+        console.print(
+            "Known vulnerability severity includes module matches; application exposure is assessed separately."
+        )
     console.print(str(r.inventory), str(stats(r)))
     for c in r.checks:
-        console.print(terminal_text(f"{c.name}: {c.status} {c.detail}"))
+        console.print(terminal_text(f"{c.name}: {c.status} {check_detail(c)}"))
     for f in sorted(
         r.findings,
         key=lambda f: ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"].index(f.severity),
     )[:20]:
         console.print(
-            ascii(f"{f.severity} {f.title}  {f.evidence.file}:{f.evidence.line}")
+            ascii(
+                f"{f.severity} {f.title}  {f.evidence.file}:{f.evidence.line}  {f.secret_classification or f.effective_exposure.get('effective_exposure', '')}"
+            )
         )
     console.print(
         f"{len(r.findings)} findings, {len(r.flows)} flows, {len(r.domains)} referenced domains. JSON includes all evidence."

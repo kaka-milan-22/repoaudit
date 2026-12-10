@@ -30,6 +30,13 @@ class Evidence(BaseModel):
 class Advisory(BaseModel):
     ecosystem: str = ""
     purl: str = ""
+    canonical_package: str = ""
+    normalized_version: str = ""
+    canonical_purl: str = ""
+    affected_imports: list[dict[str, object]] = []
+    fixed_versions: list[str] = []
+    provenance: dict[str, object] = {}
+    evidence: Evidence | None = None
     scanner: str
     id: str
     package: str
@@ -49,6 +56,9 @@ class Finding(BaseModel):
     recommendation: str
     verified: bool = False
     advisories: list[Advisory] = []
+    secret_classification: str | None = None
+    classification_basis: str = ""
+    scanner_evidence: list[dict[str, object]] = []
     effective_exposure: dict[str, object] = {}
 
 
@@ -104,8 +114,15 @@ class Coverage(BaseModel):
 
 
 class Check(BaseModel):
+    execution_status: str | None = None
+    individual_checks: list[dict[str, object]] = []
     name: str
     status: Literal["PASS", "FINDINGS", "FAILED", "SKIPPED", "NOT_AVAILABLE"]
+    failure_reason: str | None = None
+    exit_code: int | None = None
+    duration_seconds: float | None = None
+    sanitized_stderr: str = ""
+    suggested_remediation: str = ""
     detail: str = ""
     version: str = "Unknown"
 

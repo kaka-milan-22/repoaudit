@@ -14,23 +14,36 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
     complete = r.coverage
     parsed = complete.get("language_parser")
     inspected = bool(r.inventory.get("rule_files"))
+    resolution = r.metadata.get("security_resolution")
+    resolution_gaps = not isinstance(resolution, dict) or any(
+        resolution.get(k, 0)
+        for k in (
+            "unsupported_construct_observations",
+            "budget_events",
+            "unresolved_tainted_or_ambiguous_call_sites",
+        )
+    )
     failed = any(c.status == "FAILED" for c in r.checks if c.name != "semantic")
     if not inspected:
         coverage = "FAILED" if failed else "INCOMPLETE"
     elif failed or not parsed or not parsed.analyzed:
         coverage = "INCOMPLETE"
-    elif all(
-        complete.get(k) and complete[k].status == "COMPLETE"
-        for k in (
-            "acquisition",
-            "inventory",
-            "language_parser",
-            "static_rules",
-            "dependency_audit",
-            "sensitive_data_flow",
+    elif (
+        not resolution_gaps
+        and all(
+            complete.get(k) and complete[k].status == "COMPLETE"
+            for k in (
+                "acquisition",
+                "inventory",
+                "language_parser",
+                "static_rules",
+                "dependency_audit",
+                "sensitive_data_flow",
+            )
         )
-    ) and not any(
-        x.sink is None or x.verification != "STATIC_PATH_VERIFIED" for x in r.flows
+        and not any(
+            x.sink is None or x.verification != "STATIC_PATH_VERIFIED" for x in r.flows
+        )
     ):
         coverage = "COMPLETE_WITHIN_SCOPE"
     else:
@@ -38,7 +51,10 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
 
     malicious = (
         "INSUFFICIENT_COVERAGE"
-        if coverage in {"INCOMPLETE", "FAILED"}
+        if not inspected
+        or not parsed
+        or not parsed.analyzed
+        or any(c.status == "FAILED" and c.name == "rules" for c in r.checks)
         else "NO_CONFIRMED_BEHAVIOR"
     )
     for f in r.findings:

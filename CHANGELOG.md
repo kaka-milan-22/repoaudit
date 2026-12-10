@@ -1,6 +1,10 @@
 # Release notes
 
-## v0.2.0 · release notes (unpublished)
+## v0.2.1 · unreleased
+
+Normalize Go module versions before correlating explicit advisory aliases. Preserve each scanner observation, original version, severity, affected import/symbol metadata, fixed versions and source provenance. Report module matches separately from source-observed imports, call-site evidence and effective application exposure. Add conservative fixture-secret classification, sanitized scanner diagnostics and independent Scorecard execution/check statuses. Display function-entry counts separately from call/flow resolution. AI remains experimental, disabled by default and advisory only. [Pinned AnB and Navop results](docs/v0.2.1/comparison.md).
+
+## v0.2.0
 
 RepoAudit now presents separate decisions for malicious behavior, vulnerability severity, supply chain integrity and audit completeness. All formats retain the legacy overall status. The static audit works with AI disabled.
 

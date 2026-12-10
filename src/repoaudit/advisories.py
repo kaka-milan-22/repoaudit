@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import tomllib
 from pathlib import PurePosixPath
 from typing import Any, cast
+from urllib.parse import quote
 
 from cvss import CVSS2, CVSS3, CVSS4  # type: ignore[import-untyped]
 from cvss.exceptions import CVSSError  # type: ignore[import-untyped]
@@ -13,6 +16,31 @@ from cvss.exceptions import CVSSError  # type: ignore[import-untyped]
 from .models import Advisory, Finding, Severity
 
 LEVELS = ("INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL")
+
+
+def identity(a: Advisory) -> tuple[str, str, str, str]:
+    eco = {
+        "gomod": "go",
+        "golang": "go",
+        "rust": "cargo",
+        "crates.io": "cargo",
+        "node-pkg": "npm",
+    }.get(a.ecosystem.lower(), a.ecosystem.lower())
+    pkg = re.sub(r"[-_.]+", "-", a.package).lower() if eco == "pypi" else a.package
+    version = a.version
+    if eco == "go" and version.startswith("v"):
+        number = r"(?:0|[1-9][0-9]*)"
+        pre = rf"(?:{number}|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
+        if re.fullmatch(
+            rf"v{number}\.{number}\.{number}(?:-{pre}(?:\.{pre})*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?",
+            version,
+        ):
+            version = version[1:]
+    kind = {"go": "golang"}.get(eco, eco)
+    purl = f"pkg:{kind}/{quote(pkg, safe='/')}@{quote(version, safe='.-')}"
+    # Retain qualifiers/subpaths that distinguish artifacts (e.g. platform).
+    suffix = re.search(r"[?#].*$", a.purl)
+    return eco, pkg, version, purl + (suffix[0] if suffix else "")
 
 
 def severity(native: str, vectors: list[str]) -> Severity:
@@ -58,6 +86,7 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
         aliases: list[str],
         ecosystem: str,
         purl: str = "",
+        raw: dict[str, Any] | None = None,
     ) -> None:
         record = Advisory(
             ecosystem={
@@ -75,6 +104,50 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
             native_severity=native or "Unknown",
             severity=severity(native, vectors),
         )
+        raw = raw or {}
+        (
+            record.ecosystem,
+            record.canonical_package,
+            record.normalized_version,
+            record.canonical_purl,
+        ) = identity(record)
+        record.provenance = {
+            "record_sha256": hashlib.sha256(
+                json.dumps(raw, sort_keys=True).encode()
+            ).hexdigest(),
+            "id": id,
+            "scanner": scanner,
+            "severity_vectors": vectors,
+            "scanner_record": raw,
+        }
+        if scanner == "trivy":
+            record.fixed_versions = [
+                v.strip() for v in raw.get("FixedVersion", "").split(",") if v.strip()
+            ]
+            record.provenance["data_source"] = raw.get("DataSource", {})
+        else:
+            record.provenance.update(
+                modified=raw.get("modified"),
+                database=raw.get("database_specific", {}).get("url"),
+                affected=raw.get("affected", []),
+                published=raw.get("published"),
+            )
+            for item in raw.get("affected", []):
+                pack = item.get("package", {})
+                if (
+                    pack.get("name") != pkg
+                    or pack.get("ecosystem", "").lower() != ecosystem.lower()
+                ):
+                    continue
+                record.affected_imports.extend(
+                    item.get("ecosystem_specific", {}).get("imports", [])
+                )
+                record.fixed_versions.extend(
+                    ev["fixed"]
+                    for rg in item.get("ranges", [])
+                    for ev in rg.get("events", [])
+                    if "fixed" in ev
+                )
         result.setdefault(
             (path.removeprefix("/scan/").removeprefix("./"), id), []
         ).append(record)
@@ -92,6 +165,7 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
                     [],
                     str(target.get("Type", "")),
                     (v.get("PkgIdentifier") or {}).get("PURL", ""),
+                    v,
                 )
     if scanner == "osv-scanner":
         for target in obj["results"]:
@@ -112,6 +186,7 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
                         v.get("aliases", []),
                         str(pkg.get("ecosystem", "")),
                         pkg.get("purl", ""),
+                        v,
                     )
     return result
 
@@ -129,8 +204,12 @@ def correlate(findings: list[Finding]) -> list[Finding]:
     index: dict[tuple[str, ...], int] = {}
     for i, f in enumerate(findings):
         for a in f.advisories:
+            if not a.package or not a.version or not a.ecosystem:
+                continue
             for alias in [a.id, *a.aliases]:
-                key = (f.evidence.file, a.ecosystem, a.package, a.version, alias)
+                if not alias:
+                    continue
+                key = (*identity(a), alias)
                 if key in index:
                     parent[root(i)] = root(index[key])
                 index[key] = i
@@ -144,6 +223,12 @@ def correlate(findings: list[Finding]) -> list[Finding]:
             base.advisories.extend(a for a in f.advisories if a not in base.advisories)
             if LEVELS.index(f.severity) > LEVELS.index(base.severity):
                 base.severity = f.severity
+    for finding in merged.values():
+        if finding.advisories:
+            ids = sorted({i for a in finding.advisories for i in (a.id, *a.aliases)})
+            finding.effective_exposure.update(
+                advisory_ids=ids, canonical_advisory=ids[0]
+            )
     return list(merged.values())
 
 
@@ -262,6 +347,7 @@ def exposure(files: dict[str, str], findings: list[Finding]) -> None:
         pinned = (a.package, a.version) in locked.get(f.evidence.file, set())
         key = (f.evidence.file, a.package, a.version)
         f.effective_exposure = {
+            **f.effective_exposure,
             "dependency_relationship": "DIRECT_AND_TRANSITIVE"
             if key in direct and key in indirect
             else "DIRECT"
@@ -278,7 +364,14 @@ def exposure(files: dict[str, str], findings: list[Finding]) -> None:
             if pinned
             else "REACHABILITY_UNKNOWN",
             "reachability": "REACHABILITY_UNKNOWN",
-            "official_severity": f.severity,
+            "official_severity": f.severity
+            if any(
+                x.native_severity.upper() not in {"", "UNKNOWN", "NONE"}
+                or x.provenance.get("severity_vectors")
+                for x in f.advisories
+            )
+            else "UNKNOWN",
+            "effective_exposure": "UNDETERMINED",
             "matching_manifest_declarations": sorted(
                 declarations.get(a.package, set())
             )[:40]
@@ -289,3 +382,7 @@ def exposure(files: dict[str, str], findings: list[Finding]) -> None:
             "operating_system": "UNKNOWN",
             "vulnerable_function_called": "UNKNOWN",
         }
+
+    from .go_exposure import analyze_go
+
+    analyze_go(files, findings)

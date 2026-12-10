@@ -4,9 +4,12 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
+import time
 import uuid
+from contextvars import ContextVar
 from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
@@ -18,6 +21,7 @@ from .advisories import observations
 from .analysis import evidence
 from .config import Config, PinnedBinary, private_state
 from .models import Category, Check, Finding, Report
+from .secret_context import classify
 
 CATALOG: dict[str, dict[str, str]] = json.loads(
     files("repoaudit").joinpath("scanner-lock.json").read_bytes()
@@ -123,6 +127,46 @@ def stage_binary(pin: PinnedBinary, target: Path) -> None:
     target.chmod(0o555)
 
 
+def scorecard_checks(obj: Any) -> list[dict[str, Any]]:
+    checks = obj["checks"]
+    if not isinstance(checks, list) or not checks:
+        raise ValueError("missing Scorecard checks")
+    results = []
+    for row in checks:
+        score = row["score"]
+        why = row.get("reason", "")
+        name = row["name"]
+        if (
+            type(score) is not int
+            or not -1 <= score <= 10
+            or not isinstance(why, str)
+            or not isinstance(name, str)
+        ):
+            raise ValueError("invalid Scorecard check")
+        status = "PASS" if score == 10 else "FINDINGS"
+        if score == -1:
+            status = (
+                "NOT_APPLICABLE"
+                if why.lower().strip()
+                in {"no dependencies found", "no applicable dependencies found"}
+                else "INCONCLUSIVE"
+            )
+        # Preserve ordinary Scorecard language, never echo paths, control codes or token-like substrings.
+        safe = re.sub(r"[^a-zA-Z0-9 ,.:_-]|[A-Za-z0-9_-]{20,}", "[redacted]", why[:512])
+        if any(t in why for t in ("=", "/", "@")):
+            safe = "[diagnostic withheld]"
+        results.append(
+            {
+                "name": name,
+                "score": score,
+                "reason": safe,
+                "reason_sha256": hashlib.sha256(why.encode()).hexdigest(),
+                "status": status,
+            }
+        )
+    return results
+
+
 def parse(a: Adapter, obj: Any) -> list[tuple[str, int, str]]:
     if isinstance(obj, dict) and obj.get("version") == "2.1.0":
         rows = []
@@ -169,35 +213,91 @@ def parse(a: Adapter, obj: Any) -> list[tuple[str, int, str]]:
             for v in p.get("vulnerabilities", [])
         ]
     if a.format == "scorecard":
-        checks = obj["checks"]
-        if not checks or any(
-            not isinstance(x["score"], int) or not 0 <= x["score"] <= 10 for x in checks
-        ):
-            raise ValueError("inconclusive Scorecard check")
+        scorecard_checks(obj)
         return []
     if not isinstance(obj["artifacts"], list):
         raise TypeError
     return []
 
 
+# Retain only allowlisted diagnostics from the child's stderr.
+ERR = ContextVar("scanner_diagnostic", default=("", ""))
+REMEDY = {
+    "IMAGE_NOT_AVAILABLE": "Prepare the pinned image before scanning.",
+    "DOCKER_SOCKET_UNAVAILABLE": "Start the local Docker engine and check socket access.",
+    "NETWORK_REQUIRED": "This operation needs network access. Use an independently authorized preparation or metadata task.",
+    "DATABASE_UNAVAILABLE": "Prepare the trusted offline database.",
+    "AUTHENTICATION_REQUIRED": "Check authorization in the separate preparation task.",
+    "RATE_LIMITED": "Retry the authorized task after the provider limit resets.",
+    "TIMEOUT": "Review the scanner time budget.",
+    "INCONCLUSIVE_CHECK": "Inspect the supported offline check inputs.",
+    "INVALID_OUTPUT": "Check scanner version, supported inputs and JSON protocol.",
+    "NON_ZERO_EXIT": "Check the scanner prerequisites and its exit code.",
+    "PERMISSION_DENIED": "Check socket and read-only projection permissions.",
+    "UNKNOWN_ERROR": "Inspect the local scanner installation and input coverage.",
+}
+
+
+def diagnostic(data: bytes) -> tuple[str, str]:
+    low = data.lower()
+    for reason, markers in [
+        ("PERMISSION_DENIED", (b"permission denied",)),
+        (
+            "DOCKER_SOCKET_UNAVAILABLE",
+            (
+                b"cannot connect to the docker daemon",
+                b"docker.sock: connect",
+                b"is the docker daemon running",
+            ),
+        ),
+        ("IMAGE_NOT_AVAILABLE", (b"no such image", b"unable to find image")),
+        ("RATE_LIMITED", (b"rate limit", b"too many requests")),
+        ("AUTHENTICATION_REQUIRED", (b"unauthorized", b"authentication required")),
+        ("NETWORK_REQUIRED", (b"network is unreachable", b"network access required")),
+        ("DATABASE_UNAVAILABLE", (b"database not found", b"database is missing")),
+    ]:
+        for marker in markers:
+            if marker in low:
+                return reason, marker.decode()
+    return "", "Unrecognized stderr withheld." if data else ""
+
+
 async def capture(args: list[str], timeout: int) -> tuple[int, bytes]:
+    ERR.set(("", ""))
     proc = await asyncio.create_subprocess_exec(
         *args,
         cwd="/",
         env={"PATH": os.defpath, "HOME": "/nonexistent"},
         stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.PIPE,
     )
     try:
         async with asyncio.timeout(timeout):
-            assert proc.stdout
-            data = bytearray()
-            while chunk := await proc.stdout.read(65536):
-                data.extend(chunk)
-                if len(data) > 8 << 20:
-                    raise ValueError("scanner output budget exceeded")
-            return await proc.wait(), bytes(data)
+            assert proc.stdout and proc.stderr
+
+            async def collect(
+                stream: asyncio.StreamReader, limit: int, strict: bool
+            ) -> bytes:
+                buffer = bytearray()
+                while chunk := await stream.read(65536):
+                    if strict and len(buffer) + len(chunk) > limit:
+                        raise ValueError("scanner output budget exceeded")
+                    buffer.extend(chunk[: max(0, limit - len(buffer))])
+                return bytes(buffer)
+
+            tasks = [
+                asyncio.create_task(collect(proc.stdout, 8 << 20, True)),
+                asyncio.create_task(collect(proc.stderr, 16384, False)),
+            ]
+            try:
+                stdout, stderr = await asyncio.gather(*tasks)
+            finally:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+            ERR.set(diagnostic(stderr))
+            return await proc.wait(), stdout
     finally:
         if proc.returncode is None:
             proc.kill()
@@ -272,6 +372,11 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
         async def run(a: Adapter) -> None:
             name = "repoaudit-" + uuid.uuid4().hex
             img = c.scanner_images[a.name]
+            start = time.monotonic()
+            code = None
+            reason = "UNKNOWN_ERROR"
+            detail = ""
+            ERR.set(("", ""))
             try:
                 options = []
                 args = list(a.args)
@@ -284,6 +389,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                             or manifest.is_symlink()
                             or not manifest.is_file()
                         ):
+                            reason = "DATABASE_UNAVAILABLE"
                             raise ValueError("OSV databases not prepared")
                         options += [
                             "-e",
@@ -309,6 +415,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                                 for n in ("trivy.db", "metadata.json")
                             )
                         ):
+                            reason = "DATABASE_UNAVAILABLE"
                             raise ValueError("missing trusted database")
                         options += ["-v", str(database) + ":/cache/db:ro"]
                         args[1:1] = ["--cache-dir", "/cache"]
@@ -359,8 +466,11 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 ]
                 code, out = await capture(cmd, c.timeout)
                 if code != 0 and not (a.format == "osv" and code == 1):
+                    reason = ERR.get()[0] or "NON_ZERO_EXIT"
                     raise ValueError
+                reason = "INVALID_OUTPUT"
                 obj = json.loads(out)
+                raw_digest = hashlib.sha256(out).hexdigest()
                 rows = parse(a, obj)
                 if code and not rows:
                     raise ValueError("scanner error without evidence")
@@ -369,6 +479,30 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     if not (isinstance(obj, dict) and obj.get("version") == "2.1.0")
                     else {}
                 )
+                leak_rows: dict[tuple[str, int, str], list[dict[str, object]]] = {}
+                if a.format == "gitleaks" and isinstance(obj, list):
+                    for row in obj:
+                        key = (
+                            row["File"].removeprefix("/scan/").removeprefix("./"),
+                            row["StartLine"],
+                            row["RuleID"],
+                        )
+                        fields = {
+                            k: row[k]
+                            for k in (
+                                "RuleID",
+                                "StartLine",
+                                "EndLine",
+                                "StartColumn",
+                                "EndColumn",
+                                "Entropy",
+                            )
+                            if k in row
+                        }
+                        fields.update(
+                            scanner="gitleaks", image=img, report_sha256=raw_digest
+                        )
+                        leak_rows.setdefault(key, []).append(fields)
                 findings = []
                 for path, line, rule in dict.fromkeys(rows):
                     path = path.removeprefix("/scan/").removeprefix("./")
@@ -385,6 +519,14 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     records = advisory_map.get((path, rule), [])
                     if records:
                         for record in records:
+                            record.evidence = ev
+                            record.provenance["database_snapshot"] = (
+                                r.metadata.get("trivy_database")
+                                if a.name == "trivy"
+                                else (r.metadata.get("osv_databases") or {})
+                            )
+                            record.provenance["scanner_image"] = img
+                            record.provenance["scanner_json_sha256"] = raw_digest
                             findings.append(
                                 Finding(
                                     id=a.name + "/" + rule,
@@ -409,12 +551,26 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                                 recommendation="Validate scanner evidence against the pinned source revision.",
                             )
                         )
+                    if a.format == "gitleaks":
+                        signal = findings[-1]
+                        signal.scanner_evidence = leak_rows.get((path, line, rule), [])
+                        signal.secret_classification, signal.classification_basis = (
+                            classify(path, s.files[path], line, rule)
+                        )
+                        if signal.secret_classification in {
+                            "SYNTHETIC_TEST_SECRET",
+                            "PLACEHOLDER",
+                            "DOCUMENTATION_EXAMPLE",
+                        }:
+                            signal.severity = "INFO"
+                individual = []
                 policy_findings = False
                 if a.format == "scorecard":
                     r.metadata["scorecard_file_checks"] = {
                         x["name"]: x["score"] for x in obj["checks"]
                     }
-                    policy_findings = any(x["score"] < 10 for x in obj["checks"])
+                    individual = scorecard_checks(obj)
+                    policy_findings = any(x["status"] == "FINDINGS" for x in individual)
                 if a.format == "syft":
                     r.changes["dependencies"] = sorted(
                         set(r.changes["dependencies"])
@@ -424,7 +580,15 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 r.checks.append(
                     Check(
                         name=a.name,
-                        status="FINDINGS" if findings or policy_findings else "PASS",
+                        execution_status="COMPLETED",
+                        individual_checks=individual,
+                        exit_code=code,
+                        duration_seconds=round(time.monotonic() - start, 3),
+                        status="FINDINGS"
+                        if findings or policy_findings
+                        else "SKIPPED"
+                        if individual and all(x["score"] == -1 for x in individual)
+                        else "PASS",
                         version=img,
                         detail="JSON SHA256 " + hashlib.sha256(out).hexdigest(),
                     )
@@ -437,13 +601,23 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 KeyError,
                 AttributeError,
                 TimeoutError,
-            ):
+            ) as exc:
+                if isinstance(exc, TimeoutError):
+                    reason = "TIMEOUT"
+                elif isinstance(exc, PermissionError):
+                    reason = "PERMISSION_DENIED"
                 r.checks.append(
                     Check(
                         name=a.name,
                         status="FAILED",
+                        execution_status="FAILED",
                         version=img,
-                        detail="timeout, unavailable database/image, invalid output or scanner failure",
+                        detail=detail or reason,
+                        failure_reason=reason,
+                        exit_code=code,
+                        duration_seconds=round(time.monotonic() - start, 3),
+                        sanitized_stderr=ERR.get()[1],
+                        suggested_remediation=REMEDY[reason],
                     )
                 )
             finally:

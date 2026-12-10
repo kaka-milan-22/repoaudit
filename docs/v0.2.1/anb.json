@@ -1,0 +1,3421 @@
+{
+  "repository": "https://github.com/kaka-milan-22/AnB",
+  "commit_sha": "ec5c1c5864ae5f8220753824e782d3807925faf4",
+  "revision_kind": "upstream",
+  "timestamp": "2026-12-10T04:59:46.248883Z",
+  "configuration": {
+    "level": "deep",
+    "rule_version": "5a33e56c96a250971c8fc4a2d3d2e3820800ae83912e38f2704571a8a4abdf89",
+    "offline": false,
+    "no_ai": true,
+    "preview_ai": false,
+    "engine": "0.2.1",
+    "provider": "disabled",
+    "endpoint": "",
+    "model": "",
+    "allow_send": false,
+    "max_tokens": 300,
+    "candidates": 8,
+    "token_budget": 16000,
+    "context_window": 16384,
+    "max_input_tokens": 10000,
+    "max_requests": 8,
+    "retries": 1,
+    "requests_per_minute": 120,
+    "cost_budget_usd": null,
+    "input_usd_per_million": null,
+    "output_usd_per_million": null,
+    "response_cache_seconds": 0,
+    "concurrency": 2,
+    "timeout": 45,
+    "scanner_images": {
+      "semgrep": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40",
+      "gitleaks": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+      "syft": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+      "trivy": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+      "osv-scanner": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+      "scorecard": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+    },
+    "scanner_binaries": {},
+    "disabled_scanners": []
+  },
+  "metadata": {
+    "created_at": "Unknown",
+    "pushed_at": "Unknown",
+    "archived": "Unknown",
+    "commit_history": "Unknown",
+    "contributors": "Unknown",
+    "maintainer_changes": "Unknown",
+    "release_history": "Unknown",
+    "signed_commit": "Unknown",
+    "signed_tag": "Unknown",
+    "branch_protection": "Unknown",
+    "anomalous_changes": "Unknown",
+    "acquisition_evidence": "Commit SHA verified by GitHub API using gh; immutable codeload archive parsed with standard acquisition limits. Optional hosted metadata not refreshed.",
+    "archive_sha256": "05f9f2c5d20ce626724d00a9058397e1ea0ca1e31ebbaaa1807aaca6163241e0",
+    "security_policy": false,
+    "licenses": [
+      "LICENSE"
+    ],
+    "submodules": false,
+    "git_lfs": false,
+    "workflows": [],
+    "release_binary": "Unverified",
+    "rust_dispatch_sample": [],
+    "security_resolution": {
+      "observed_ir_sources": 7,
+      "resolved_sink_sites_visited": 5,
+      "sources_with_static_path": 0,
+      "observed_source_sink_pairs": 0,
+      "resolved_internal_call_sites": 391,
+      "unresolved_tainted_or_ambiguous_call_sites": 11,
+      "budget_events": 0,
+      "unsupported_construct_observations": 2039,
+      "runtime_reachability": "UNKNOWN"
+    },
+    "ir_limits": {
+      "unsupported expression: false": 54,
+      "complex control flow": 864,
+      "unsupported expression: expression_switch_statement": 7,
+      "unsupported expression: depth or missing operand": 233,
+      "unsupported expression: slice_type": 125,
+      "unsupported expression: int_literal": 520,
+      "unsupported expression: nil": 64,
+      "unsupported expression: map_type": 14,
+      "unsupported expression: variadic_argument": 13,
+      "unsupported expression: rune_literal": 22,
+      "unsupported expression: const_declaration": 4,
+      "unsupported expression: func_literal": 7,
+      "unsupported expression: true": 41,
+      "unsupported expression: comment": 26,
+      "unsupported expression: defer_statement": 23,
+      "Unknown call target": 11,
+      "unsupported expression: type_conversion_expression": 10,
+      "unsupported expression: qualified_type": 2,
+      "unsupported expression: type_assertion_expression": 2,
+      "unsupported expression: type_declaration": 6,
+      "unsupported expression: float_literal": 1,
+      "unsupported expression: type_switch_statement": 1
+    },
+    "ir_boundary_sample": [
+      {
+        "file": "cmd/alice/allowlist.go",
+        "line": 23,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/audit.go",
+        "line": 31,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/backfill.go",
+        "line": 34,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/color.go",
+        "line": 8,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/completion.go",
+        "line": 32,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/completion.go",
+        "line": 53,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/completion.go",
+        "line": 67,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 37,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 189,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 81,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 431,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 154,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 178,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 189,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 234,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 321,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 419,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 431,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 457,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/eth.go",
+        "line": 491,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 88,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 135,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 363,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 400,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 20,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 49,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 55,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 61,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 70,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 87,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 100,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 110,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 88,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 134,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 88,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 164,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 171,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 186,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 202,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 39,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 225,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 240,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 247,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 255,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 266,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 280,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 293,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 303,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 326,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 363,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 345,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 363,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 358,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec.go",
+        "line": 363,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/exec_test.go",
+        "line": 365,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/generate.go",
+        "line": 25,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 32,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 166,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 189,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 196,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 208,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 245,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/rekey.go",
+        "line": 22,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 189,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/rekey.go",
+        "line": 71,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/rekey.go",
+        "line": 108,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/rewrap_test.go",
+        "line": 17,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/safe.go",
+        "line": 28,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/safe.go",
+        "line": 57,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/safe.go",
+        "line": 73,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/safe.go",
+        "line": 92,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/safe.go",
+        "line": 182,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      },
+      {
+        "file": "cmd/alice/safe.go",
+        "line": 234,
+        "reason": "if_statement"
+      },
+      {
+        "file": "cmd/alice/main.go",
+        "line": 152,
+        "reason": "for_statement"
+      }
+    ],
+    "trivy_database": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+      "updated_at": "2026-12-10T01:14:34.603210461Z"
+    },
+    "osv_databases": {
+      "crates.io": {
+        "generation": "1796845699453530",
+        "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+        "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+      },
+      "npm": {
+        "generation": "1796863722511563",
+        "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+        "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+      },
+      "PyPI": {
+        "generation": "1796862825835701",
+        "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+        "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+      },
+      "GitHub Actions": {
+        "generation": "1796261619430885",
+        "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+        "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+      },
+      "Go": {
+        "generation": "1796854746479569",
+        "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+        "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+      }
+    },
+    "scorecard_file_checks": {
+      "Pinned-Dependencies": -1
+    }
+  },
+  "checks": [
+    {
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "gitleaks",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.781,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 cd869b7c8b7b60610c0ec0ec0e2e8dad2714da9317851a4aae9390555e965289",
+      "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "osv-scanner",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 1,
+      "duration_seconds": 0.665,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 2d6398aab5eb94bad006ce3e80f1a3383f57b2c40d461ad15608fff47398338a",
+      "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+    },
+    {
+      "execution_status": null,
+      "individual_checks": [],
+      "name": "rules",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": null,
+      "duration_seconds": null,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "",
+      "version": "5a33e56c96a250971c8fc4a2d3d2e3820800ae83912e38f2704571a8a4abdf89"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "individual_checks": [
+        {
+          "name": "Pinned-Dependencies",
+          "score": -1,
+          "reason": "no dependencies found",
+          "reason_sha256": "91aa0d76d1808af4528d56cbe116a76bab06b4e8f9b5e671dd81be5ab8d437e8",
+          "status": "NOT_APPLICABLE"
+        }
+      ],
+      "name": "scorecard",
+      "status": "SKIPPED",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.282,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 0ac8dff0a501d1a2723e1fc9f1b0d45021b4e8a3b1573fbbdd69c15031632c0a",
+      "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+    },
+    {
+      "execution_status": null,
+      "individual_checks": [],
+      "name": "semantic",
+      "status": "SKIPPED",
+      "failure_reason": null,
+      "exit_code": null,
+      "duration_seconds": null,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "disabled, offline or not authorized",
+      "version": "Unknown"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "semgrep",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 1.267,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 1f9819e2cb7b737f0b4c5c97351f612fc091696a9041f3e7f4a7946178ce0b39",
+      "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "syft",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.758,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 065bb68ef2fd4c6a1e59a9ea2a0d5d361c5de91e006977e5a025610b4444118b",
+      "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "trivy",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.272,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 53254d70029dc7b1d058361cf2564852c110fb20b558e58ac155920c8257c8f5",
+      "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+    }
+  ],
+  "findings": [
+    {
+      "id": "gitleaks/generic-api-key",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "category": "Credential Theft",
+      "title": "generic-api-key",
+      "evidence": {
+        "file": "e2e/full_test.go",
+        "line": 95,
+        "digest": "501a85edeb406f0901addc49df72840d8fbdb16724d0564460093dfb0d69798d",
+        "indicator": "generic-api-key"
+      },
+      "recommendation": "Validate scanner evidence against the pinned source revision.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": "SYNTHETIC_TEST_SECRET",
+      "classification_basis": "Ordered or repeated fixture bytes in a test with executable assertions.",
+      "scanner_evidence": [
+        {
+          "RuleID": "generic-api-key",
+          "StartLine": 95,
+          "EndLine": 95,
+          "StartColumn": 9,
+          "EndColumn": 53,
+          "Entropy": 4.793345,
+          "scanner": "gitleaks",
+          "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+          "report_sha256": "cd869b7c8b7b60610c0ec0ec0e2e8dad2714da9317851a4aae9390555e965289"
+        }
+      ],
+      "effective_exposure": {}
+    },
+    {
+      "id": "osv-scanner/GO-2026-5932",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-5932",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+        "indicator": "GO-2026-5932"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "advisories": [
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [
+            {
+              "path": "golang.org/x/crypto/openpgp"
+            },
+            {
+              "path": "golang.org/x/crypto/openpgp/packet"
+            },
+            {
+              "path": "golang.org/x/crypto/openpgp/armor"
+            },
+            {
+              "path": "golang.org/x/crypto/openpgp/clearsign"
+            },
+            {
+              "path": "golang.org/x/crypto/openpgp/errors"
+            },
+            {
+              "path": "golang.org/x/crypto/openpgp/elgamal"
+            },
+            {
+              "path": "golang.org/x/crypto/openpgp/s2k"
+            }
+          ],
+          "fixed_versions": [
+            "0.58.1-0.20261009181718-2f1f834330b2"
+          ],
+          "provenance": {
+            "record_sha256": "0be87a925c78e6dc73fb7ab8758bee7a8658f66382c900d6b4f8815ec2474b63",
+            "id": "GO-2026-5932",
+            "scanner": "osv-scanner",
+            "severity_vectors": [],
+            "scanner_record": {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://vuln.go.dev/ID/GO-2026-5932.json"
+                  },
+                  "ecosystem_specific": {
+                    "imports": [
+                      {
+                        "path": "golang.org/x/crypto/openpgp"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/packet"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/armor"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/clearsign"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/errors"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/elgamal"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/s2k"
+                      }
+                    ]
+                  },
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/crypto",
+                    "purl": "pkg:golang/golang.org/x/crypto"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.58.1-0.20261009181718-2f1f834330b2"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "database_specific": {
+                    "source": "https://vuln.go.dev/ID/GO-2026-5932.json"
+                  },
+                  "ecosystem_specific": {
+                    "imports": [
+                      {
+                        "path": "golang.org/x/crypto/openpgp"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/packet"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/armor"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/clearsign"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/errors"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/elgamal"
+                      },
+                      {
+                        "path": "golang.org/x/crypto/openpgp/s2k"
+                      }
+                    ]
+                  },
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/crypto/openpgp",
+                    "purl": "pkg:golang/golang.org/x/crypto/openpgp"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "database_specific": {
+                "review_status": "REVIEWED",
+                "url": "https://pkg.go.dev/vuln/GO-2026-5932"
+              },
+              "details": "The golang.org/x/crypto/openpgp package is unsafe by design, has numerous known security issues, is not maintained, and should not be used.\n\nIf you are required to interoperate with OpenPGP systems and need a maintained package, consider github.com/ProtonMail/go-crypto/openpgp which is a maintained fork that aims to be a drop-in replacement for this package.",
+              "id": "GO-2026-5932",
+              "modified": "2026-11-02T22:15:06.677088389Z",
+              "published": "2026-07-07T22:15:29Z",
+              "references": [
+                {
+                  "type": "REPORT",
+                  "url": "https://go.dev/issue/44226"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://go.dev/issue/81227"
+                }
+              ],
+              "schema_version": "1.9.2",
+              "summary": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues"
+            },
+            "modified": "2026-11-02T22:15:06.677088389Z",
+            "database": "https://pkg.go.dev/vuln/GO-2026-5932",
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://vuln.go.dev/ID/GO-2026-5932.json"
+                },
+                "ecosystem_specific": {
+                  "imports": [
+                    {
+                      "path": "golang.org/x/crypto/openpgp"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/packet"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/armor"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/clearsign"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/errors"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/elgamal"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/s2k"
+                    }
+                  ]
+                },
+                "package": {
+                  "ecosystem": "Go",
+                  "name": "golang.org/x/crypto",
+                  "purl": "pkg:golang/golang.org/x/crypto"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.58.1-0.20261009181718-2f1f834330b2"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              },
+              {
+                "database_specific": {
+                  "source": "https://vuln.go.dev/ID/GO-2026-5932.json"
+                },
+                "ecosystem_specific": {
+                  "imports": [
+                    {
+                      "path": "golang.org/x/crypto/openpgp"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/packet"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/armor"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/clearsign"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/errors"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/elgamal"
+                    },
+                    {
+                      "path": "golang.org/x/crypto/openpgp/s2k"
+                    }
+                  ]
+                },
+                "package": {
+                  "ecosystem": "Go",
+                  "name": "golang.org/x/crypto/openpgp",
+                  "purl": "pkg:golang/golang.org/x/crypto/openpgp"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "published": "2026-07-07T22:15:29Z",
+            "database_snapshot": {
+              "crates.io": {
+                "generation": "1796845699453530",
+                "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+                "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+              },
+              "npm": {
+                "generation": "1796863722511563",
+                "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+                "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+              },
+              "PyPI": {
+                "generation": "1796862825835701",
+                "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+                "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+              },
+              "GitHub Actions": {
+                "generation": "1796261619430885",
+                "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+                "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+              },
+              "Go": {
+                "generation": "1796854746479569",
+                "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+                "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+              }
+            },
+            "scanner_image": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+            "scanner_json_sha256": "2d6398aab5eb94bad006ce3e80f1a3383f57b2c40d461ad15608fff47398338a"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "GO-2026-5932"
+          },
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5932",
+          "package": "golang.org/x/crypto",
+          "version": "0.52.0",
+          "aliases": [],
+          "native_severity": "Unknown",
+          "severity": "INFO"
+        },
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@v0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [],
+          "fixed_versions": [
+            "0.58.1-0.20261009181718-2f1f834330b2"
+          ],
+          "provenance": {
+            "record_sha256": "53c65c3b0216556279827e7e4b3c5528e1c12039e11b075171cc7cb2f366ed9c",
+            "id": "GO-2026-5932",
+            "scanner": "trivy",
+            "severity_vectors": [],
+            "scanner_record": {
+              "VulnerabilityID": "GO-2026-5932",
+              "PkgID": "golang.org/x/crypto@v0.52.0",
+              "PkgName": "golang.org/x/crypto",
+              "PkgIdentifier": {
+                "PURL": "pkg:golang/golang.org/x/crypto@v0.52.0",
+                "UID": "3796c40618ffe2ef"
+              },
+              "InstalledVersion": "v0.52.0",
+              "FixedVersion": "0.58.1-0.20261009181718-2f1f834330b2",
+              "Status": "fixed",
+              "DataSource": {
+                "ID": "govulndb",
+                "Name": "The Go Vulnerability Database",
+                "URL": "https://pkg.go.dev/vuln/"
+              },
+              "Fingerprint": "sha256:d1087ed85e9c5fa51672eb08ea30cd70604d6c3ce0e1a08ae7a0d536d499006f",
+              "Title": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues",
+              "Description": "The golang.org/x/crypto/openpgp package is unsafe by design, has numerous known security issues, is not maintained, and should not be used.\n\nIf you are required to interoperate with OpenPGP systems and need a maintained package, consider github.com/ProtonMail/go-crypto/openpgp which is a maintained fork that aims to be a drop-in replacement for this package.",
+              "Severity": "UNKNOWN",
+              "References": [
+                "https://go.dev/issue/44226",
+                "https://go.dev/issue/81227",
+                "https://pkg.go.dev/vuln/GO-2026-5932"
+              ]
+            },
+            "data_source": {
+              "ID": "govulndb",
+              "Name": "The Go Vulnerability Database",
+              "URL": "https://pkg.go.dev/vuln/"
+            },
+            "database_snapshot": {
+              "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+              "updated_at": "2026-12-10T01:14:34.603210461Z"
+            },
+            "scanner_image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+            "scanner_json_sha256": "53254d70029dc7b1d058361cf2564852c110fb20b558e58ac155920c8257c8f5"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "GO-2026-5932"
+          },
+          "scanner": "trivy",
+          "id": "GO-2026-5932",
+          "package": "golang.org/x/crypto",
+          "version": "v0.52.0",
+          "aliases": [],
+          "native_severity": "UNKNOWN",
+          "severity": "INFO"
+        }
+      ],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {
+        "advisory_ids": [
+          "GO-2026-5932"
+        ],
+        "canonical_advisory": "GO-2026-5932",
+        "dependency_relationship": "DIRECT",
+        "relationship_scope": "go.mod requirements; replacement, build selection and runtime use may differ",
+        "lock_roles": [],
+        "manifest_conditions": [],
+        "version_status": "MODULE_VERSION_MATCH",
+        "reachability": "REACHABILITY_UNKNOWN",
+        "official_severity": "UNKNOWN",
+        "effective_exposure": "UNDETERMINED",
+        "matching_manifest_declarations": [],
+        "production_inclusion": "UNKNOWN",
+        "enabled_features": "UNKNOWN",
+        "operating_system": "UNKNOWN",
+        "vulnerable_function_called": "UNKNOWN",
+        "version_match": true,
+        "affected_packages": [
+          "golang.org/x/crypto/openpgp",
+          "golang.org/x/crypto/openpgp/armor",
+          "golang.org/x/crypto/openpgp/clearsign",
+          "golang.org/x/crypto/openpgp/elgamal",
+          "golang.org/x/crypto/openpgp/errors",
+          "golang.org/x/crypto/openpgp/packet",
+          "golang.org/x/crypto/openpgp/s2k"
+        ],
+        "package_reachability": "REACHABILITY_UNKNOWN",
+        "symbol_reachability": "REACHABILITY_UNKNOWN",
+        "production_import_evidence": 0,
+        "test_import_evidence": 0,
+        "module_import_evidence": [
+          {
+            "file": "internal/crypto/crypto.go",
+            "line": 22,
+            "package": "golang.org/x/crypto/argon2",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/crypto",
+            "scope": "PRODUCTION",
+            "conditional": false
+          },
+          {
+            "file": "internal/eth/eth.go",
+            "line": 33,
+            "package": "golang.org/x/crypto/sha3",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/eth",
+            "scope": "PRODUCTION",
+            "conditional": false
+          }
+        ],
+        "observed_module_imports": [
+          "golang.org/x/crypto/argon2",
+          "golang.org/x/crypto/sha3"
+        ],
+        "import_evidence": [],
+        "symbol_evidence": [],
+        "build_selection_uncertain": false,
+        "limitation": "Source-level imports and calls only; vendoring, generated code, transitive packages, build selection and runtime reachability are not fully resolved."
+      }
+    },
+    {
+      "id": "osv-scanner/GO-2026-6303",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-6303",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+        "indicator": "GO-2026-6303"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "advisories": [
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [
+            {
+              "path": "golang.org/x/crypto/ssh",
+              "symbols": [
+                "NewServerConn",
+                "connection.serverAuthenticate"
+              ]
+            }
+          ],
+          "fixed_versions": [
+            "0.55.0"
+          ],
+          "provenance": {
+            "record_sha256": "186cd2d6c07835b4f0f33661c898fab8a1a1920efbb9956fd66a3081848b8e5f",
+            "id": "GO-2026-6303",
+            "scanner": "osv-scanner",
+            "severity_vectors": [],
+            "scanner_record": {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://vuln.go.dev/ID/GO-2026-6303.json"
+                  },
+                  "ecosystem_specific": {
+                    "imports": [
+                      {
+                        "path": "golang.org/x/crypto/ssh",
+                        "symbols": [
+                          "NewServerConn",
+                          "connection.serverAuthenticate"
+                        ]
+                      }
+                    ]
+                  },
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/crypto",
+                    "purl": "pkg:golang/golang.org/x/crypto"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.55.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-56854"
+              ],
+              "credits": [
+                {
+                  "name": "Longwei Wang (@gn00295120)"
+                }
+              ],
+              "database_specific": {
+                "review_status": "REVIEWED",
+                "url": "https://pkg.go.dev/vuln/GO-2026-6303"
+              },
+              "details": "The source-address critical option in the Permissions returned by an authentication callback was only enforced for the PublicKeyCallback and VerifiedPublicKeyCallback paths, extending the fix for CVE-2026-46595. Permissions returned by the PasswordCallback, KeyboardInteractiveCallback, NoClientAuthCallback, and GSSAPIWithMICConfig.AllowLogin callbacks were not validated against the client's remote address, so a source-address restriction set by those callbacks was silently ignored. The check is now applied to the Permissions returned by any authentication callback.",
+              "id": "GO-2026-6303",
+              "modified": "2026-12-08T03:42:33.023885977Z",
+              "published": "2026-08-28T14:47:45Z",
+              "references": [
+                {
+                  "type": "REPORT",
+                  "url": "https://go.dev/issue/80213"
+                },
+                {
+                  "type": "FIX",
+                  "url": "https://go.dev/cl/797040"
+                }
+              ],
+              "related": [
+                "RHSA-2026:109640"
+              ],
+              "schema_version": "1.9.0",
+              "summary": "Source-address critical option not enforced for non-public-key auth callbacks in golang.org/x/crypto/ssh"
+            },
+            "modified": "2026-12-08T03:42:33.023885977Z",
+            "database": "https://pkg.go.dev/vuln/GO-2026-6303",
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://vuln.go.dev/ID/GO-2026-6303.json"
+                },
+                "ecosystem_specific": {
+                  "imports": [
+                    {
+                      "path": "golang.org/x/crypto/ssh",
+                      "symbols": [
+                        "NewServerConn",
+                        "connection.serverAuthenticate"
+                      ]
+                    }
+                  ]
+                },
+                "package": {
+                  "ecosystem": "Go",
+                  "name": "golang.org/x/crypto",
+                  "purl": "pkg:golang/golang.org/x/crypto"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.55.0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "published": "2026-08-28T14:47:45Z",
+            "database_snapshot": {
+              "crates.io": {
+                "generation": "1796845699453530",
+                "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+                "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+              },
+              "npm": {
+                "generation": "1796863722511563",
+                "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+                "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+              },
+              "PyPI": {
+                "generation": "1796862825835701",
+                "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+                "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+              },
+              "GitHub Actions": {
+                "generation": "1796261619430885",
+                "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+                "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+              },
+              "Go": {
+                "generation": "1796854746479569",
+                "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+                "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+              }
+            },
+            "scanner_image": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+            "scanner_json_sha256": "2d6398aab5eb94bad006ce3e80f1a3383f57b2c40d461ad15608fff47398338a"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "GO-2026-6303"
+          },
+          "scanner": "osv-scanner",
+          "id": "GO-2026-6303",
+          "package": "golang.org/x/crypto",
+          "version": "0.52.0",
+          "aliases": [
+            "CVE-2026-56854"
+          ],
+          "native_severity": "Unknown",
+          "severity": "INFO"
+        },
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@v0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [],
+          "fixed_versions": [
+            "0.55.0"
+          ],
+          "provenance": {
+            "record_sha256": "c6d65eb92363e8fe9b2a422f6a6027b6d9ac9602bd33a220afcc49ca84d0e880",
+            "id": "CVE-2026-56854",
+            "scanner": "trivy",
+            "severity_vectors": [],
+            "scanner_record": {
+              "VulnerabilityID": "CVE-2026-56854",
+              "VendorIDs": [
+                "GO-2026-6303"
+              ],
+              "PkgID": "golang.org/x/crypto@v0.52.0",
+              "PkgName": "golang.org/x/crypto",
+              "PkgIdentifier": {
+                "PURL": "pkg:golang/golang.org/x/crypto@v0.52.0",
+                "UID": "3796c40618ffe2ef"
+              },
+              "InstalledVersion": "v0.52.0",
+              "FixedVersion": "0.55.0",
+              "Status": "fixed",
+              "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-56854",
+              "DataSource": {
+                "ID": "govulndb",
+                "Name": "The Go Vulnerability Database",
+                "URL": "https://pkg.go.dev/vuln/"
+              },
+              "Fingerprint": "sha256:367021e2c3ef30c0c57aa24b214000836ab00d5e048507b0328d9f1db89a9228",
+              "Title": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Authentication bypass due to unenforced source-address restrictions",
+              "Description": "The source-address critical option in the Permissions returned by an authentication callback was only enforced for the PublicKeyCallback and VerifiedPublicKeyCallback paths, extending the fix for CVE-2026-46595. Permissions returned by the PasswordCallback, KeyboardInteractiveCallback, NoClientAuthCallback, and GSSAPIWithMICConfig.AllowLogin callbacks were not validated against the client's remote address, so a source-address restriction set by those callbacks was silently ignored. The check is now applied to the Permissions returned by any authentication callback.",
+              "Severity": "HIGH",
+              "CweIDs": [
+                "CWE-863"
+              ],
+              "VendorSeverity": {
+                "amazon": 3,
+                "redhat": 3,
+                "ubuntu": 2
+              },
+              "CVSS": {
+                "redhat": {
+                  "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N",
+                  "V3Score": 6.8
+                }
+              },
+              "References": [
+                "https://access.redhat.com/security/cve/CVE-2026-56854",
+                "https://advisory.echohq.com/cve/CVE-2026-56854",
+                "https://github.com/golang/go/issues/80213",
+                "https://go.dev/cl/797040",
+                "https://go.dev/issue/80213",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-56854",
+                "https://pkg.go.dev/vuln/GO-2026-6303",
+                "https://www.cve.org/CVERecord?id=CVE-2026-56854"
+              ],
+              "PublishedDate": "2026-08-28T16:18:17.607Z",
+              "LastModifiedDate": "2026-09-03T16:37:52.17Z"
+            },
+            "data_source": {
+              "ID": "govulndb",
+              "Name": "The Go Vulnerability Database",
+              "URL": "https://pkg.go.dev/vuln/"
+            },
+            "database_snapshot": {
+              "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+              "updated_at": "2026-12-10T01:14:34.603210461Z"
+            },
+            "scanner_image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+            "scanner_json_sha256": "53254d70029dc7b1d058361cf2564852c110fb20b558e58ac155920c8257c8f5"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "CVE-2026-56854"
+          },
+          "scanner": "trivy",
+          "id": "CVE-2026-56854",
+          "package": "golang.org/x/crypto",
+          "version": "v0.52.0",
+          "aliases": [],
+          "native_severity": "HIGH",
+          "severity": "HIGH"
+        }
+      ],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {
+        "advisory_ids": [
+          "CVE-2026-56854",
+          "GO-2026-6303"
+        ],
+        "canonical_advisory": "CVE-2026-56854",
+        "dependency_relationship": "DIRECT",
+        "relationship_scope": "go.mod requirements; replacement, build selection and runtime use may differ",
+        "lock_roles": [],
+        "manifest_conditions": [],
+        "version_status": "MODULE_VERSION_MATCH",
+        "reachability": "REACHABILITY_UNKNOWN",
+        "official_severity": "HIGH",
+        "effective_exposure": "UNDETERMINED",
+        "matching_manifest_declarations": [],
+        "production_inclusion": "UNKNOWN",
+        "enabled_features": "UNKNOWN",
+        "operating_system": "UNKNOWN",
+        "vulnerable_function_called": "UNKNOWN",
+        "version_match": true,
+        "affected_packages": [
+          "golang.org/x/crypto/ssh"
+        ],
+        "package_reachability": "REACHABILITY_UNKNOWN",
+        "symbol_reachability": "REACHABILITY_UNKNOWN",
+        "production_import_evidence": 0,
+        "test_import_evidence": 0,
+        "module_import_evidence": [
+          {
+            "file": "internal/crypto/crypto.go",
+            "line": 22,
+            "package": "golang.org/x/crypto/argon2",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/crypto",
+            "scope": "PRODUCTION",
+            "conditional": false
+          },
+          {
+            "file": "internal/eth/eth.go",
+            "line": 33,
+            "package": "golang.org/x/crypto/sha3",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/eth",
+            "scope": "PRODUCTION",
+            "conditional": false
+          }
+        ],
+        "observed_module_imports": [
+          "golang.org/x/crypto/argon2",
+          "golang.org/x/crypto/sha3"
+        ],
+        "import_evidence": [],
+        "symbol_evidence": [],
+        "build_selection_uncertain": false,
+        "limitation": "Source-level imports and calls only; vendoring, generated code, transitive packages, build selection and runtime reachability are not fully resolved."
+      }
+    },
+    {
+      "id": "osv-scanner/GO-2026-6354",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-6354",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+        "indicator": "GO-2026-6354"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "advisories": [
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [
+            {
+              "path": "golang.org/x/crypto/ssh",
+              "symbols": [
+                "Dial",
+                "NewClientConn",
+                "NewControlClientConn",
+                "NewServerConn",
+                "channel.Accept",
+                "channel.handlePacket",
+                "channel.responseMessageReceived"
+              ]
+            }
+          ],
+          "fixed_versions": [
+            "0.56.0"
+          ],
+          "provenance": {
+            "record_sha256": "6f745b030c3dbc94bd88cbdd77125841be2ed10ae9100b64c7934f37147eb4f9",
+            "id": "GO-2026-6354",
+            "scanner": "osv-scanner",
+            "severity_vectors": [],
+            "scanner_record": {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://vuln.go.dev/ID/GO-2026-6354.json"
+                  },
+                  "ecosystem_specific": {
+                    "imports": [
+                      {
+                        "path": "golang.org/x/crypto/ssh",
+                        "symbols": [
+                          "Dial",
+                          "NewClientConn",
+                          "NewControlClientConn",
+                          "NewServerConn",
+                          "channel.Accept",
+                          "channel.handlePacket",
+                          "channel.responseMessageReceived"
+                        ]
+                      }
+                    ]
+                  },
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/crypto",
+                    "purl": "pkg:golang/golang.org/x/crypto"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.56.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-78662"
+              ],
+              "credits": [
+                {
+                  "name": "Will Mortensen"
+                }
+              ],
+              "database_specific": {
+                "review_status": "REVIEWED",
+                "url": "https://pkg.go.dev/vuln/GO-2026-6354"
+              },
+              "details": "Previously, a channel registered in the mux's chanList is not usable until it is established. A malicious peer was able flood the channel's incomingRequests, deadlocking the entire connection.\n\nNow, we add an atomic established state, set when a channel becomes usable. Until such a time, handlePacket drops every packet other than the open confirmation/failure, without blocking and without tearing down the connection.",
+              "id": "GO-2026-6354",
+              "modified": "2026-09-03T10:10:55.147673102Z",
+              "published": "2026-09-02T19:12:04Z",
+              "references": [
+                {
+                  "type": "REPORT",
+                  "url": "https://go.dev/issue/81316"
+                },
+                {
+                  "type": "FIX",
+                  "url": "https://go.dev/cl/826504"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://groups.google.com/g/golang-announce/c/1y3fb2np35U"
+                }
+              ],
+              "related": [
+                "CGA-r4x5-7v6j-hmfg"
+              ],
+              "schema_version": "1.9.0",
+              "summary": "Prevent DoS on deadlocked undecided channel in golang.org/x/crypto/ssh"
+            },
+            "modified": "2026-09-03T10:10:55.147673102Z",
+            "database": "https://pkg.go.dev/vuln/GO-2026-6354",
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://vuln.go.dev/ID/GO-2026-6354.json"
+                },
+                "ecosystem_specific": {
+                  "imports": [
+                    {
+                      "path": "golang.org/x/crypto/ssh",
+                      "symbols": [
+                        "Dial",
+                        "NewClientConn",
+                        "NewControlClientConn",
+                        "NewServerConn",
+                        "channel.Accept",
+                        "channel.handlePacket",
+                        "channel.responseMessageReceived"
+                      ]
+                    }
+                  ]
+                },
+                "package": {
+                  "ecosystem": "Go",
+                  "name": "golang.org/x/crypto",
+                  "purl": "pkg:golang/golang.org/x/crypto"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.56.0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "published": "2026-09-02T19:12:04Z",
+            "database_snapshot": {
+              "crates.io": {
+                "generation": "1796845699453530",
+                "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+                "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+              },
+              "npm": {
+                "generation": "1796863722511563",
+                "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+                "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+              },
+              "PyPI": {
+                "generation": "1796862825835701",
+                "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+                "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+              },
+              "GitHub Actions": {
+                "generation": "1796261619430885",
+                "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+                "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+              },
+              "Go": {
+                "generation": "1796854746479569",
+                "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+                "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+              }
+            },
+            "scanner_image": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+            "scanner_json_sha256": "2d6398aab5eb94bad006ce3e80f1a3383f57b2c40d461ad15608fff47398338a"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "GO-2026-6354"
+          },
+          "scanner": "osv-scanner",
+          "id": "GO-2026-6354",
+          "package": "golang.org/x/crypto",
+          "version": "0.52.0",
+          "aliases": [
+            "CVE-2026-78662"
+          ],
+          "native_severity": "Unknown",
+          "severity": "INFO"
+        },
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@v0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [],
+          "fixed_versions": [
+            "0.56.0"
+          ],
+          "provenance": {
+            "record_sha256": "a9f197ce28fcc95acf42cf65f950ec0e9246c81671aa569db69124ab75f1eb33",
+            "id": "CVE-2026-78662",
+            "scanner": "trivy",
+            "severity_vectors": [],
+            "scanner_record": {
+              "VulnerabilityID": "CVE-2026-78662",
+              "VendorIDs": [
+                "GO-2026-6354"
+              ],
+              "PkgID": "golang.org/x/crypto@v0.52.0",
+              "PkgName": "golang.org/x/crypto",
+              "PkgIdentifier": {
+                "PURL": "pkg:golang/golang.org/x/crypto@v0.52.0",
+                "UID": "3796c40618ffe2ef"
+              },
+              "InstalledVersion": "v0.52.0",
+              "FixedVersion": "0.56.0",
+              "Status": "fixed",
+              "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78662",
+              "DataSource": {
+                "ID": "govulndb",
+                "Name": "The Go Vulnerability Database",
+                "URL": "https://pkg.go.dev/vuln/"
+              },
+              "Fingerprint": "sha256:82b5ca6b73a8c6d79d8bd8fd30f5074bf91ebcb8088bbe2a9f5764095e4b984c",
+              "Title": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via channel request flooding",
+              "Description": "Previously, a channel registered in the mux's chanList is not usable until it is established. A malicious peer was able flood the channel's incomingRequests, deadlocking the entire connection. Now, we add an atomic established state, set when a channel becomes usable. Until such a time, handlePacket drops every packet other than the open confirmation/failure, without blocking and without tearing down the connection.",
+              "Severity": "MEDIUM",
+              "CweIDs": [
+                "CWE-770"
+              ],
+              "VendorSeverity": {
+                "amazon": 3,
+                "azure": 2,
+                "redhat": 2
+              },
+              "CVSS": {
+                "redhat": {
+                  "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                  "V3Score": 5.3
+                }
+              },
+              "References": [
+                "https://access.redhat.com/security/cve/CVE-2026-78662",
+                "https://advisory.echohq.com/cve/CVE-2026-78662",
+                "https://go.dev/cl/826504",
+                "https://go.dev/issue/81316",
+                "https://groups.google.com/g/golang-announce/c/1y3fb2np35U",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-78662",
+                "https://pkg.go.dev/vuln/GO-2026-6354",
+                "https://www.cve.org/CVERecord?id=CVE-2026-78662"
+              ],
+              "PublishedDate": "2026-09-02T20:17:37.167Z",
+              "LastModifiedDate": "2026-09-04T16:33:34.057Z"
+            },
+            "data_source": {
+              "ID": "govulndb",
+              "Name": "The Go Vulnerability Database",
+              "URL": "https://pkg.go.dev/vuln/"
+            },
+            "database_snapshot": {
+              "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+              "updated_at": "2026-12-10T01:14:34.603210461Z"
+            },
+            "scanner_image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+            "scanner_json_sha256": "53254d70029dc7b1d058361cf2564852c110fb20b558e58ac155920c8257c8f5"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "CVE-2026-78662"
+          },
+          "scanner": "trivy",
+          "id": "CVE-2026-78662",
+          "package": "golang.org/x/crypto",
+          "version": "v0.52.0",
+          "aliases": [],
+          "native_severity": "MEDIUM",
+          "severity": "MEDIUM"
+        }
+      ],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {
+        "advisory_ids": [
+          "CVE-2026-78662",
+          "GO-2026-6354"
+        ],
+        "canonical_advisory": "CVE-2026-78662",
+        "dependency_relationship": "DIRECT",
+        "relationship_scope": "go.mod requirements; replacement, build selection and runtime use may differ",
+        "lock_roles": [],
+        "manifest_conditions": [],
+        "version_status": "MODULE_VERSION_MATCH",
+        "reachability": "REACHABILITY_UNKNOWN",
+        "official_severity": "MEDIUM",
+        "effective_exposure": "UNDETERMINED",
+        "matching_manifest_declarations": [],
+        "production_inclusion": "UNKNOWN",
+        "enabled_features": "UNKNOWN",
+        "operating_system": "UNKNOWN",
+        "vulnerable_function_called": "UNKNOWN",
+        "version_match": true,
+        "affected_packages": [
+          "golang.org/x/crypto/ssh"
+        ],
+        "package_reachability": "REACHABILITY_UNKNOWN",
+        "symbol_reachability": "REACHABILITY_UNKNOWN",
+        "production_import_evidence": 0,
+        "test_import_evidence": 0,
+        "module_import_evidence": [
+          {
+            "file": "internal/crypto/crypto.go",
+            "line": 22,
+            "package": "golang.org/x/crypto/argon2",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/crypto",
+            "scope": "PRODUCTION",
+            "conditional": false
+          },
+          {
+            "file": "internal/eth/eth.go",
+            "line": 33,
+            "package": "golang.org/x/crypto/sha3",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/eth",
+            "scope": "PRODUCTION",
+            "conditional": false
+          }
+        ],
+        "observed_module_imports": [
+          "golang.org/x/crypto/argon2",
+          "golang.org/x/crypto/sha3"
+        ],
+        "import_evidence": [],
+        "symbol_evidence": [],
+        "build_selection_uncertain": false,
+        "limitation": "Source-level imports and calls only; vendoring, generated code, transitive packages, build selection and runtime reachability are not fully resolved."
+      }
+    },
+    {
+      "id": "osv-scanner/GO-2026-6355",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-6355",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+        "indicator": "GO-2026-6355"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "advisories": [
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [
+            {
+              "path": "golang.org/x/crypto/ssh",
+              "symbols": [
+                "Dial",
+                "NewClientConn",
+                "NewControlClientConn",
+                "NewServerConn",
+                "channel.handlePacket"
+              ]
+            }
+          ],
+          "fixed_versions": [
+            "0.56.0"
+          ],
+          "provenance": {
+            "record_sha256": "18514aa945de12d905f093f22ff8a4be9c2e55dfe16e4f6ad5851d018216519c",
+            "id": "GO-2026-6355",
+            "scanner": "osv-scanner",
+            "severity_vectors": [],
+            "scanner_record": {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://vuln.go.dev/ID/GO-2026-6355.json"
+                  },
+                  "ecosystem_specific": {
+                    "imports": [
+                      {
+                        "path": "golang.org/x/crypto/ssh",
+                        "symbols": [
+                          "Dial",
+                          "NewClientConn",
+                          "NewControlClientConn",
+                          "NewServerConn",
+                          "channel.handlePacket"
+                        ]
+                      }
+                    ]
+                  },
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/crypto",
+                    "purl": "pkg:golang/golang.org/x/crypto"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.56.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-56855"
+              ],
+              "credits": [
+                {
+                  "name": "Will Mortensen"
+                }
+              ],
+              "database_specific": {
+                "review_status": "REVIEWED",
+                "url": "https://pkg.go.dev/vuln/GO-2026-6355"
+              },
+              "details": "Previously, after a channel has been established, a malicious peer could send crafted messages that would deadlock the entire connection.\n\nNow, we handle all RFC 4254 channel messages; global requests are handled explicitly. Then, treat all other messages as a protocol error and tear the connection down instead of buffering and blocking.",
+              "id": "GO-2026-6355",
+              "modified": "2026-11-23T21:12:30.007987498Z",
+              "published": "2026-09-02T19:12:04Z",
+              "references": [
+                {
+                  "type": "REPORT",
+                  "url": "https://go.dev/issue/81317"
+                },
+                {
+                  "type": "FIX",
+                  "url": "https://go.dev/cl/826524"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://groups.google.com/g/golang-announce/c/1y3fb2np35U"
+                }
+              ],
+              "related": [
+                "RHSA-2026:70640",
+                "RHSA-2026:90424"
+              ],
+              "schema_version": "1.9.0",
+              "summary": "Prevent DoS on deadlocked established channel in golang.org/x/crypto/ssh"
+            },
+            "modified": "2026-11-23T21:12:30.007987498Z",
+            "database": "https://pkg.go.dev/vuln/GO-2026-6355",
+            "affected": [
+              {
+                "database_specific": {
+                  "source": "https://vuln.go.dev/ID/GO-2026-6355.json"
+                },
+                "ecosystem_specific": {
+                  "imports": [
+                    {
+                      "path": "golang.org/x/crypto/ssh",
+                      "symbols": [
+                        "Dial",
+                        "NewClientConn",
+                        "NewControlClientConn",
+                        "NewServerConn",
+                        "channel.handlePacket"
+                      ]
+                    }
+                  ]
+                },
+                "package": {
+                  "ecosystem": "Go",
+                  "name": "golang.org/x/crypto",
+                  "purl": "pkg:golang/golang.org/x/crypto"
+                },
+                "ranges": [
+                  {
+                    "events": [
+                      {
+                        "introduced": "0"
+                      },
+                      {
+                        "fixed": "0.56.0"
+                      }
+                    ],
+                    "type": "SEMVER"
+                  }
+                ]
+              }
+            ],
+            "published": "2026-09-02T19:12:04Z",
+            "database_snapshot": {
+              "crates.io": {
+                "generation": "1796845699453530",
+                "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+                "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+              },
+              "npm": {
+                "generation": "1796863722511563",
+                "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+                "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+              },
+              "PyPI": {
+                "generation": "1796862825835701",
+                "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+                "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+              },
+              "GitHub Actions": {
+                "generation": "1796261619430885",
+                "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+                "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+              },
+              "Go": {
+                "generation": "1796854746479569",
+                "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+                "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+              }
+            },
+            "scanner_image": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+            "scanner_json_sha256": "2d6398aab5eb94bad006ce3e80f1a3383f57b2c40d461ad15608fff47398338a"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "GO-2026-6355"
+          },
+          "scanner": "osv-scanner",
+          "id": "GO-2026-6355",
+          "package": "golang.org/x/crypto",
+          "version": "0.52.0",
+          "aliases": [
+            "CVE-2026-56855"
+          ],
+          "native_severity": "Unknown",
+          "severity": "INFO"
+        },
+        {
+          "ecosystem": "go",
+          "purl": "pkg:golang/golang.org/x/crypto@v0.52.0",
+          "canonical_package": "golang.org/x/crypto",
+          "normalized_version": "0.52.0",
+          "canonical_purl": "pkg:golang/golang.org/x/crypto@0.52.0",
+          "affected_imports": [],
+          "fixed_versions": [
+            "0.56.0"
+          ],
+          "provenance": {
+            "record_sha256": "05906d7bdeef513613ecf0f3c34c92bd35f6839459f4d8bba7ff3fb03283ff70",
+            "id": "CVE-2026-56855",
+            "scanner": "trivy",
+            "severity_vectors": [],
+            "scanner_record": {
+              "VulnerabilityID": "CVE-2026-56855",
+              "VendorIDs": [
+                "GO-2026-6355"
+              ],
+              "PkgID": "golang.org/x/crypto@v0.52.0",
+              "PkgName": "golang.org/x/crypto",
+              "PkgIdentifier": {
+                "PURL": "pkg:golang/golang.org/x/crypto@v0.52.0",
+                "UID": "3796c40618ffe2ef"
+              },
+              "InstalledVersion": "v0.52.0",
+              "FixedVersion": "0.56.0",
+              "Status": "fixed",
+              "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-56855",
+              "DataSource": {
+                "ID": "govulndb",
+                "Name": "The Go Vulnerability Database",
+                "URL": "https://pkg.go.dev/vuln/"
+              },
+              "Fingerprint": "sha256:857ac20d772148c84d938ae1bf57c04bb75c375cb89ff6f556806305df51ff0e",
+              "Title": "golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of Service via crafted messages",
+              "Description": "Previously, after a channel has been established, a malicious peer could send crafted messages that would deadlock the entire connection. Now, we handle all RFC 4254 channel messages; global requests are handled explicitly. Then, treat all other messages as a protocol error and tear the connection down instead of buffering and blocking.",
+              "Severity": "MEDIUM",
+              "CweIDs": [
+                "CWE-770"
+              ],
+              "VendorSeverity": {
+                "alma": 3,
+                "amazon": 3,
+                "azure": 2,
+                "oracle-oval": 3,
+                "redhat": 2,
+                "rocky": 3
+              },
+              "CVSS": {
+                "redhat": {
+                  "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                  "V3Score": 5.3
+                }
+              },
+              "References": [
+                "https://access.redhat.com/errata/RHSA-2026:90424",
+                "https://access.redhat.com/security/cve/CVE-2026-56855",
+                "https://advisory.echohq.com/cve/CVE-2026-56855",
+                "https://bugzilla.redhat.com/2528050",
+                "https://bugzilla.redhat.com/2548334",
+                "https://bugzilla.redhat.com/2556068",
+                "https://bugzilla.redhat.com/show_bug.cgi?id=2402034",
+                "https://bugzilla.redhat.com/show_bug.cgi?id=2528050",
+                "https://bugzilla.redhat.com/show_bug.cgi?id=2548334",
+                "https://bugzilla.redhat.com/show_bug.cgi?id=2556068",
+                "https://creativecommons.org/licenses/by/4.0/",
+                "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-11395",
+                "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-111943",
+                "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56855",
+                "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78660",
+                "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-78667",
+                "https://errata.almalinux.org/9/ALSA-2026-90424.html",
+                "https://errata.rockylinux.org/RLSA-2026:90424",
+                "https://go.dev/cl/826524",
+                "https://go.dev/issue/81317",
+                "https://groups.google.com/g/golang-announce/c/1y3fb2np35U",
+                "https://linux.oracle.com/cve/CVE-2026-56855.html",
+                "https://linux.oracle.com/errata/ELSA-2026-90424.html",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-56855",
+                "https://pkg.go.dev/vuln/GO-2026-6355",
+                "https://www.cve.org/CVERecord?id=CVE-2026-56855"
+              ],
+              "PublishedDate": "2026-09-02T20:17:36.397Z",
+              "LastModifiedDate": "2026-09-04T16:34:56.823Z"
+            },
+            "data_source": {
+              "ID": "govulndb",
+              "Name": "The Go Vulnerability Database",
+              "URL": "https://pkg.go.dev/vuln/"
+            },
+            "database_snapshot": {
+              "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+              "updated_at": "2026-12-10T01:14:34.603210461Z"
+            },
+            "scanner_image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+            "scanner_json_sha256": "53254d70029dc7b1d058361cf2564852c110fb20b558e58ac155920c8257c8f5"
+          },
+          "evidence": {
+            "file": "go.mod",
+            "line": 1,
+            "digest": "14f685475e1d6dc11f9bae836629e5a5b6acdbbf517a0ae7e6637c654f69e14a",
+            "indicator": "CVE-2026-56855"
+          },
+          "scanner": "trivy",
+          "id": "CVE-2026-56855",
+          "package": "golang.org/x/crypto",
+          "version": "v0.52.0",
+          "aliases": [],
+          "native_severity": "MEDIUM",
+          "severity": "MEDIUM"
+        }
+      ],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {
+        "advisory_ids": [
+          "CVE-2026-56855",
+          "GO-2026-6355"
+        ],
+        "canonical_advisory": "CVE-2026-56855",
+        "dependency_relationship": "DIRECT",
+        "relationship_scope": "go.mod requirements; replacement, build selection and runtime use may differ",
+        "lock_roles": [],
+        "manifest_conditions": [],
+        "version_status": "MODULE_VERSION_MATCH",
+        "reachability": "REACHABILITY_UNKNOWN",
+        "official_severity": "MEDIUM",
+        "effective_exposure": "UNDETERMINED",
+        "matching_manifest_declarations": [],
+        "production_inclusion": "UNKNOWN",
+        "enabled_features": "UNKNOWN",
+        "operating_system": "UNKNOWN",
+        "vulnerable_function_called": "UNKNOWN",
+        "version_match": true,
+        "affected_packages": [
+          "golang.org/x/crypto/ssh"
+        ],
+        "package_reachability": "REACHABILITY_UNKNOWN",
+        "symbol_reachability": "REACHABILITY_UNKNOWN",
+        "production_import_evidence": 0,
+        "test_import_evidence": 0,
+        "module_import_evidence": [
+          {
+            "file": "internal/crypto/crypto.go",
+            "line": 22,
+            "package": "golang.org/x/crypto/argon2",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/crypto",
+            "scope": "PRODUCTION",
+            "conditional": false
+          },
+          {
+            "file": "internal/eth/eth.go",
+            "line": 33,
+            "package": "golang.org/x/crypto/sha3",
+            "source_package": "github.com/kaka-milan-22/AnB/v3/internal/eth",
+            "scope": "PRODUCTION",
+            "conditional": false
+          }
+        ],
+        "observed_module_imports": [
+          "golang.org/x/crypto/argon2",
+          "golang.org/x/crypto/sha3"
+        ],
+        "import_evidence": [],
+        "symbol_evidence": [],
+        "build_selection_uncertain": false,
+        "limitation": "Source-level imports and calls only; vendoring, generated code, transitive packages, build selection and runtime reachability are not fully resolved."
+      }
+    },
+    {
+      "id": "gitleaks/generic-api-key",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "category": "Credential Theft",
+      "title": "generic-api-key",
+      "evidence": {
+        "file": "internal/strength/strength_test.go",
+        "line": 31,
+        "digest": "a764f522845ce46eaad06a218d82037bd87d05d8ea5c08e6cfbf2993c9632d35",
+        "indicator": "generic-api-key"
+      },
+      "recommendation": "Validate scanner evidence against the pinned source revision.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": "SYNTHETIC_TEST_SECRET",
+      "classification_basis": "Ordered or repeated fixture bytes in a test with executable assertions.",
+      "scanner_evidence": [
+        {
+          "RuleID": "generic-api-key",
+          "StartLine": 31,
+          "EndLine": 31,
+          "StartColumn": 20,
+          "EndColumn": 67,
+          "Entropy": 4.6153116,
+          "scanner": "gitleaks",
+          "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+          "report_sha256": "cd869b7c8b7b60610c0ec0ec0e2e8dad2714da9317851a4aae9390555e965289"
+        },
+        {
+          "RuleID": "generic-api-key",
+          "StartLine": 31,
+          "EndLine": 31,
+          "StartColumn": 20,
+          "EndColumn": 67,
+          "Entropy": 4.324863,
+          "scanner": "gitleaks",
+          "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+          "report_sha256": "cd869b7c8b7b60610c0ec0ec0e2e8dad2714da9317851a4aae9390555e965289"
+        }
+      ],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-PERSIST",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Persistence",
+      "title": "Persistence-related location or command",
+      "evidence": {
+        "file": "scripts/dotfiles-backup.sh",
+        "line": 26,
+        "digest": "4c2d312ff50ee6b26c2cb601fc96a95eceabe4b456831762e5d6caf41b900383",
+        "indicator": "Persistence-related location or command"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "RA-CRED",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Credential Theft",
+      "title": "Sensitive credential location",
+      "evidence": {
+        "file": "scripts/backup_pass.sh",
+        "line": 23,
+        "digest": "5edad093cf2ce8fcff043bc70f41edf6c7516b1c31deea7a4a1cb30a568d945d",
+        "indicator": "Sensitive credential location"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-CRED",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Credential Theft",
+      "title": "Sensitive credential location",
+      "evidence": {
+        "file": "scripts/dotfiles-backup.sh",
+        "line": 102,
+        "digest": "43e0f60ff52fa90b1e661d2eed9f1a641d2dc4545192c4246504fb633b820639",
+        "indicator": "Sensitive credential location"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-ENV",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Privacy",
+      "title": "Environment or clipboard access",
+      "evidence": {
+        "file": "cmd/alice/main.go",
+        "line": 49,
+        "digest": "fa9f72d1cdf484fd814402a43dcfd86fd0eb746b9261ba0591176bbd16b6ea6a",
+        "indicator": "Environment or clipboard access"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-ENV",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Privacy",
+      "title": "Environment or clipboard access",
+      "evidence": {
+        "file": "cmd/alice/sensitive.go",
+        "line": 100,
+        "digest": "1037919016f23625d841e4b2e1d2392058eb3e183365060e00849e3a0146210b",
+        "indicator": "Environment or clipboard access"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-ENV",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Privacy",
+      "title": "Environment or clipboard access",
+      "evidence": {
+        "file": "cmd/alice/shell.go",
+        "line": 74,
+        "digest": "9eab0caaa498cfa0485a55064b035a9f8bc777278a21cc566ffda3c525f4b325",
+        "indicator": "Environment or clipboard access"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-ENV",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Privacy",
+      "title": "Environment or clipboard access",
+      "evidence": {
+        "file": "cmd/bob/main.go",
+        "line": 114,
+        "digest": "b35215780c0458eb591ad84bd7ee6fc6fc66677b7da979e8cacc8a1cd24d700c",
+        "indicator": "Environment or clipboard access"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-ENV",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Privacy",
+      "title": "Environment or clipboard access",
+      "evidence": {
+        "file": "cmd/bob/rotate.go",
+        "line": 35,
+        "digest": "58aa514c54035e2e23e0210334143d729f8cd8b8594c86b88419344453187b8c",
+        "indicator": "Environment or clipboard access"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-ENV",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Privacy",
+      "title": "Environment or clipboard access",
+      "evidence": {
+        "file": "internal/localvault/localvault.go",
+        "line": 60,
+        "digest": "d1a35aca1312954b4c625fedcdcdfc5bbe18adf27ada77a1c843ea7087648c21",
+        "indicator": "Environment or clipboard access"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-EXEC",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Remote Code Execution",
+      "title": "Dynamic code or process execution",
+      "evidence": {
+        "file": "cmd/alice/exec.go",
+        "line": 10,
+        "digest": "11ad4afddb2cbb34f2c62e372504a9966160c630728ba073b7464269648eff0c",
+        "indicator": "Dynamic code or process execution"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-EXEC",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Remote Code Execution",
+      "title": "Dynamic code or process execution",
+      "evidence": {
+        "file": "cmd/alice/shell.go",
+        "line": 6,
+        "digest": "11ad4afddb2cbb34f2c62e372504a9966160c630728ba073b7464269648eff0c",
+        "indicator": "Dynamic code or process execution"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-EXEC",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Remote Code Execution",
+      "title": "Dynamic code or process execution",
+      "evidence": {
+        "file": "cmd/bob/main.go",
+        "line": 18,
+        "digest": "11ad4afddb2cbb34f2c62e372504a9966160c630728ba073b7464269648eff0c",
+        "indicator": "Dynamic code or process execution"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    {
+      "id": "RA-EXEC",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Remote Code Execution",
+      "title": "Dynamic code or process execution",
+      "evidence": {
+        "file": "e2e/full_test.go",
+        "line": 17,
+        "digest": "11ad4afddb2cbb34f2c62e372504a9966160c630728ba073b7464269648eff0c",
+        "indicator": "Dynamic code or process execution"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    }
+  ],
+  "endpoints": [
+    {
+      "host": "creativecommons.org",
+      "classification": "UNKNOWN"
+    },
+    {
+      "host": "example.com",
+      "classification": "UNKNOWN"
+    },
+    {
+      "host": "github.com",
+      "classification": "UNKNOWN"
+    },
+    {
+      "host": "www.eff.org",
+      "classification": "UNKNOWN"
+    },
+    {
+      "host": "api.github.com",
+      "classification": "DOCUMENTATION_REFERENCE"
+    },
+    {
+      "host": "claude.com",
+      "classification": "DOCUMENTATION_REFERENCE"
+    },
+    {
+      "host": "filippo.io",
+      "classification": "DOCUMENTATION_REFERENCE"
+    },
+    {
+      "host": "www.npmjs.com",
+      "classification": "DOCUMENTATION_REFERENCE"
+    }
+  ],
+  "coverage": {
+    "acquisition": {
+      "status": "COMPLETE",
+      "unit": "snapshots",
+      "total": 1,
+      "analyzed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only the selected snapshot.",
+      "percentage": 100.0
+    },
+    "inventory": {
+      "status": "PARTIAL",
+      "unit": "inventory entries",
+      "total": 93,
+      "analyzed": 92,
+      "skipped": 1,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Skipped entries may represent entire directories.",
+      "percentage": 98.9
+    },
+    "static_rules": {
+      "status": "PARTIAL",
+      "unit": "text files",
+      "total": 92,
+      "analyzed": 74,
+      "skipped": 18,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "First match per applicable rule per file.",
+      "percentage": 80.4
+    },
+    "language_parser": {
+      "status": "COMPLETE",
+      "unit": "eligible source files",
+      "total": 68,
+      "analyzed": 68,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only supported grammar families at this level.",
+      "percentage": 100.0
+    },
+    "sensitive_data_flow": {
+      "status": "COMPLETE",
+      "unit": "indexed IR functions",
+      "total": 572,
+      "analyzed": 572,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+      "percentage": 100.0
+    },
+    "call_target_resolution": {
+      "status": "OBSERVED",
+      "unit": "resolved internal call sites",
+      "total": null,
+      "analyzed": 391,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "source_to_sink_resolution": {
+      "status": "OBSERVED",
+      "unit": "observed IR source/sink pairs",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unresolved_calls": {
+      "status": "OBSERVED",
+      "unit": "unresolved security-relevant call sites",
+      "total": null,
+      "analyzed": 11,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unsupported_constructs": {
+      "status": "OBSERVED",
+      "unit": "unsupported construct observations",
+      "total": null,
+      "analyzed": 2039,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "budget_exhaustion": {
+      "status": "OBSERVED",
+      "unit": "analysis budget events",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "dependency_audit": {
+      "status": "COMPLETE",
+      "unit": "dependency adapters",
+      "total": 2,
+      "analyzed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Tool completion does not establish coverage of every dependency.",
+      "percentage": 100.0
+    },
+    "semantic_review": {
+      "status": "NOT_ANALYZED",
+      "unit": "candidate findings",
+      "total": 7,
+      "analyzed": 0,
+      "skipped": 7,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only evidence-validated annotations.",
+      "percentage": 0.0
+    },
+    "build_pipeline": {
+      "status": "NOT_ANALYZED",
+      "unit": "workflow files",
+      "total": 0,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Static rules only.",
+      "percentage": null
+    },
+    "release_integrity": {
+      "status": "NOT_ANALYZED",
+      "unit": "artifacts",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    },
+    "runtime_analysis": {
+      "status": "NOT_ANALYZED",
+      "unit": "executions",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    }
+  },
+  "flows": [
+    {
+      "source": {
+        "file": "cmd/alice/main.go",
+        "line": 49,
+        "digest": "fa9f72d1cdf484fd814402a43dcfd86fd0eb746b9261ba0591176bbd16b6ea6a",
+        "indicator": "Environment or clipboard access"
+      },
+      "sink": null,
+      "data_type": "Environment or clipboard access",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "cmd/alice/main.go",
+          "line": 49,
+          "digest": "fa9f72d1cdf484fd814402a43dcfd86fd0eb746b9261ba0591176bbd16b6ea6a",
+          "indicator": "Environment or clipboard access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "cmd/alice/sensitive.go",
+        "line": 100,
+        "digest": "1037919016f23625d841e4b2e1d2392058eb3e183365060e00849e3a0146210b",
+        "indicator": "Environment or clipboard access"
+      },
+      "sink": null,
+      "data_type": "Environment or clipboard access",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "cmd/alice/sensitive.go",
+          "line": 100,
+          "digest": "1037919016f23625d841e4b2e1d2392058eb3e183365060e00849e3a0146210b",
+          "indicator": "Environment or clipboard access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "cmd/alice/shell.go",
+        "line": 74,
+        "digest": "9eab0caaa498cfa0485a55064b035a9f8bc777278a21cc566ffda3c525f4b325",
+        "indicator": "Environment or clipboard access"
+      },
+      "sink": null,
+      "data_type": "Environment or clipboard access",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "cmd/alice/shell.go",
+          "line": 74,
+          "digest": "9eab0caaa498cfa0485a55064b035a9f8bc777278a21cc566ffda3c525f4b325",
+          "indicator": "Environment or clipboard access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "cmd/bob/main.go",
+        "line": 114,
+        "digest": "b35215780c0458eb591ad84bd7ee6fc6fc66677b7da979e8cacc8a1cd24d700c",
+        "indicator": "Environment or clipboard access"
+      },
+      "sink": null,
+      "data_type": "Environment or clipboard access",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "cmd/bob/main.go",
+          "line": 114,
+          "digest": "b35215780c0458eb591ad84bd7ee6fc6fc66677b7da979e8cacc8a1cd24d700c",
+          "indicator": "Environment or clipboard access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "cmd/bob/rotate.go",
+        "line": 35,
+        "digest": "58aa514c54035e2e23e0210334143d729f8cd8b8594c86b88419344453187b8c",
+        "indicator": "Environment or clipboard access"
+      },
+      "sink": null,
+      "data_type": "Environment or clipboard access",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "cmd/bob/rotate.go",
+          "line": 35,
+          "digest": "58aa514c54035e2e23e0210334143d729f8cd8b8594c86b88419344453187b8c",
+          "indicator": "Environment or clipboard access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "internal/localvault/localvault.go",
+        "line": 60,
+        "digest": "d1a35aca1312954b4c625fedcdcdfc5bbe18adf27ada77a1c843ea7087648c21",
+        "indicator": "Environment or clipboard access"
+      },
+      "sink": null,
+      "data_type": "Environment or clipboard access",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "internal/localvault/localvault.go",
+          "line": 60,
+          "digest": "d1a35aca1312954b4c625fedcdcdfc5bbe18adf27ada77a1c843ea7087648c21",
+          "indicator": "Environment or clipboard access"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "scripts/backup_pass.sh",
+        "line": 23,
+        "digest": "5edad093cf2ce8fcff043bc70f41edf6c7516b1c31deea7a4a1cb30a568d945d",
+        "indicator": "Sensitive credential location"
+      },
+      "sink": null,
+      "data_type": "Sensitive credential location",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "scripts/backup_pass.sh",
+          "line": 23,
+          "digest": "5edad093cf2ce8fcff043bc70f41edf6c7516b1c31deea7a4a1cb30a568d945d",
+          "indicator": "Sensitive credential location"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "scripts/dotfiles-backup.sh",
+        "line": 102,
+        "digest": "43e0f60ff52fa90b1e661d2eed9f1a641d2dc4545192c4246504fb633b820639",
+        "indicator": "Sensitive credential location"
+      },
+      "sink": null,
+      "data_type": "Sensitive credential location",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": true,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "HEURISTIC_MATCH",
+      "path": [
+        {
+          "file": "scripts/dotfiles-backup.sh",
+          "line": 102,
+          "digest": "43e0f60ff52fa90b1e661d2eed9f1a641d2dc4545192c4246504fb633b820639",
+          "indicator": "Sensitive credential location"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "cmd/bob/main.go",
+        "line": 401,
+        "digest": "cedc7d5cadd9f48dfd86fa5ea59796cf3b68b9d79e9063b6bd5bf87e04de2a4b",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "cmd/bob/main.go",
+          "line": 401,
+          "digest": "cedc7d5cadd9f48dfd86fa5ea59796cf3b68b9d79e9063b6bd5bf87e04de2a4b",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "e2e/full_test.go",
+        "line": 386,
+        "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "e2e/full_test.go",
+          "line": 386,
+          "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "e2e/full_test.go",
+        "line": 406,
+        "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "e2e/full_test.go",
+          "line": 406,
+          "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "e2e/full_test.go",
+        "line": 427,
+        "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "e2e/full_test.go",
+          "line": 427,
+          "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "e2e/full_test.go",
+        "line": 475,
+        "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "e2e/full_test.go",
+          "line": 475,
+          "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "e2e/full_test.go",
+        "line": 563,
+        "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "e2e/full_test.go",
+          "line": 563,
+          "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "e2e/full_test.go",
+        "line": 593,
+        "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+        "indicator": "READ Environment variable"
+      },
+      "sink": null,
+      "data_type": "READ Environment variable",
+      "transformations": [],
+      "destination": "Unknown",
+      "status": "untraceable",
+      "confidence": "UNVERIFIED",
+      "lexical_only": false,
+      "authorization": "Unknown",
+      "consent": "Unknown",
+      "encryption": "Unknown",
+      "supporting_evidence": [],
+      "verification": "UNRESOLVED",
+      "path": [
+        {
+          "file": "e2e/full_test.go",
+          "line": 593,
+          "digest": "bf84b276a24db82d269e8921b3ca8d574482f0d4a8642768e90daea856607638",
+          "indicator": "READ Environment variable"
+        }
+      ]
+    }
+  ],
+  "domains": [
+    "api.github.com",
+    "claude.com",
+    "creativecommons.org",
+    "example.com",
+    "filippo.io",
+    "github.com",
+    "www.eff.org",
+    "www.npmjs.com"
+  ],
+  "domain_evidence": {
+    "www.npmjs.com": [
+      {
+        "file": "README.md",
+        "line": 32,
+        "digest": "47ef60312bd5ec6ee7d1ed0d02aaa0af8b0738e6494bf6484c0c4ba2442c90ff",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      }
+    ],
+    "filippo.io": [
+      {
+        "file": "README.md",
+        "line": 577,
+        "digest": "b24b6e6d2a859ec8f5c032e5bbe03de8fa5d07ba0fa88f7f98f85ebe47f9f22e",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      }
+    ],
+    "github.com": [
+      {
+        "file": "cmd/alice/main.go",
+        "line": 104,
+        "digest": "44eccf6a40db8487be8443361e378d14ba7186140d9c08b5bf46c913a2a64054",
+        "indicator": "UNKNOWN"
+      },
+      {
+        "file": "cmd/bob/main.go",
+        "line": 87,
+        "digest": "44eccf6a40db8487be8443361e378d14ba7186140d9c08b5bf46c913a2a64054",
+        "indicator": "UNKNOWN"
+      },
+      {
+        "file": "internal/eth/eth.go",
+        "line": 37,
+        "digest": "a34ffed132b061648f9be5ef419d4cb2942d49b0f4dcc464a06854719b9bcbaf",
+        "indicator": "UNKNOWN"
+      },
+      {
+        "file": "internal/version/version.go",
+        "line": 20,
+        "digest": "8f20dae8adf28655be44ac7a6fab39c585bb89353d89e7626128df8c5ce40f2a",
+        "indicator": "UNKNOWN"
+      }
+    ],
+    "api.github.com": [
+      {
+        "file": "docs/superpowers/plans/2026-05-28-alice-exec.md",
+        "line": 821,
+        "digest": "1a7c096323100d5c7af266597bdb4265e1836ccec2cc096c4864f957d56f38c5",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      },
+      {
+        "file": "docs/superpowers/specs/2026-05-29-alice-exec-allowlist-design.md",
+        "line": 92,
+        "digest": "0e45369350f0e4f0f972ed15d4b4ea782dce21274a888f0603d7da5453a8ab0c",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      }
+    ],
+    "claude.com": [
+      {
+        "file": "docs/superpowers/plans/2026-05-28-alice-exec.md",
+        "line": 983,
+        "digest": "48a19a429e37d2ac1e72bf4b5f1bf04fe7f5b9eb4182aee2b3a5d43e1111c71d",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      },
+      {
+        "file": "docs/superpowers/plans/2026-05-29-exec-allowlist-confirm.md",
+        "line": 712,
+        "digest": "48a19a429e37d2ac1e72bf4b5f1bf04fe7f5b9eb4182aee2b3a5d43e1111c71d",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      },
+      {
+        "file": "docs/superpowers/plans/2026-05-29-exec-allowlist.md",
+        "line": 1364,
+        "digest": "48a19a429e37d2ac1e72bf4b5f1bf04fe7f5b9eb4182aee2b3a5d43e1111c71d",
+        "indicator": "DOCUMENTATION_REFERENCE"
+      }
+    ],
+    "example.com": [
+      {
+        "file": "internal/aclrules/lint.go",
+        "line": 88,
+        "digest": "baa467b537e007fdee8709f6bc35459a05cbb83fadab8aed1c2ce5e459f9a1ed",
+        "indicator": "UNKNOWN"
+      }
+    ],
+    "www.eff.org": [
+      {
+        "file": "internal/pwgen/wordlist.txt",
+        "line": 1,
+        "digest": "e586c9520b543a3692fff6b6d707ebcb71eb0fa0777e83c3c9d95b82a8690049",
+        "indicator": "UNKNOWN"
+      }
+    ],
+    "creativecommons.org": [
+      {
+        "file": "internal/pwgen/wordlist.txt",
+        "line": 2,
+        "digest": "379f78fc1d34fe4aba0cd69d717c2951e863330840ea55ab5b24dd92ee0be27c",
+        "indicator": "UNKNOWN"
+      }
+    ]
+  },
+  "inventory": {
+    "text_files": 92,
+    "text_bytes": 997388,
+    "skipped": 1,
+    "python_eligible": 0,
+    "rule_files": 74,
+    "python_ast_files": 0,
+    "ir_eligible": 68,
+    "ir_parsed": 68,
+    "ir_failed": 0,
+    "ir_functions": 572,
+    "ir_candidates": 572,
+    "ir_analyzed": 572,
+    "tree_cache_hits": 505,
+    "ir_cache_hits": 515
+  },
+  "skipped_files": {
+    "docs/anb-demo.gif": "binary or unsupported encoding"
+  },
+  "changes": {
+    "dependencies": [
+      "github.com/FactomProject/basen@v0.0.0-20150613233007-fe3947df716e",
+      "github.com/FactomProject/btcutilecc@v0.0.0-20130527213604-d3a63a5752ec",
+      "github.com/btcsuite/btcd/btcec/v2@v2.5.0",
+      "github.com/decred/dcrd/dcrec/secp256k1/v4@v4.4.0",
+      "github.com/tyler-smith/go-bip32@v1.0.0",
+      "github.com/tyler-smith/go-bip39@v1.1.0",
+      "golang.org/x/crypto@v0.52.0",
+      "golang.org/x/sys@v0.45.0",
+      "golang.org/x/term@v0.43.0"
+    ],
+    "permissions": [],
+    "install_scripts": [],
+    "binaries": [
+      "docs/anb-demo.gif"
+    ],
+    "cryptography": [],
+    "updates": [],
+    "sensitive_access": [
+      "cmd/alice/main.go RA-ENV fa9f72d1cdf484fd",
+      "cmd/alice/sensitive.go RA-ENV 1037919016f23625",
+      "cmd/alice/shell.go RA-ENV 9eab0caaa498cfa0",
+      "cmd/bob/main.go RA-ENV b35215780c0458eb",
+      "cmd/bob/rotate.go RA-ENV 58aa514c54035e2e",
+      "internal/localvault/localvault.go RA-ENV d1a35aca1312954b",
+      "scripts/backup_pass.sh RA-CRED 5edad093cf2ce8fc",
+      "scripts/dotfiles-backup.sh RA-CRED 43e0f60ff52fa90b"
+    ],
+    "pipeline": []
+  },
+  "semantic_reviews": [],
+  "status": "HIGH_RISK",
+  "limitations": [
+    "Indicators and literal domain references require context. Static flows do not establish runtime transfer, intent or consent.",
+    "Rule inventory records the first match per rule per file. Python AST and bounded multi-language IR model selected expressions; consult per-dimension coverage.",
+    "Release binaries, source correspondence, provenance and signatures are unverified. Repository metadata outside the collected fields is Unknown.",
+    "Acquisition covers the GitHub source archive; export-ignore, submodules and release assets can omit upstream content.",
+    "Skipped inventory entries were not analyzed."
+  ],
+  "assessment": {
+    "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+    "vulnerability_risk": "HIGH",
+    "supply_chain_integrity": "UNVERIFIED",
+    "audit_completeness": "PARTIAL",
+    "recommended_action": "ISOLATED_EVALUATION_ONLY"
+  },
+  "risk_summary": {
+    "INFO": 4,
+    "HIGH": 1,
+    "MEDIUM": 2
+  }
+}
