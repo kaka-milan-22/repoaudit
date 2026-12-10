@@ -1,0 +1,257 @@
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from repoaudit.acquisition import Snapshot
+from repoaudit.analysis import analyze
+from repoaudit.config import Config
+from repoaudit.models import Check, Report
+from repoaudit.provider_adapter import WireError, usage
+from repoaudit.providers import context, estimated_cost, review
+from repoaudit.review_context import source_line
+
+DATA = json.loads(
+    (Path(__file__).parents[1] / "fixtures/deep/boundaries.json").read_bytes()
+)
+
+
+@pytest.mark.parametrize("case", DATA, ids=[c["label"] for c in DATA])
+def test_boundary_cases(case):
+    snap = Snapshot("synthetic", commit="a" * 40, files=case["files"])
+    report = analyze(snap, "standard")
+    hits = [f for f in report.findings if f.id == case["rule"]]
+    assert bool(hits) == case["expected"]
+    for f in hits:
+        assert (
+            f.supporting_evidence
+            and f.verification == "PARTIAL_PATH"
+            and not f.verified
+        )
+        for e in [f.evidence, *f.supporting_evidence]:
+            assert (
+                hashlib.sha256(
+                    snap.files[e.file].split("\n")[e.line - 1].encode()
+                ).hexdigest()
+                == e.digest
+            )
+        assert context(f, snap, report)["commit_sha"] == snap.commit
+
+
+def test_wrapped_return_used_by_caller():
+    src = """package app
+import ("net/http";"log";"fmt")
+func send(keyToken string) error {
+u := "https://example.invalid/"+keyToken
+_,err:=http.Get(u)
+return fmt.Errorf("transport: %w",err)
+}
+func job(){e:=send(config.Token);log.Print(e)}
+"""
+    hits = analyze(Snapshot("sample", files={"a.go": src}), "standard").findings
+    assert any(
+        f.classification_basis == "LOG_OUTPUT" and f.evidence.line == 8 for f in hits
+    )
+
+
+@pytest.mark.parametrize(
+    "line,category",
+    [
+        (
+            'cp "$file" /Users/sampleuser/Library/LaunchAgents/sampleuser.plist',
+            "USER_LAUNCH_AGENT",
+        ),
+        ('cp "$file" /etc/systemd/system/example.service', "SYSTEMD_UNIT"),
+        ("mkdir /tmp/sampleuser", "TEMPORARY_PATH"),
+    ],
+)
+def test_shell_context(line, category):
+    text = source_line("installer.sh", line, 1)
+    assert category in text and "sampleuser" not in text
+    assert "dummy-token" not in source_line("a.sh", 'password="dummy-token"', 1)
+
+
+@pytest.mark.parametrize(
+    "states,expected",
+    [
+        (["PASS", "PASS"], "NO_KNOWN_ADVISORIES"),
+        (["FAILED", "PASS"], "SCANNER_FAILED"),
+        (["PASS", "SKIPPED"], "PARTIAL_SCANNER_COVERAGE"),
+        (["SKIPPED", "NOT_AVAILABLE"], "NOT_ANALYZED"),
+    ],
+)
+def test_dependency_status(states, expected):
+    r = Report(
+        repository="fixture",
+        commit_sha="a" * 40,
+        revision_kind="synthetic",
+        configuration={},
+        checks=[
+            Check(name=n, status=s)
+            for n, s in zip(["trivy", "osv-scanner"], states, strict=True)
+        ],
+    )
+    assert r.dependency_assessment["status"] == expected
+    assert (
+        r.dependency_assessment["coverage"] != "COMPLETE"
+        and r.dependency_assessment["database_freshness"] == "UNKNOWN"
+    )
+
+
+def test_token_subsets_and_cache_creation():
+    counts, total, complete = usage(
+        {
+            "usage": {
+                "input_tokens": 12,
+                "cache_creation_input_tokens": 8,
+                "cache_read_input_tokens": 6,
+                "output_tokens": 4,
+            }
+        }
+    )
+    assert (
+        complete
+        and total == 30
+        and counts["input"] == 26
+        and counts["uncached_input"] == 12
+    )
+    prices = {
+        "input_usd_per_million": 2,
+        "output_usd_per_million": 4,
+        "cached_input_usd_per_million": 1,
+        "cache_write_usd_per_million": 3,
+    }
+    assert estimated_cost(Config(**prices), counts) is None
+    assert (
+        estimated_cost(
+            Config(
+                **prices,
+                pricing_updated_at="2026-01-01",
+                pricing_source="https://example.invalid/rates",
+            ),
+            counts,
+        )
+        == 70 / 1e6
+    )
+    with pytest.raises(WireError):
+        usage(
+            {
+                "usage": {
+                    "input_tokens": 2,
+                    "output_tokens": 4,
+                    "output_tokens_details": {"reasoning_tokens": 5},
+                }
+            }
+        )
+    assert usage({}) is None
+
+
+def test_mock_cost_reporting_and_reservations(monkeypatch):
+    def respond(req):
+        p = json.loads(json.loads(req.content)["messages"][-1]["content"])
+        answer = {
+            "file": p["file"],
+            "line": p["line"],
+            "quote": p["context"][str(p["line"])],
+            "assessment": "insufficient",
+        }
+        return httpx.Response(
+            200,
+            json={
+                "model": "test",
+                "choices": [{"message": {"content": json.dumps(answer)}}],
+                "usage": {
+                    "prompt_tokens": 100,
+                    "completion_tokens": 60,
+                    "prompt_tokens_details": {"cached_tokens": 20},
+                    "completion_tokens_details": {"reasoning_tokens": 45},
+                },
+            },
+        )
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda **kw: client(transport=httpx.MockTransport(respond), **kw),
+    )
+    cfg = Config(
+        provider="compatible",
+        allow_send=True,
+        model="test",
+        endpoint="https://example.invalid/chat",
+        candidates=1,
+        max_requests=1,
+        input_usd_per_million=2,
+        cached_input_usd_per_million=1,
+        output_usd_per_million=4,
+        cost_budget_usd=1,
+        pricing_source="https://example.invalid/pricing",
+        pricing_updated_at="2026-01-01",
+    )
+    s = Snapshot("s", files={"x.py": 'import os\nx=os.getenv("SYNTHETIC")'})
+    r = analyze(s, "standard")
+    asyncio.run(review(s, r, cfg, True))
+    u = r.metadata["llm_usage"]
+    assert u["estimated_cost_usd"] == 420 / 1e6 and u["provider_reported_tokens"] == 160
+    assert (
+        u["cost_per_request_usd"] == u["estimated_cost_usd"]
+        and u["cost_per_classification_usd"] is None
+    )
+    assert u["tokens_reserved"] + u["remaining_admission_budget"] == cfg.token_budget
+    assert (
+        len(u["request_latency_seconds"])
+        == u["requests_sent"]
+        == u["successful_requests"]
+        == 1
+    )
+
+
+def test_checked_shared_path_has_separate_evidence_and_exclusive_negative():
+    code = 'p="/tmp/demo.txt"\nif not os.path.exists(p):\n    with open(p,"w") as stream: pass'
+
+    def matches(src):
+        return [
+            f
+            for f in analyze(
+                Snapshot("case", files={"case.py": src}), "standard"
+            ).findings
+            if f.id == "RA-TMP-SHARED"
+        ]
+
+    hit = matches(code)[0]
+    assert {"CWE-59", "CWE-367"} <= set(hit.weaknesses)
+    assert [e.line for e in hit.supporting_evidence] == [1, 2]
+    assert not matches(code.replace('"w"', '"x"'))
+
+
+def test_unresolved_markup_capability_and_safe_listener():
+    s = Snapshot(
+        "case",
+        files={
+            "a.ts": "function view(x:string){ panel.innerHTML=x; panel.addEventListener('click', handler); }"
+        },
+    )
+    r = analyze(s, "standard")
+    caps = [f for f in r.capabilities if f.id == "RA-DOM-CAPABILITY"]
+    assert len(caps) == 1 and caps[0].verification == "UNRESOLVED"
+    assert not any(f.id == "RA-DOM-CONTEXT" for f in r.findings)
+
+
+def test_environment_derived_url_field():
+    src = """package app
+import ("os";"fmt";"net/http")
+func send() error {
+x:=os.Getenv("SYNTHETIC_API_TOKEN")
+p:=fmt.Sprintf("https://example.invalid/%s",x)
+_,fail:=http.Get(p)
+return fail
+}"""
+    r = analyze(Snapshot("case", files={"svc.go": src}), "standard")
+    assert any(
+        f.id == "RA-CREDENTIAL-ERROR" and f.supporting_evidence[0].line == 4
+        for f in r.findings
+    )

@@ -116,6 +116,10 @@ def _context(f: Finding, s: Snapshot, r: Report) -> dict[str, object]:
 
     e = f.evidence
     cite(e.file, e.line, f.title, e.digest)
+    for step in f.supporting_evidence:
+        cite(step.file, step.line, step.indicator, step.digest)
+    if f.analysis_limit:
+        packet["static_limit"] = f.analysis_limit
     if f.advisories:
         adv = f.advisories[0]
         packet["advisory"] = {
@@ -298,9 +302,52 @@ def annotation(answer: str, p: dict[str, object], f: Finding) -> dict[str, str]:
     return result
 
 
+def estimated_cost(c: Config, counts: dict[str, int]) -> float | None:
+    if (
+        not c.pricing_source
+        or not c.pricing_updated_at
+        or c.input_usd_per_million is None
+        or c.output_usd_per_million is None
+    ):
+        return None
+    if (
+        counts["cached_input"]
+        and c.cached_input_usd_per_million is None
+        or counts.get("cache_write")
+        and c.cache_write_usd_per_million is None
+    ):
+        return None
+    return (
+        counts.get("uncached_input", 0) * c.input_usd_per_million
+        + counts["cached_input"] * (c.cached_input_usd_per_million or 0)
+        + counts.get("cache_write", 0) * (c.cache_write_usd_per_million or 0)
+        + counts["output"] * c.output_usd_per_million
+    ) / 1e6
+
+
 async def review(
     s: Snapshot, r: Report, c: Config, enabled: bool, preview: bool = False
 ) -> None:
+    started = time.monotonic()
+    latencies: list[float] = []
+    provider_info = {
+        "provider": c.provider,
+        "requested_model": c.model,
+        "api_type": (
+            "responses"
+            if c.api_type == "responses"
+            or c.api_type == "auto"
+            and c.provider == "openai"
+            and c.endpoint.rstrip("/").endswith("/responses")
+            else "messages"
+            if c.provider == "anthropic"
+            else "chat_completions"
+        )
+        if c.provider != "disabled"
+        else None,
+        "pricing_source": c.pricing_source,
+        "pricing_updated_at": c.pricing_updated_at,
+    }
     candidates = sorted(
         [*r.findings, *(f for f in r.capabilities if f.id == "RA-OBF")],
         key=lambda f: (
@@ -349,8 +396,24 @@ async def review(
     r.metadata["semantic_admission"] = admissions
     if preview or not enabled or not c.allow_send or c.provider == "disabled":
         r.metadata["llm_usage"] = {
+            **provider_info,
+            "successful_requests": 0,
+            "request_latency_seconds": [],
+            "remaining_admission_budget": c.token_budget,
+            "tokens_reserved": 0,
+            "duration_seconds": time.monotonic() - started,
             "candidate_count": total,
             "eligible_candidates": len(candidates),
+            "cache_hits": 0,
+            "retry_count": 0,
+            "models_returned": [],
+            "usage_reported_requests": 0,
+            "usage_complete": True,
+            "token_breakdown": None,
+            "estimated_cost_ceiling_usd": 0 if c.cost_budget_usd is not None else None,
+            "cost_per_request_usd": None,
+            "cost_per_validated_annotation_usd": None,
+            "cost_per_classification_usd": None,
             "requests_sent": 0,
             "analysis_status": "SKIPPED",
             "execution_status": "SKIPPED",
@@ -404,6 +467,7 @@ async def review(
     next_request = 0.0
     lock = asyncio.Lock()
     cached = 0
+    observed_counts: dict[str, int] = {}
     token_counts = {"input": 0, "cached_input": 0, "output": 0, "reasoning": 0}
     models_used: set[str] = set()
     usage = 0
@@ -413,7 +477,12 @@ async def review(
     def reserve(tokens: int) -> bool:
         nonlocal budget, reservations, reserved_cost
         cost = (
-            (tokens - c.max_tokens) * (c.input_usd_per_million or 0)
+            (tokens - c.max_tokens)
+            * max(
+                c.input_usd_per_million or 0,
+                c.cached_input_usd_per_million or 0,
+                c.cache_write_usd_per_million or 0,
+            )
             + c.max_tokens * (c.output_usd_per_million or 0)
         ) / 1e6
         if (
@@ -465,6 +534,7 @@ async def review(
                         break
                     if not reserve(amount):
                         break
+                    request_start: float | None = None
                     try:
                         async with sem:
                             async with lock:
@@ -478,6 +548,7 @@ async def review(
                                     time.monotonic() + 60 / c.requests_per_minute
                                 )
                             diagnostic = "provider_request_failed"
+                            request_start = time.monotonic()
                             sent += 1
                             retry_count += int(attempt > 0)
                             outcome = "PROVIDER_FAILURE"
@@ -495,6 +566,10 @@ async def review(
                                             raw.clear()
                                             break
                                         raise ValueError("response size")
+                                latencies.append(
+                                    round(time.monotonic() - request_start, 4)
+                                )
+                                request_start = None
                                 if not response.is_success:
                                     info = wire.failure(
                                         response.status_code, bytes(raw)
@@ -529,10 +604,59 @@ async def review(
                                 measured = wire.usage(obj)
                                 if measured is not None:
                                     counts, total_tokens, priced = measured
+                                    native = obj["usage"]
+                                    has_read = (
+                                        "cache_read_input_tokens" in native
+                                        or any(
+                                            isinstance(native.get(k), dict)
+                                            and "cached_tokens" in native[k]
+                                            for k in (
+                                                "prompt_tokens_details",
+                                                "input_tokens_details",
+                                            )
+                                        )
+                                    )
+                                    observed = {
+                                        "input": "input_tokens" in native
+                                        or "prompt_tokens" in native,
+                                        "output": "output_tokens" in native
+                                        or "completion_tokens" in native,
+                                        "cached_input": has_read,
+                                        "uncached_input": priced and has_read,
+                                        "cache_write": "cache_creation_input_tokens"
+                                        in native,
+                                        "reasoning": any(
+                                            isinstance(native.get(k), dict)
+                                            and "reasoning_tokens" in native[k]
+                                            for k in (
+                                                "completion_tokens_details",
+                                                "output_tokens_details",
+                                            )
+                                        ),
+                                    }
+                                    for label, present in observed.items():
+                                        observed_counts[label] = observed_counts.get(
+                                            label, 0
+                                        ) + int(present)
                                     for label, count in counts.items():
-                                        token_counts[label] += count
+                                        token_counts[label] = (
+                                            token_counts.get(label, 0) + count
+                                        )
                                     usage += total_tokens
-                                    priced_requests += int(priced)
+                                    priced_requests += int(
+                                        priced
+                                        and (
+                                            "cache_read_input_tokens" in obj["usage"]
+                                            or any(
+                                                isinstance(obj["usage"].get(k), dict)
+                                                and "cached_tokens" in obj["usage"][k]
+                                                for k in (
+                                                    "prompt_tokens_details",
+                                                    "input_tokens_details",
+                                                )
+                                            )
+                                        )
+                                    )
                                     usage_reported += 1
                                 answer = wire.answer(obj, body, c.provider)
                                 protocol_responses += 1
@@ -571,6 +695,9 @@ async def review(
                             else "network_failure"
                         )
                         diagnostics.append({"reason": diagnostic, "retryable": True})
+                        if request_start is not None:
+                            latencies.append(round(time.monotonic() - request_start, 4))
+                            request_start = None
                         if attempt < c.retries:
                             await asyncio.sleep(0.25 * 2**attempt)
                         continue
@@ -587,6 +714,9 @@ async def review(
                                 {"reason": "invalid_response", "retryable": False}
                             )
                         break
+                    finally:
+                        if request_start is not None:
+                            latencies.append(round(time.monotonic() - request_start, 4))
                 if result is None:
                     failed = True
                     result = {
@@ -653,18 +783,23 @@ async def review(
             and a.get("validation_status") == "PASSED"
             for a in r.semantic_reviews
         ),
-        "estimated_cost_usd": (
-            token_counts["input"] * c.input_usd_per_million
-            + token_counts["output"] * c.output_usd_per_million
-        )
-        / 1e6
-        if sent
-        and priced_requests == sent
-        and c.input_usd_per_million is not None
-        and c.output_usd_per_million is not None
+        **provider_info,
+        "estimated_cost_usd": estimated_cost(c, token_counts)
+        if sent and priced_requests == sent
         else None,
+        "successful_requests": protocol_responses,
+        "usage_reported_requests": usage_reported,
+        "usage_complete": usage_reported == sent,
+        "duration_seconds": round(time.monotonic() - started, 4),
+        "request_latency_seconds": latencies,
+        "remaining_admission_budget": budget,
         "models_returned": sorted(models_used),
-        "token_breakdown": token_counts if usage_reported else None,
+        "token_breakdown": {
+            label: token_counts.get(label) if n == usage_reported else None
+            for label, n in observed_counts.items()
+        }
+        if usage_reported
+        else None,
         "diagnostics": diagnostics,
         "retry_count": retry_count,
         "requests_reserved": reservations,
@@ -679,6 +814,13 @@ async def review(
     assert isinstance(stats, dict)
     valid = stats["validated_annotations"]
     classified = valid - stats["insufficient_evidence"]
+    cost = stats["estimated_cost_usd"]
+    for name, denom in (
+        ("cost_per_request_usd", sent),
+        ("cost_per_validated_annotation_usd", valid),
+        ("cost_per_classification_usd", classified),
+    ):
+        stats[name] = cost / denom if cost is not None and denom else None
     stats.update(
         classified_annotations=classified,
         execution_status="FAILED"

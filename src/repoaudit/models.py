@@ -55,6 +55,10 @@ class Finding(BaseModel):
     evidence: Evidence
     recommendation: str
     verified: bool = False
+    supporting_evidence: list[Evidence] = []
+    verification: str | None = None
+    weaknesses: list[str] = []
+    analysis_limit: str = ""
     advisories: list[Advisory] = []
     secret_classification: str | None = None
     classification_basis: str = ""
@@ -150,6 +154,13 @@ class Report(BaseModel):
     semantic_reviews: list[dict[str, str]] = []
     status: str = "INCOMPLETE"
     limitations: list[str] = []
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def dependency_assessment(self) -> dict[str, object]:
+        from .assessment import dependency_assessment
+
+        return dependency_assessment(self)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

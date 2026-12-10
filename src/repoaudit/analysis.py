@@ -11,6 +11,7 @@ import yaml
 from pydantic import BaseModel
 
 from .acquisition import Snapshot
+from .boundary_rules import inspect_file
 from .coverage import endpoint_class, rank
 from .flow import analyze_flows
 from .models import Category, Check, Evidence, Finding, Level, Report, Severity
@@ -25,7 +26,9 @@ class Rule(BaseModel):
 
 
 RULE_BYTES = files("repoaudit").joinpath("rules.yaml").read_bytes()
-RULE_VERSION = hashlib.sha256(RULE_BYTES).hexdigest()
+RULE_VERSION = hashlib.sha256(
+    RULE_BYTES + files("repoaudit").joinpath("boundary_rules.py").read_bytes()
+).hexdigest()
 RULES = [
     (r, re.compile(r.pattern, re.MULTILINE))
     for item in yaml.safe_load(RULE_BYTES)
@@ -204,6 +207,8 @@ def analyze(
                 del citations[4:]
 
         path = PurePosixPath(name)
+        if level != "quick":
+            inspect_file(name, value, r)
         if path.suffix.lower() not in EXT and not value.startswith("#!"):
             continue
         rule_files += 1
@@ -383,7 +388,9 @@ def analyze(
     r.changes = {k: sorted(v) for k, v in changes.items()}
     r.checks.append(
         Check(
-            name="rules", status="FINDINGS" if counts else "PASS", version=RULE_VERSION
+            name="rules",
+            status="FINDINGS" if counts or r.findings else "PASS",
+            version=RULE_VERSION,
         )
     )
     if failures:

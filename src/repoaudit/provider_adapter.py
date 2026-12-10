@@ -247,6 +247,19 @@ def usage(obj: dict[str, Any]) -> tuple[dict[str, int], int, bool] | None:
         if not isinstance(detail, dict):
             raise WireError("invalid_response")
         counts[key] = count(detail.get(field, 0))
+    if "cache_read_input_tokens" in stats or "cache_creation_input_tokens" in stats:
+        # Anthropic reports fresh input separately from cache reads and writes.
+        counts["cached_input"] = count(stats.get("cache_read_input_tokens", 0))
+        counts["cache_write"] = count(stats.get("cache_creation_input_tokens", 0))
+        counts["input"] += counts["cached_input"] + counts["cache_write"]
+    if (
+        counts["cached_input"] > counts["input"]
+        or counts["reasoning"] > counts["output"]
+    ):
+        raise WireError("invalid_response")
+    counts["uncached_input"] = (
+        counts["input"] - counts["cached_input"] - counts.get("cache_write", 0)
+    )
     priced = ("prompt_tokens" in stats and "completion_tokens" in stats) or (
         "input_tokens" in stats and "output_tokens" in stats
     )

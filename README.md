@@ -6,7 +6,7 @@
 
 <p align="center">Trace sensitive data from a source line to its destination.<br>Review the evidence for suspicious behavior and software supply chain risks at a specific commit.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.4">Download v0.2.4</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.5">Download v0.2.5</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -30,7 +30,7 @@ The report recommends isolated evaluation. Static analysis cannot establish that
 Install the release wheel with uv, then check the installed version.
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.4/repoaudit-0.2.4-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.5/repoaudit-0.2.5-py3-none-any.whl
 repoaudit --version
 ```
 
@@ -51,6 +51,8 @@ Reports support terminal, JSON, Markdown, HTML and SARIF. Choose a fresh output 
 ## Reading the evidence
 
 npm lockfile reports show installed paths, observed production/development and build-script references, and separate environment exposures. Trivy includes development dependencies. A critical dependency advisory does not establish that the deployed application is directly exploitable. The Experimental AI Review section separates validated citations, rejected annotations, provider failures and reported usage. [Pinned repository comparison](docs/v0.2.4/validation.md)
+
+The v0.2.6 source adds bounded checks for markup injection, credential-bearing HTTP errors and predictable temporary storage. The three reported regressions were recovered on the vulnerable revision; the external held-out set exposed substantial recall gaps. [Detection evidence and benchmarks](docs/v0.2.6/validation.md) · [Detection rules](docs/detection-rules.md)
 
 | Level | Coverage |
 | --- | --- |

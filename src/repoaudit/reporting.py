@@ -22,6 +22,8 @@ def key(f: Finding) -> tuple[str, str, str]:
             + " "
             + package.canonical_purl
         )
+    if f.verification and f.supporting_evidence:
+        identity += f" {f.classification_basis} {f.evidence.line}"
     return identity, f.evidence.file, f.evidence.digest
 
 
@@ -142,6 +144,24 @@ def review_text(r: Report) -> str:
     usage = section["usage"]
     if isinstance(usage, dict):
         for field in (
+            "provider",
+            "requested_model",
+            "models_returned",
+            "api_type",
+            "successful_requests",
+            "usage_reported_requests",
+            "usage_complete",
+            "cache_hits",
+            "duration_seconds",
+            "request_latency_seconds",
+            "tokens_reserved",
+            "remaining_admission_budget",
+            "estimated_cost_ceiling_usd",
+            "pricing_source",
+            "pricing_updated_at",
+            "cost_per_request_usd",
+            "cost_per_validated_annotation_usd",
+            "cost_per_classification_usd",
             "execution_status",
             "evidence_validation_status",
             "analysis_status",
@@ -217,6 +237,9 @@ def render(r: Report, fmt: str) -> str:
         return data
     decision = "\n".join(
         f"{k.replace(chr(95), chr(32)).title()}    {v}" for k, v in r.assessment.items()
+    )
+    decision += "\nDependency advisory check    " + str(
+        r.dependency_assessment["status"]
     )
     if fmt == "markdown":
         # Indented literal block cannot be closed by a repository-controlled fence.
@@ -362,7 +385,16 @@ def render(r: Report, fmt: str) -> str:
         return (
             """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>RepoAudit</title><style>
             :root{color-scheme:dark}body{background:#16181c;color:#e4e4e2;font:16px/1.5 system-ui;margin:3vw auto;max-width:76rem;padding:1rem}h2,summary{color:#abc1b5}code,pre,td{overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#202328;padding:1em}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #383d42;padding:.45rem}th{color:#b9c4d0}details{margin:2rem 0}summary{cursor:pointer}</style><h1>RepoAudit</h1>"""
-            + table(("Assessment", "Decision"), list(r.assessment.items()))
+            + table(
+                ("Assessment", "Decision"),
+                [
+                    *r.assessment.items(),
+                    (
+                        "Dependency advisory check",
+                        str(r.dependency_assessment["status"]),
+                    ),
+                ],
+            )
             + "<p>"
             + exposure_note
             + "</p>"
@@ -452,6 +484,7 @@ def terminal(r: Report) -> None:
     )
     for label, value in r.assessment.items():
         console.print(label.replace("_", " ").title(), value)
+    console.print("Dependency advisory check", str(r.dependency_assessment["status"]))
     if any(f.advisories for f in r.findings):
         console.print(EXPOSURE_NOTE + "\n" + display_section(breakdown(r)))
     console.print(

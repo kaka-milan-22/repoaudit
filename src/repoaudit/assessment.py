@@ -9,6 +9,44 @@ if TYPE_CHECKING:
     from .models import Report
 
 
+def dependency_assessment(r: Report) -> dict[str, object]:
+    checks = {c.name: c.status for c in r.checks if c.name in {"osv-scanner", "trivy"}}
+    completed = sum(v in {"PASS", "FINDINGS"} for v in checks.values())
+    groups = [
+        f for f in r.findings if f.advisories or f.category == "Known Vulnerability"
+    ]
+    known = [
+        a.native_severity
+        for f in groups
+        for a in f.advisories
+        if a.native_severity.upper()
+        in {"LOW", "MEDIUM", "MODERATE", "HIGH", "CRITICAL"}
+    ]
+    status = (
+        ("ADVISORIES_REPORTED" if known else "ADVISORY_SEVERITY_UNKNOWN")
+        if groups
+        else (
+            "SCANNER_FAILED"
+            if "FAILED" in checks.values()
+            else "NO_KNOWN_ADVISORIES"
+            if completed == 2
+            else "PARTIAL_SCANNER_COVERAGE"
+            if completed
+            else "NOT_ANALYZED"
+        )
+    )
+    return {
+        "status": status,
+        "scanners_completed": completed,
+        "scanners_expected": 2,
+        "scanner_status": checks,
+        "advisory_count": len(groups),
+        "coverage": "PARTIAL" if completed else "UNKNOWN",
+        "database_freshness": "UNKNOWN",
+        "limitation": "Applies to observed dependency inputs and the recorded database snapshots. Inventory completeness and database freshness are not independently verified.",
+    }
+
+
 def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
     ranks = ("INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL")
     complete = r.coverage
@@ -92,7 +130,13 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
         default=None,
     )
     risk = vulnerability or (
-        "NO_SIGNIFICANT_FINDINGS" if coverage == "COMPLETE_WITHIN_SCOPE" else "UNKNOWN"
+        "NO_SIGNIFICANT_FINDINGS"
+        if coverage == "COMPLETE_WITHIN_SCOPE"
+        and not r.dependency_assessment["advisory_count"]
+        or inspected
+        and r.dependency_assessment["status"] == "NO_KNOWN_ADVISORIES"
+        and not failed
+        else "UNKNOWN"
     )
     integrity = "UNVERIFIED"
     if artifact is not None:

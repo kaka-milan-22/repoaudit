@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.2.6 (source preparation)
+
+Add static evidence for untrusted values in HTML execution contexts, credential-bearing Go HTTP errors and nonexclusive temporary storage operations. Preserve partial paths and distinguish unresolved markup capabilities. The dependency assessment records scanner completion and advisory scope. Shell evidence can disclose a standard path category without disclosing the service basename.
+
+AI accounting distinguishes cache reads and writes, reasoning tokens, remaining admission capacity and estimated usage cost. Price provenance and complete applicable usage are required for dollar estimates. Experimental AI remains opt-in. [Four-way regression and independent benchmark](docs/v0.2.6/validation.md)
+
 ## v0.2.5 (source update)
 
 OpenAI Chat Completions and Responses use their respective output limits, strict structured output and explicit storage settings. Fatal provider errors stop pending reviews. Reports separate transport, citation validation, semantic classification and token usage. Existing provider endpoints and CLI opt-in behavior remain compatible.

@@ -2,11 +2,12 @@ import os
 import re
 import stat
 import tomllib
+from datetime import date
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class PinnedBinary(BaseModel):
@@ -14,13 +15,49 @@ class PinnedBinary(BaseModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
-class ModelPricing(BaseModel):
+class PricingMetadata(BaseModel):
+    cached_input_usd_per_million: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    cache_write_usd_per_million: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    pricing_source: str | None = Field(default=None, max_length=500)
+    pricing_updated_at: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+    @field_validator("pricing_updated_at")
+    @classmethod
+    def pricing_date(cls, value: str | None) -> str | None:
+        if value:
+            date.fromisoformat(value)
+        return value
+
+    @field_validator("pricing_source")
+    @classmethod
+    def pricing_reference(cls, value: str | None) -> str | None:
+        if value:
+            u = urlsplit(value)
+            if (
+                u.scheme != "https"
+                or not u.hostname
+                or u.username
+                or u.password
+                or u.query
+                or u.fragment
+            ):
+                raise ValueError(
+                    "use a public HTTPS price reference without credentials or query"
+                )
+        return value
+
+
+class ModelPricing(PricingMetadata):
     model_config = ConfigDict(extra="forbid")
     input_usd_per_million: float = Field(gt=0, allow_inf_nan=False)
     output_usd_per_million: float = Field(gt=0, allow_inf_nan=False)
 
 
-class Config(BaseModel):
+class Config(PricingMetadata):
     model_config = ConfigDict(extra="forbid")
     provider: Literal["disabled", "openai", "anthropic", "compatible", "ollama"] = (
         "disabled"

@@ -6,7 +6,7 @@
 
 <p align="center">追踪敏感数据从哪一行代码读入，又被传到哪里。<br>在指定 Commit 上核查可疑行为与 Supply Chain 风险，每条 Finding 都能回到源码。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.4">下载 v0.2.4</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.5">下载 v0.2.5</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -30,7 +30,7 @@
 用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.4/repoaudit-0.2.4-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.5/repoaudit-0.2.5-py3-none-any.whl
 repoaudit --version
 ```
 
@@ -51,6 +51,8 @@ repoaudit scan https://github.com/kaka-milan-22/AnB --ref ec5c1c5864ae5f82207538
 ## 分析范围
 
 npm 报告列出 Lockfile 中的安装路径、Dependency Scope 和 Build Script 引用。Trivy 包含 Development Dependency。官方 CRITICAL Advisory 单独保留，实际 Runtime、Build、开发与测试环境的影响按证据评估。Experimental AI Review 区分引用校验、拒绝记录、Provider 失败和实际返回的用量。[三个固定 Commit 的复审对照](docs/v0.2.4/validation.md)
+
+v0.2.6 源码新增对动态 HTML、含凭据的 HTTP Error 和可预测临时路径的静态检查。三个已知漏报都在旧 Commit 命中；独立 held-out 测试显示仍有明显的 Recall 缺口。[四组复审与 Benchmark](docs/v0.2.6/validation.md) · [规则和证据边界](docs/detection-rules.md)
 
 quick 执行 Inventory、可用 Metadata、YAML Rules 与 External Endpoint Discovery。standard 增加 Dependency Inventory、Python AST Data Flow、配置好的 Scanner 和可选 LLM。deep 使用 Tree-sitter 和统一 IR 分析 Python、Rust、JavaScript、TypeScript 与 Go，追踪受支持的变量、字段、参数和返回值。规则覆盖 Python、JS/TS、Go、Rust、Bash、PowerShell 及部分 Manifest，每文件每规则保留首处命中。
 

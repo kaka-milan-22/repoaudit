@@ -1,0 +1,178 @@
+[
+  {
+    "label": "browser location to fragment",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "unit.js": "let data=location.search;\npanel.innerHTML=data;"
+    }
+  },
+  {
+    "label": "browser location to event attribute",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "unit.js": "let title=location.hash;\npanel.innerHTML = `<button onclick=\"show('${title}')\">View</button>`;"
+    }
+  },
+  {
+    "label": "insertAdjacentHTML",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "files": {
+      "unit.js": "panel.insertAdjacentHTML(\"beforeend\",location.hash);"
+    }
+  },
+  {
+    "label": "static markup",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "unit.js": "panel.innerHTML=\"<strong>Ready</strong>\";"
+    }
+  },
+  {
+    "label": "safe DOM operations",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "unit.js": "let node=document.createElement(\"button\"); node.textContent=location.search; node.addEventListener(\"click\", handler);"
+    }
+  },
+  {
+    "label": "sanitized DOM boundary",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "unit.js": "panel.outerHTML=DOMPurify.sanitize(location.hash);"
+    }
+  },
+  {
+    "label": "static conditional",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "files": {
+      "unit.js": "panel.innerHTML=location.hash ? \"present\" : \"empty\";"
+    }
+  },
+  {
+    "label": "bare transport error",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": true,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nu := fmt.Sprintf(\"https://example.invalid/%s\",token)\n_, e := http.Get(u)\nreturn e\n}"
+    }
+  },
+  {
+    "label": "wrapped error",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": true,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nu := fmt.Sprintf(\"https://example.invalid/%s\",token)\n_, e := http.Get(u)\nreturn fmt.Errorf(\"lookup: %w\",e)\n}"
+    }
+  },
+  {
+    "label": "logged error",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": true,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nu := fmt.Sprintf(\"https://example.invalid/%s\",token)\n_, e := http.Get(u)\nlog.Print(e); return nil\n}"
+    }
+  },
+  {
+    "label": "exposed HTTP response",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": true,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nu := fmt.Sprintf(\"https://example.invalid/%s\",token)\n_, e := http.Get(u)\nhttp.Error(w,e.Error(),500); return nil\n}"
+    }
+  },
+  {
+    "label": "fixed category",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": false,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nu := fmt.Sprintf(\"https://example.invalid/%s\",token)\n_, e := http.Get(u)\nif e != nil {return errors.New(\"connection failed\")}; return nil\n}"
+    }
+  },
+  {
+    "label": "status only",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": false,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nr, _ := http.Get(\"https://example.invalid/status\"); return fmt.Errorf(\"status: %d\",r.StatusCode)\n}"
+    }
+  },
+  {
+    "label": "header authentication",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": false,
+    "files": {
+      "unit.go": "package sample\nimport (\"net/http\";\"fmt\";\"log\";\"errors\")\nfunc call(token string) error {\nreq, _ := http.NewRequest(\"GET\",\"https://example.invalid/\",nil); req.Header.Set(\"Authorization\",token); _,err:=http.DefaultClient.Do(req); return err\n}"
+    }
+  },
+  {
+    "label": "predictable shell directory",
+    "rule": "RA-TMP-SHARED",
+    "expected": true,
+    "files": {
+      "unit.sh": "work=\"/tmp/review-$$\"\nmkdir -p \"$work\"\n"
+    }
+  },
+  {
+    "label": "shared file overwrite",
+    "rule": "RA-TMP-SHARED",
+    "expected": true,
+    "files": {
+      "unit.py": "place=\"/tmp/report.txt\"\nwith open(place,\"w\") as stream: pass"
+    }
+  },
+  {
+    "label": "nonexclusive Go directory",
+    "rule": "RA-TMP-SHARED",
+    "expected": true,
+    "files": {
+      "unit.go": "package widget\nimport \"os\"\nfunc prepare() { os.MkdirAll(\"/tmp/output\",0700) }"
+    }
+  },
+  {
+    "label": "safe shell directory",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "files": {
+      "unit.sh": "umask 077\nwork=$(mktemp -d /tmp/demo.XXXXXX)\nmkdir -p \"$work\"\n"
+    }
+  },
+  {
+    "label": "read only",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "files": {
+      "unit.py": "with open(\"/tmp/status\",\"r\") as stream: pass"
+    }
+  },
+  {
+    "label": "private temporary directory",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "files": {
+      "unit.py": "import tempfile\nwith tempfile.TemporaryDirectory() as path: pass"
+    }
+  },
+  {
+    "label": "exclusive creation",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "files": {
+      "unit.py": "with open(\"/tmp/new\",\"x\") as f: pass"
+    }
+  },
+  {
+    "label": "safe Go directory",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "files": {
+      "unit.go": "package widget\nimport \"os\"\nfunc prepare(){os.MkdirTemp(\"/tmp\",\"sample-\")}"
+    }
+  }
+]

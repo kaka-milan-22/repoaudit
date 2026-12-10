@@ -119,6 +119,30 @@ def source_line(file: str, source: str, number: int) -> str:
         or re.search(r"(?i)PRIVATE KEY-----|seed phrase|^\s*(?:#|//|/\*|\*)", line)
     ):
         return "[REDACTED]"
+    if ext in {".sh", ".bash", ".zsh"}:
+        # Emit only fixed taxonomy labels. Never interpolate path components.
+        classes = [
+            label
+            for pattern, label in (
+                (r"/Library/LaunchAgents/", "USER_LAUNCH_AGENT"),
+                (r"/Library/LaunchDaemons/", "SYSTEM_LAUNCH_DAEMON"),
+                (r"/systemd/(?:system|user)/", "SYSTEMD_UNIT"),
+                (r"/(?:var/)?tmp/|\$\{?TMPDIR", "TEMPORARY_PATH"),
+            )
+            if re.search(pattern, line)
+        ]
+        line = re.sub(r"""(?:/Users/|/home/)[^"'\s;]+""", "[HOME_PATH]", line)
+        line = re.sub(
+            r"""(?:~|\$HOME|\$\{HOME\})?/(?:Library/LaunchAgents|Library/LaunchDaemons|etc/systemd/(?:system|user)|tmp|var/tmp)/[^"'\s;]*""",
+            "[PATH]",
+            line,
+        )
+        result = redact(re.split(r"\s+#", line, maxsplit=1)[0]).strip()
+        return result + (
+            " [" + ", ".join(classes) + "]"
+            if classes and not SENSITIVE.search(line)
+            else ""
+        )
     return redact(re.split(r"\s+(?:#|//)\s", line, maxsplit=1)[0]).strip()
 
 
