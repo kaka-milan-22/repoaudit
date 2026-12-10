@@ -1,0 +1,1185 @@
+{
+  "lingo": {
+    "repository": "https://github.com/kaka-milan-22/LingoTap",
+    "commit": "346dc82638a55bc0f163de718f01509deb14bf9d",
+    "baseline": {
+      "assessment": {
+        "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+        "vulnerability_risk": "CRITICAL",
+        "supply_chain_integrity": "UNVERIFIED",
+        "audit_completeness": "INCOMPLETE",
+        "recommended_action": "ISOLATED_EVALUATION_ONLY"
+      },
+      "severity": {
+        "INFO": 1,
+        "HIGH": 8,
+        "MEDIUM": 3,
+        "LOW": 1,
+        "CRITICAL": 1
+      },
+      "advisory_groups": 13,
+      "advisory_observations": 13,
+      "flows": 2,
+      "scanners": [
+        {
+          "name": "gitleaks",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+        },
+        {
+          "name": "osv-scanner",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+        },
+        {
+          "name": "scorecard",
+          "status": "SKIPPED",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+        },
+        {
+          "name": "semgrep",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+        },
+        {
+          "name": "syft",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+        },
+        {
+          "name": "trivy",
+          "status": "FAILED",
+          "execution_status": "FAILED",
+          "exit_code": 0,
+          "failure_reason": "INVALID_OUTPUT",
+          "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+        }
+      ]
+    },
+    "updated": {
+      "assessment": {
+        "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+        "vulnerability_risk": "CRITICAL",
+        "supply_chain_integrity": "UNVERIFIED",
+        "audit_completeness": "PARTIAL",
+        "recommended_action": "ISOLATED_EVALUATION_ONLY"
+      },
+      "severity": {
+        "HIGH": 8,
+        "MEDIUM": 3,
+        "LOW": 1,
+        "CRITICAL": 1
+      },
+      "advisory_groups": 13,
+      "advisory_observations": 26,
+      "flows": 2,
+      "scanners": [
+        {
+          "name": "gitleaks",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+        },
+        {
+          "name": "osv-scanner",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+        },
+        {
+          "name": "scorecard",
+          "status": "SKIPPED",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+        },
+        {
+          "name": "semgrep",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+        },
+        {
+          "name": "syft",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+        },
+        {
+          "name": "trivy",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+        }
+      ]
+    },
+    "identical_flow_evidence": true,
+    "dependencies": [
+      {
+        "canonical_advisory": "CVE-2026-13311",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/shell-quote",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/fx-runner",
+                "node_modules/shell-quote"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/fx-runner",
+                "node_modules/shell-quote"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/fx-runner",
+                "node_modules/shell-quote"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "shell-quote",
+        "version": "1.7.3"
+      },
+      {
+        "canonical_advisory": "CVE-2026-77301",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "CVE-2026-114102",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "CVE-2026-114103",
+        "official_severity": "MEDIUM",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "GHSA-g7r4-m6w7-qqqr",
+        "official_severity": "LOW",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/wxt/node_modules/esbuild",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true,
+              "hasInstallScript": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/wxt/node_modules/esbuild"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/wxt/node_modules/esbuild"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/wxt/node_modules/esbuild"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "esbuild",
+        "version": "0.27.7"
+      },
+      {
+        "canonical_advisory": "CVE-2026-102282",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "CVE-2026-114104",
+        "official_severity": "MEDIUM",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "CVE-2026-44705",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/tmp",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/tmp"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/tmp"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/tmp"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "tmp",
+        "version": "0.2.5"
+      },
+      {
+        "canonical_advisory": "CVE-2026-92000",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "CVE-2026-76845",
+        "official_severity": "MEDIUM",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      },
+      {
+        "canonical_advisory": "CVE-2026-41907",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/uuid",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/node-notifier",
+                "node_modules/uuid"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/node-notifier",
+                "node_modules/uuid"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/node-notifier",
+                "node_modules/uuid"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "uuid",
+        "version": "8.3.2"
+      },
+      {
+        "canonical_advisory": "CVE-2026-9277",
+        "official_severity": "CRITICAL",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/shell-quote",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/fx-runner",
+                "node_modules/shell-quote"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/fx-runner",
+                "node_modules/shell-quote"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/fx-runner",
+                "node_modules/shell-quote"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "shell-quote",
+        "version": "1.7.3"
+      },
+      {
+        "canonical_advisory": "CVE-2026-39244",
+        "official_severity": "HIGH",
+        "dependency_scope": [
+          "BUILD_TIME",
+          "DEVELOPMENT"
+        ],
+        "runtime_exposure": "UNDETERMINED",
+        "build_exposure": "UNDETERMINED",
+        "development_exposure": "UNDETERMINED",
+        "test_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+        "dependency_instances": [
+          {
+            "lockfile": "package-lock.json",
+            "installation_path": "node_modules/adm-zip",
+            "manifest_evidence": [],
+            "observed_script_scope": "UNKNOWN",
+            "flags": {
+              "dev": true
+            },
+            "scope": [
+              "BUILD_TIME",
+              "DEVELOPMENT"
+            ],
+            "paths": {
+              "DEVELOPMENT": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "OTHER_COMMAND": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ],
+              "BUILD_TIME": [
+                ".",
+                "node_modules/wxt",
+                "node_modules/web-ext-run",
+                "node_modules/firefox-profile",
+                "node_modules/adm-zip"
+              ]
+            },
+            "root_evidence": {
+              "DEVELOPMENT": "package-lock.json#packages//devDependencies/wxt",
+              "OTHER_COMMAND": "package.json#scripts/dev",
+              "BUILD_TIME": "package.json#scripts/build"
+            }
+          }
+        ],
+        "package": "adm-zip",
+        "version": "0.5.18"
+      }
+    ],
+    "trivy_database": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+      "updated_at": "2026-12-10T01:14:34.603210461Z"
+    },
+    "audio": [
+      {
+        "evidence": {
+          "file": "lib/reader.ts",
+          "line": 56,
+          "digest": "9ca86b05b01355452016239b6ecf65b7c0d7497b27681aa53c32eb6c731a772a",
+          "indicator": "Encoded payload or dynamic decoding"
+        },
+        "classification": "AUDIO_DECODING"
+      }
+    ]
+  },
+  "anb": {
+    "repository": "https://github.com/kaka-milan-22/AnB",
+    "commit": "dc05c616a76648d9cdbc2a37b5df7fd23af9034f",
+    "baseline": {
+      "assessment": {
+        "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+        "vulnerability_risk": "UNKNOWN",
+        "supply_chain_integrity": "UNVERIFIED",
+        "audit_completeness": "PARTIAL",
+        "recommended_action": "MANUAL_REVIEW_REQUIRED"
+      },
+      "severity": {
+        "INFO": 4
+      },
+      "advisory_groups": 0,
+      "advisory_observations": 0,
+      "flows": 15,
+      "scanners": [
+        {
+          "name": "gitleaks",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+        },
+        {
+          "name": "osv-scanner",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+        },
+        {
+          "name": "scorecard",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+        },
+        {
+          "name": "semgrep",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+        },
+        {
+          "name": "syft",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+        },
+        {
+          "name": "trivy",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+        }
+      ]
+    },
+    "updated": {
+      "assessment": {
+        "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+        "vulnerability_risk": "UNKNOWN",
+        "supply_chain_integrity": "UNVERIFIED",
+        "audit_completeness": "PARTIAL",
+        "recommended_action": "MANUAL_REVIEW_REQUIRED"
+      },
+      "severity": {
+        "INFO": 4
+      },
+      "advisory_groups": 0,
+      "advisory_observations": 0,
+      "flows": 15,
+      "scanners": [
+        {
+          "name": "gitleaks",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+        },
+        {
+          "name": "osv-scanner",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+        },
+        {
+          "name": "scorecard",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+        },
+        {
+          "name": "semgrep",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+        },
+        {
+          "name": "syft",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+        },
+        {
+          "name": "trivy",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+        }
+      ]
+    },
+    "identical_flow_evidence": true
+  },
+  "navop": {
+    "repository": "https://github.com/feigeCode/navop",
+    "commit": "b8b0c3e3614da0b5e18b6deefea678602cb1794b",
+    "baseline": {
+      "assessment": {
+        "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+        "vulnerability_risk": "CRITICAL",
+        "supply_chain_integrity": "UNVERIFIED",
+        "audit_completeness": "PARTIAL",
+        "recommended_action": "ISOLATED_EVALUATION_ONLY"
+      },
+      "severity": {
+        "MEDIUM": 52,
+        "HIGH": 20,
+        "CRITICAL": 10,
+        "LOW": 15,
+        "INFO": 95
+      },
+      "advisory_groups": 148,
+      "advisory_observations": 209,
+      "flows": 160,
+      "scanners": [
+        {
+          "name": "gitleaks",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+        },
+        {
+          "name": "osv-scanner",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+        },
+        {
+          "name": "scorecard",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+        },
+        {
+          "name": "semgrep",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+        },
+        {
+          "name": "syft",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+        },
+        {
+          "name": "trivy",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+        }
+      ]
+    },
+    "updated": {
+      "assessment": {
+        "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+        "vulnerability_risk": "CRITICAL",
+        "supply_chain_integrity": "UNVERIFIED",
+        "audit_completeness": "PARTIAL",
+        "recommended_action": "ISOLATED_EVALUATION_ONLY"
+      },
+      "severity": {
+        "MEDIUM": 53,
+        "HIGH": 20,
+        "CRITICAL": 10,
+        "LOW": 15,
+        "INFO": 95
+      },
+      "advisory_groups": 148,
+      "advisory_observations": 222,
+      "flows": 160,
+      "scanners": [
+        {
+          "name": "gitleaks",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+        },
+        {
+          "name": "osv-scanner",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+        },
+        {
+          "name": "scorecard",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+        },
+        {
+          "name": "semgrep",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+        },
+        {
+          "name": "syft",
+          "status": "PASS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+        },
+        {
+          "name": "trivy",
+          "status": "FINDINGS",
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+        }
+      ]
+    },
+    "identical_flow_evidence": true
+  }
+}

@@ -3,7 +3,7 @@
 import re
 from pathlib import PurePosixPath
 
-from .models import Coverage, Evidence, Report
+from .models import Coverage, Evidence, Finding, Report
 
 CAPABILITIES = {
     "RA-CRED",
@@ -20,13 +20,17 @@ ORDER = [
     "UPDATE_ENDPOINT",
     "CONFIGURABLE_ENDPOINT",
     "DYNAMIC_ENDPOINT",
+    "BUILD_TOOL_ENDPOINT",
+    "PACKAGE_REGISTRY",
+    "FUNDING_METADATA",
+    "DEPENDENCY_METADATA",
     "UNKNOWN",
     "TEST_FIXTURE",
     "DOCUMENTATION_REFERENCE",
 ]
 
 
-def endpoint_class(name: str, line: str) -> str:
+def endpoint_class(name: str, line: str, preceding: str = "") -> str:
     p = PurePosixPath(name.lower())
     if p.suffix in {".md", ".rst", ".adoc"} or "docs" in p.parts:
         return "DOCUMENTATION_REFERENCE"
@@ -34,6 +38,23 @@ def endpoint_class(name: str, line: str) -> str:
         x in {"test", "tests", "fixtures", "testdata"} for x in p.parts
     ) or re.search(r"(?:_test|_tests|\.test|\.spec)\.", p.name):
         return "TEST_FIXTURE"
+    if p.name == "package-lock.json":
+        if re.search(
+            r'"resolved"\s*:\s*"https?://(?:registry\.npmjs\.org|registry\.yarnpkg\.com)/',
+            line,
+        ):
+            return "PACKAGE_REGISTRY"
+        if re.search(r'"funding"\s*:\s*(?:\{[^{}]*|\[[^\]]*)$', preceding):
+            return "FUNDING_METADATA"
+        return "DEPENDENCY_METADATA"
+    if ".github" in p.parts and "workflows" in p.parts:
+        return "BUILD_TOOL_ENDPOINT"
+    if p.suffix in {".js", ".ts", ".tsx", ".jsx"} and re.search(
+        r"(?:const|let)\s+\w*(?:provider|endpoint|baseurl)\w*\s*=\s*\{[^{}]{0,320}$",
+        preceding,
+        re.IGNORECASE,
+    ):
+        return "CONFIGURABLE_ENDPOINT"
     if p.suffix in {".toml", ".json", ".ini", ".yaml", ".yml"} and re.search(
         "endpoint|base_url|server_url", line, re.IGNORECASE
     ):
@@ -52,12 +73,16 @@ def rank(e: Evidence) -> int:
 
 
 def separate_capabilities(r: Report) -> None:
-    r.capabilities = [
-        f for f in r.findings if f.id in CAPABILITIES and f.severity == "INFO"
-    ]
-    r.findings = [
-        f for f in r.findings if f.id not in CAPABILITIES or f.severity != "INFO"
-    ]
+    def capability(f: Finding) -> bool:
+        return f.severity == "INFO" and (
+            f.id in CAPABILITIES
+            or f.id == "RA-OBF"
+            and f.classification_basis
+            in {"AUDIO_DECODING", "SERIALIZATION", "CRYPTOGRAPHIC_TRANSFORMATION"}
+        )
+
+    r.capabilities.extend(f for f in r.findings if capability(f))
+    r.findings = [f for f in r.findings if not capability(f)]
 
 
 def finalize(r: Report) -> None:
@@ -180,11 +205,12 @@ def finalize(r: Report) -> None:
         for v in r.semantic_reviews
         if "assessment" in v and v["assessment"] != "Unverified Hypothesis"
     ]
+    candidate_total = len(r.findings) + sum(f.id == "RA-OBF" for f in r.capabilities)
     count(
         "semantic_review",
         "candidate findings",
-        len(r.findings),
-        min(len(llm), len(r.findings)),
+        candidate_total,
+        min(len(llm), candidate_total),
         "Only evidence-validated annotations.",
     )
     workflows = r.metadata.get("workflows", [])

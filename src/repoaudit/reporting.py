@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.text import Text
 
 from .models import Check, Finding, Report
+from .report_privacy import sanitized
 
 
 def key(f: Finding) -> tuple[str, str, str]:
@@ -59,15 +60,147 @@ def check_detail(c: Check) -> str:
         parts.append(
             f"{row.get('name')} {row.get('status')} (score {row.get('score')}, {row.get('reason') or 'reason unavailable'})"
         )
+    if c.failure_kind:
+        parts.append(c.failure_kind)
     if c.failure_reason:
         parts.extend([c.failure_reason, c.sanitized_stderr, c.suggested_remediation])
     return " · ".join(p for p in parts if p)
 
 
+EXPOSURE_NOTE = "A critical dependency advisory does not establish that the deployed application is directly exploitable."
+AI_NOTE = "Experimental AI Review. Citation validation checks source references. Semantic correctness requires human review. Model confidence is self-reported."
+
+
+def endpoint_groups(r: Report) -> dict[str, list[dict[str, str]]]:
+    groups: dict[str, list[dict[str, str]]] = {}
+    for host, refs in r.domain_evidence.items():
+        for ref in refs:
+            kind = ref.indicator
+            group = (
+                "dependency_metadata"
+                if kind
+                in {"PACKAGE_REGISTRY", "FUNDING_METADATA", "DEPENDENCY_METADATA"}
+                else "documentation"
+                if kind == "DOCUMENTATION_REFERENCE"
+                else "runtime"
+                if kind
+                in {
+                    "HARDCODED_RUNTIME_ENDPOINT",
+                    "UPDATE_ENDPOINT",
+                    "TELEMETRY_ENDPOINT",
+                }
+                else kind.lower()
+            )
+            groups.setdefault(group, []).append(
+                {"host": host, "kind": kind, "location": f"{ref.file}:{ref.line}"}
+            )
+    return groups
+
+
+def breakdown(r: Report) -> dict[str, object]:
+    advisories = [f for f in r.findings if f.advisories]
+    ranks = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    official = max(
+        (
+            str(f.effective_exposure.get("official_severity", "UNKNOWN"))
+            for f in advisories
+        ),
+        key=lambda x: ranks.index(x) if x in ranks else -1,
+        default="UNKNOWN",
+    )
+    scopes: set[str] = set()
+    for f in advisories:
+        if f.effective_exposure.get("official_severity") == official:
+            labels = f.effective_exposure.get("dependency_scope")
+            if isinstance(labels, list):
+                scopes.update(str(label) for label in labels)
+            else:
+                scopes.add("UNKNOWN")
+    return {
+        "official_advisory_risk": official,
+        "observed_scope_at_highest_severity": sorted(scopes),
+        "application_runtime_exposure": "UNDETERMINED",
+        "build_pipeline_exposure": "UNDETERMINED",
+        "development_environment_exposure": "UNDETERMINED",
+        "test_environment_exposure": "UNDETERMINED",
+        "artifact_inclusion": "NOT_VERIFIED",
+    }
+
+
+def semantic_section(r: Report) -> dict[str, object]:
+    return {
+        "notice": AI_NOTE,
+        "check": next((c.status for c in r.checks if c.name == "semantic"), "UNKNOWN"),
+        "usage": r.metadata.get("llm_usage"),
+        "annotations": r.semantic_reviews,
+    }
+
+
+def review_text(r: Report) -> str:
+    section = semantic_section(r)
+    lines = [AI_NOTE, "Check: " + str(section["check"])]
+    usage = section["usage"]
+    if isinstance(usage, dict):
+        for field in (
+            "candidate_count",
+            "requests_sent",
+            "validated_annotations",
+            "rejected_annotations",
+            "insufficient_evidence",
+            "provider_failures",
+            "provider_reported_tokens",
+            "estimated_cost_usd",
+        ):
+            value = usage.get(field)
+            lines.append(
+                field.replace("_", " ").capitalize()
+                + ": "
+                + ("Unknown" if value is None else str(value))
+            )
+    fields = (
+        "model",
+        "provider_reported_model",
+        "classification",
+        "model_reported_confidence",
+        "explanation",
+        "attack_preconditions",
+        "limitations",
+        "evidence",
+        "validation_status",
+        "agreement",
+    )
+    for a in r.semantic_reviews:
+        if "preview" in a:
+            continue
+        lines.extend(
+            [
+                "",
+                f"{a.get('finding_id', 'Unknown')} · {a.get('file', 'Unknown')}:{a.get('line', 'Unknown')}",
+            ]
+        )
+        for field in fields:
+            lines.append(
+                field.replace("_", " ").capitalize()
+                + ": "
+                + terminal_text(a.get(field, "Not supplied"))
+            )
+    return "\n".join(lines)
+
+
+def display_section(value: object) -> str:
+    return json.dumps(value, ensure_ascii=True, indent=2)
+
+
 def render(r: Report, fmt: str) -> str:
+    r = sanitized(r)
     obj = r.model_dump(mode="json")
     obj["risk_summary"] = stats(r)
-    exposure_note = "Vulnerability risk includes official dependency severity. Application exploitability and production inclusion require separate reachability evidence."
+    obj["endpoint_groups"] = endpoint_groups(r)
+    obj["exposure_breakdown"] = breakdown(r)
+    obj["ai_semantic_review"] = semantic_section(r)
+    exposure_note = EXPOSURE_NOTE
+    exposure_text = display_section(obj["exposure_breakdown"])
+    ai_text = review_text(r)
     data = json.dumps(obj, ensure_ascii=True, indent=2)
     if fmt == "json":
         return data
@@ -89,7 +222,7 @@ def render(r: Report, fmt: str) -> str:
             for f in r.findings
         )
         return (
-            f"# RepoAudit\n\n{decision}\n\n{exposure_note}\n\nLegacy overall: {r.status}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
+            f"# RepoAudit\n\n{decision}\n\n{exposure_note}\n\nLegacy overall: {r.status}\n\n## Exposure breakdown\n\n    {exposure_text.replace(chr(10), chr(10) + '    ')}\n\n## Experimental AI Semantic Review\n\n    {ai_text.replace(chr(10), chr(10) + '    ')}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
             + "\n".join("    " + line for line in data.split("\n"))
         )
     if fmt == "html":
@@ -136,6 +269,8 @@ def render(r: Report, fmt: str) -> str:
                                 "effective_exposure", "UNDETERMINED"
                             )
                         )
+                        + " · "
+                        + str(f.effective_exposure.get("dependency_scope", "UNKNOWN"))
                         if f.advisories
                         else ""
                     ),
@@ -194,7 +329,11 @@ def render(r: Report, fmt: str) -> str:
         )
         endpoints = table(
             ("Classification", "Host"),
-            [(e["classification"], e["host"]) for e in r.endpoints[:40]],
+            [
+                (group, item["host"] + " · " + item["location"])
+                for group, items in sorted(endpoint_groups(r).items())
+                for item in items[:12]
+            ],
         )
         flows = table(
             ("Verification", "Source", "Sink", "Destination"),
@@ -218,6 +357,13 @@ def render(r: Report, fmt: str) -> str:
             + "</p>"
             + f"<h2>Legacy overall · {html.escape(r.status)}</h2><p>{html.escape(r.repository)}<br><code>{html.escape(r.commit_sha)}</code></p>"
             + f"<p>{len(r.findings)} findings · {len(r.domains)} referenced domains · {len(r.flows)} flow records</p>"
+            + "<h2>Exposure breakdown</h2>"
+            + table(
+                ("Dimension", "Result"), [(k, str(v)) for k, v in breakdown(r).items()]
+            )
+            + "<h2>Experimental AI Semantic Review</h2><pre>"
+            + html.escape(ai_text)
+            + "</pre>"
             + go_table
             + "<h2>Source-to-sink evidence</h2>"
             + flows
@@ -283,6 +429,7 @@ def terminal_text(value: str) -> str:
 
 
 def terminal(r: Report) -> None:
+    r = sanitized(r)
     console = Console(highlight=False, markup=False)
     console.print(
         Text(
@@ -295,9 +442,10 @@ def terminal(r: Report) -> None:
     for label, value in r.assessment.items():
         console.print(label.replace("_", " ").title(), value)
     if any(f.advisories for f in r.findings):
-        console.print(
-            "Known vulnerability severity includes module matches; application exposure is assessed separately."
-        )
+        console.print(EXPOSURE_NOTE + "\n" + display_section(breakdown(r)))
+    console.print(
+        Text("Experimental AI Semantic Review\n" + terminal_text(review_text(r)))
+    )
     console.print(str(r.inventory), str(stats(r)))
     for c in r.checks:
         console.print(terminal_text(f"{c.name}: {c.status} {check_detail(c)}"))

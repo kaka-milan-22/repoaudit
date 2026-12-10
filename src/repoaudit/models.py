@@ -114,6 +114,8 @@ class Coverage(BaseModel):
 
 
 class Check(BaseModel):
+    failure_kind: str | None = None
+    rejected_records: int = 0
     execution_status: str | None = None
     individual_checks: list[dict[str, object]] = []
     name: str

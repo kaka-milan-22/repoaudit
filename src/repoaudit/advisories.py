@@ -153,7 +153,7 @@ def observations(scanner: str, obj: Any) -> dict[tuple[str, str], list[Advisory]
         ).append(record)
 
     if scanner == "trivy":
-        for target in obj["Results"]:
+        for target in obj.get("Results", []):
             for v in target.get("Vulnerabilities", []):
                 add(
                     target["Target"],
@@ -209,7 +209,21 @@ def correlate(findings: list[Finding]) -> list[Finding]:
             for alias in [a.id, *a.aliases]:
                 if not alias:
                     continue
-                key = (*identity(a), alias)
+                eco, pkg, ver, purl = identity(a)
+                key: tuple[str, ...]
+                if eco == "npm":
+                    # OSV labels public npm records; Trivy omits that provenance qualifier.
+                    # Match only at the same lockfile, retaining all original PURLs.
+                    key = (
+                        eco,
+                        pkg,
+                        ver,
+                        purl.removesuffix("?source=PUBLIC_REGISTRY"),
+                        f.evidence.file,
+                        alias,
+                    )
+                else:
+                    key = (eco, pkg, ver, purl, alias)
                 if key in index:
                     parent[root(i)] = root(index[key])
                 index[key] = i
@@ -386,3 +400,7 @@ def exposure(files: dict[str, str], findings: list[Finding]) -> None:
     from .go_exposure import analyze_go
 
     analyze_go(files, findings)
+
+    from .npm_scope import scope
+
+    scope(files, findings)

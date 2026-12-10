@@ -81,6 +81,7 @@ ADAPTERS = (
             "fs",
             "--skip-db-update",
             "--offline-scan",
+            "--include-dev-deps",
             "--skip-java-db-update",
             "--scanners",
             "vuln",
@@ -202,7 +203,7 @@ def parse(a: Adapter, obj: Any) -> list[tuple[str, int, str]]:
             raise ValueError
         return [
             (x["Target"], 1, v["VulnerabilityID"])
-            for x in obj["Results"]
+            for x in obj.get("Results", [])
             for v in x.get("Vulnerabilities", [])
         ]
     if a.format == "osv":
@@ -231,6 +232,8 @@ REMEDY = {
     "RATE_LIMITED": "Retry the authorized task after the provider limit resets.",
     "TIMEOUT": "Review the scanner time budget.",
     "INCONCLUSIVE_CHECK": "Inspect the supported offline check inputs.",
+    "UNSUPPORTED_MANIFEST": "Verify lockfile format and scanner support.",
+    "RESOURCE_LIMIT_EXCEEDED": "Review scanner resource limits.",
     "INVALID_OUTPUT": "Check scanner version, supported inputs and JSON protocol.",
     "NON_ZERO_EXIT": "Check the scanner prerequisites and its exit code.",
     "PERMISSION_DENIED": "Check socket and read-only projection permissions.",
@@ -242,6 +245,11 @@ def diagnostic(data: bytes) -> tuple[str, str]:
     low = data.lower()
     for reason, markers in [
         ("PERMISSION_DENIED", (b"permission denied",)),
+        (
+            "UNSUPPORTED_MANIFEST",
+            (b"unsupported lockfile version", b"unsupported manifest"),
+        ),
+        ("RESOURCE_LIMIT_EXCEEDED", (b"out of memory", b"cannot allocate memory")),
         (
             "DOCKER_SOCKET_UNAVAILABLE",
             (
@@ -260,6 +268,53 @@ def diagnostic(data: bytes) -> tuple[str, str]:
             if marker in low:
                 return reason, marker.decode()
     return "", "Unrecognized stderr withheld." if data else ""
+
+
+class OutputLimit(ValueError):
+    """The scanner exceeded its bounded stdout buffer."""
+
+
+def trivy_rows(obj: Any, files: dict[str, str]) -> tuple[dict[str, Any], int]:
+    if not isinstance(obj, dict) or obj.get("SchemaVersion") != 2:
+        raise ValueError("UNSUPPORTED_SCHEMA")
+    targets = obj.get("Results", [])
+    if not isinstance(targets, list):
+        raise TypeError("ADAPTER_PARSE_FAILED")
+    accepted = []
+    rejected = 0
+    for target in targets:
+        if not isinstance(target, dict) or not isinstance(
+            target.get("Vulnerabilities", []), list
+        ):
+            rejected += 1
+            continue
+        path = target.get("Target")
+        vulns = target.get("Vulnerabilities", [])
+        if (
+            not isinstance(path, str)
+            or path.removeprefix("/scan/").removeprefix("./") not in files
+        ):
+            rejected += max(len(vulns), 1)
+            continue
+        good = []
+        for row in vulns:
+            if (
+                not isinstance(row, dict)
+                or not isinstance(row.get("VulnerabilityID"), str)
+                or not 0 < len(row["VulnerabilityID"]) <= 200
+            ):
+                rejected += 1
+                continue
+            try:
+                observations(
+                    "trivy", {"Results": [{**target, "Vulnerabilities": [row]}]}
+                )
+            except (ValueError, TypeError, AttributeError, KeyError):
+                rejected += 1
+                continue
+            good.append(row)
+        accepted.append({**target, "Vulnerabilities": good})
+    return {**obj, "Results": accepted}, rejected
 
 
 async def capture(args: list[str], timeout: int) -> tuple[int, bytes]:
@@ -282,7 +337,7 @@ async def capture(args: list[str], timeout: int) -> tuple[int, bytes]:
                 buffer = bytearray()
                 while chunk := await stream.read(65536):
                     if strict and len(buffer) + len(chunk) > limit:
-                        raise ValueError("scanner output budget exceeded")
+                        raise OutputLimit("scanner output budget exceeded")
                     buffer.extend(chunk[: max(0, limit - len(buffer))])
                 return bytes(buffer)
 
@@ -376,6 +431,9 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             code = None
             reason = "UNKNOWN_ERROR"
             detail = ""
+            kind = "SCANNER_EXECUTION_FAILED"
+            rejected = 0
+            empty_targets = False
             ERR.set(("", ""))
             try:
                 options = []
@@ -469,7 +527,23 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     reason = ERR.get()[0] or "NON_ZERO_EXIT"
                     raise ValueError
                 reason = "INVALID_OUTPUT"
-                obj = json.loads(out)
+                kind = "INVALID_JSON"
+                try:
+                    obj = json.loads(out)
+                except json.JSONDecodeError as exc:
+                    if out.strip() and (
+                        exc.pos >= len(exc.doc.rstrip())
+                        or exc.msg.startswith("Unterminated string")
+                    ):
+                        kind = "OUTPUT_TRUNCATED"
+                    raise
+                kind = "ADAPTER_PARSE_FAILED"
+                if a.format == "trivy":
+                    if not isinstance(obj, dict) or obj.get("SchemaVersion") != 2:
+                        kind = "UNSUPPORTED_SCHEMA"
+                        raise ValueError
+                    obj, rejected = trivy_rows(obj, s.files)
+                    empty_targets = not obj["Results"]
                 raw_digest = hashlib.sha256(out).hexdigest()
                 rows = parse(a, obj)
                 if code and not rows:
@@ -582,15 +656,30 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         name=a.name,
                         execution_status="COMPLETED",
                         individual_checks=individual,
+                        failure_reason="INVALID_OUTPUT" if rejected else None,
+                        failure_kind="ADAPTER_PARSE_FAILED" if rejected else None,
+                        rejected_records=rejected,
                         exit_code=code,
                         duration_seconds=round(time.monotonic() - start, 3),
-                        status="FINDINGS"
+                        status="FAILED"
+                        if rejected
+                        else "SKIPPED"
+                        if empty_targets
+                        else "FINDINGS"
                         if findings or policy_findings
                         else "SKIPPED"
                         if individual and all(x["score"] == -1 for x in individual)
                         else "PASS",
                         version=img,
-                        detail="JSON SHA256 " + hashlib.sha256(out).hexdigest(),
+                        detail=(
+                            f"Partial parsing: {rejected} rejected records or targets. "
+                            if rejected
+                            else "No manifest targets reported. "
+                            if empty_targets
+                            else ""
+                        )
+                        + "JSON SHA256 "
+                        + raw_digest,
                     )
                 )
             except (
@@ -602,7 +691,10 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 AttributeError,
                 TimeoutError,
             ) as exc:
-                if isinstance(exc, TimeoutError):
+                if isinstance(exc, OutputLimit):
+                    reason = "INVALID_OUTPUT"
+                    kind = "OUTPUT_LIMIT_EXCEEDED"
+                elif isinstance(exc, TimeoutError):
                     reason = "TIMEOUT"
                 elif isinstance(exc, PermissionError):
                     reason = "PERMISSION_DENIED"
@@ -614,6 +706,15 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         version=img,
                         detail=detail or reason,
                         failure_reason=reason,
+                        failure_kind=reason
+                        if reason
+                        in {
+                            "TIMEOUT",
+                            "DATABASE_UNAVAILABLE",
+                            "UNSUPPORTED_MANIFEST",
+                            "RESOURCE_LIMIT_EXCEEDED",
+                        }
+                        else kind,
                         exit_code=code,
                         duration_seconds=round(time.monotonic() - start, 3),
                         sanitized_stderr=ERR.get()[1],

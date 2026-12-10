@@ -1,0 +1,50 @@
+{
+  "test": "MockTransport rendering example, synthetic model response; not a real model assessment.",
+  "commit": "346dc82638a55bc0f163de718f01509deb14bf9d",
+  "review": {
+    "notice": "Experimental AI Review. Citation validation checks source references. Semantic correctness requires human review. Model confidence is self-reported.",
+    "check": "PASS",
+    "usage": {
+      "candidate_count": 1,
+      "requests_sent": 1,
+      "validated_annotations": 1,
+      "rejected_annotations": 0,
+      "provider_failures": 0,
+      "insufficient_evidence": 0,
+      "estimated_cost_usd": null,
+      "models_returned": [
+        "mock"
+      ],
+      "token_breakdown": null,
+      "requests_reserved": 1,
+      "tokens_reserved": 2504,
+      "provider_reported_tokens": null,
+      "cache_hits": 0,
+      "estimated_cost_ceiling_usd": null
+    },
+    "annotations": [
+      {
+        "file": "lib/reader.ts",
+        "line": "56",
+        "finding_id": "RA-OBF",
+        "model": "mock",
+        "provider_reported_model": "mock",
+        "model_reported_confidence": "MEDIUM",
+        "explanation": "The decoder supplies bytes to the audio playback path.",
+        "limitations": "Decoder safety and response size limits were not established.",
+        "attack_preconditions": "Unknown",
+        "evidence_digest": "9ca86b05b01355452016239b6ecf65b7c0d7497b27681aa53c32eb6c731a772a",
+        "evidence": "              Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer,",
+        "validation_status": "PASSED",
+        "agreement": "NOT_ESTABLISHED",
+        "assessment": "plausible_legitimate",
+        "classification": "EXPECTED_BEHAVIOR",
+        "schema": "full",
+        "verified_consent": "Unknown",
+        "verified_call_path": "UNRESOLVED",
+        "evidence_validation": "SOURCE_CITATIONS_ONLY",
+        "answers": "[{\"question\": 1, \"observation\": \"Unknown\", \"citation\": \"1\"}, {\"question\": 2, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 3, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 4, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 5, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 6, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 7, \"observation\": \"Unknown\", \"citation\": null}, {\"question\": 8, \"observation\": \"Unknown\", \"citation\": null}]"
+      }
+    ]
+  }
+}

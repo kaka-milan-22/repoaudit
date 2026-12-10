@@ -166,29 +166,37 @@ def analyze(
     )
     domain_limit = False
     for name, value in sorted(s.files.items()):
-        visited_hosts: set[str] = set()
+        visited_hosts: set[tuple[str, str]] = set()
+        line_start = line_end = -1
+        line_number = 0
         for endpoint in DOMAIN.finditer(value):
             host = endpoint[1].lower()
-            if host in visited_hosts:
-                continue
             if host not in domains and len(domains) >= 8192:
                 domain_limit = True
                 continue
-            visited_hosts.add(host)
             domains.add(host)
             citations = r.domain_evidence.setdefault(host, [])
-            if not any(c.file == name for c in citations):
-                offset = endpoint.start()
-                end = value.find("\n", offset)
-                raw = value[
-                    value.rfind("\n", 0, offset) + 1 : end if end >= 0 else len(value)
-                ]
+            offset = endpoint.start()
+            if offset >= line_end:
+                line_number += value.count("\n", max(0, line_start), offset) + (
+                    line_start < 0
+                )
+                line_start = value.rfind("\n", max(0, line_end), offset) + 1
+                line_end = value.find("\n", offset)
+                if line_end < 0:
+                    line_end = len(value)
+            nearby = value[
+                max(line_start, offset - 360) : min(line_end, endpoint.end() + 120)
+            ]
+            kind = endpoint_class(name, nearby, value[max(0, offset - 360) : offset])
+            if (host, kind) not in visited_hosts:
+                visited_hosts.add((host, kind))
                 citations.append(
                     evidence(
                         name,
-                        value.count("\n", 0, offset) + 1,
-                        raw.rstrip("\r"),
-                        endpoint_class(name, raw),
+                        line_number,
+                        value[line_start:line_end].rstrip("\r"),
+                        kind,
                     )
                 )
 
@@ -287,8 +295,18 @@ def analyze(
                 else len(value)
             ]
             ev = evidence(name, number, line.rstrip("\r"), rule.title)
+            classification = ""
+            if rule.id == "RA-OBF":
+                from .decoding import destination
+
+                classification = destination(path.suffix, value, start)
+            if rule.id == "RA-EXEC" and value.startswith(
+                ("eval(", "exec(", "Invoke-Expression"), start
+            ):
+                classification = "DYNAMIC_CODE_EXECUTION"
             r.findings.append(
                 Finding(
+                    classification_basis=classification,
                     id=rule.id,
                     category=rule.category,
                     severity=rule.severity,

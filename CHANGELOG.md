@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.2.4
+
+Fix Trivy SchemaVersion 2 reports that omit the optional Results array and scan npm development dependencies with the existing offline sandbox. Report unsuccessful execution, partial parsing, missing targets and invalid output separately. Preserve valid advisory records on partial parses.
+
+Trace npm lockfile paths, workspace links, package versions and literal build commands. Reports distinguish official severity from development, build, test and application runtime exposure. The pinned LingoTap audit retained 13 advisory identities with 26 scanner observations and classified the audio decoding operation separately. AnB and Navop regression evidence is documented in the [validation report](docs/v0.2.4/validation.md).
+
+Experimental AI Review displays findings, evidence, model-reported confidence, explanations and validation outcomes. Reports separate requests, rejections and reported usage. AI remains opt-in and has no authority over deterministic risk ratings. Release artifact inclusion remains unverified.
+
 ## v0.2.3
 
 Scans now require an explicit `--ai` flag to contact the configured model provider. The default scan runs static analysis even when the provider is configured and sending is authorized. Existing `--no-ai` invocations continue to work. Use `--ai` with standard or deep scans. Combining it with `--no-ai` or `--offline` produces a CLI error.
