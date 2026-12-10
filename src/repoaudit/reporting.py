@@ -142,6 +142,15 @@ def review_text(r: Report) -> str:
     usage = section["usage"]
     if isinstance(usage, dict):
         for field in (
+            "execution_status",
+            "evidence_validation_status",
+            "analysis_status",
+            "rates",
+            "diagnostics",
+            "retry_count",
+            "token_breakdown",
+            "classified_annotations",
+            "eligible_candidates",
             "candidate_count",
             "requests_sent",
             "validated_annotations",
@@ -166,6 +175,8 @@ def review_text(r: Report) -> str:
         "attack_preconditions",
         "limitations",
         "evidence",
+        "citation_file",
+        "citation_line",
         "validation_status",
         "agreement",
     )

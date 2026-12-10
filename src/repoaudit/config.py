@@ -25,6 +25,7 @@ class Config(BaseModel):
     provider: Literal["disabled", "openai", "anthropic", "compatible", "ollama"] = (
         "disabled"
     )
+    api_type: Literal["auto", "chat_completions", "responses"] = "auto"
     endpoint: str = ""
     model: str = ""
     allow_send: bool = False
@@ -51,6 +52,8 @@ class Config(BaseModel):
 
     @model_validator(mode="after")
     def valid(self) -> "Config":
+        if self.api_type != "auto" and self.provider != "openai":
+            raise ValueError("explicit API type requires the OpenAI adapter")
         if self.cost_budget_usd is not None and (
             self.input_usd_per_million is None or self.output_usd_per_million is None
         ):

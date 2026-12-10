@@ -211,7 +211,7 @@ def finalize(r: Report) -> None:
         "candidate findings",
         candidate_total,
         min(len(llm), candidate_total),
-        "Only evidence-validated annotations.",
+        "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
     )
     workflows = r.metadata.get("workflows", [])
     count(

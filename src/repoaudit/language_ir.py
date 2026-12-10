@@ -141,6 +141,12 @@ def index(name: str, tree: Tree) -> Unit:
                 txt(child(impl, "type")) if impl and impl.type == "impl_item" else ""
             )
             trait = txt(child(impl, "trait")) if impl and owner else ""
+            receiver = child(n, "receiver")
+            if receiver and receiver.named_children:
+                declaration = receiver.named_children[0]
+                owner = txt(child(declaration, "type")).lstrip("*")
+                names.append(txt(child(declaration, "name")))
+                types.append(owner)
             for p in (
                 params.named_children
                 if params and params.type not in IDENT
@@ -175,7 +181,7 @@ def index(name: str, tree: Tree) -> Unit:
                     n.start_point.row + 1,
                     bool(SIGNAL.search(body_text)),
                     bool(n.parent and n.parent.type == "export_statement"),
-                    free,
+                    free and not owner,
                     tuple(
                         dict.fromkeys(
                             re.findall(r"(?<![.\w])([a-zA-Z_]\w{0,80})\s*\(", body_text)
@@ -271,6 +277,10 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         "string_literal",
         "raw_string_literal",
         "interpreted_string_literal",
+        "int_literal",
+        "nil",
+        "true",
+        "false",
     }:
         return Expr("literal", txt(n).strip("\"'"), line)
     if typ in {
@@ -312,7 +322,9 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         body = child(n, "body")
         return Expr(
             "object",
-            txt(child(n, "name")) if typ == "struct_expression" else "",
+            txt(child(n, "name", "type"))
+            if typ in {"struct_expression", "composite_literal"}
+            else "",
             line,
             kids((body or n).named_children),
         )

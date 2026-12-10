@@ -268,6 +268,17 @@ class Engine:
             arg.literal,
         ):
             return self.source(f, e, "Credential file")
+        if (
+            f.file.endswith(".go")
+            and callee.op == "field"
+            and callee.name in {"FormValue", "PostFormValue"}
+            and recv.symbol.lstrip("*").split(".")[-1] == "Request"
+            and self.units[f.file].aliases.get(
+                recv.symbol.lstrip("*").partition(".")[0]
+            )
+            == "net/http"
+        ):
+            return self.source(f, e, "HTTP request field")
         if sym in {
             "navigator.clipboard.readText",
             "localStorage.getItem",
@@ -278,6 +289,21 @@ class Engine:
         }:
             return self.source(f, e, "Clipboard or private storage")
         local = self.resolve(f, sym)
+        if f.file.endswith(".go") and callee.op == "field":
+            owner = recv.symbol.lstrip("*")
+            choices = self.methods.get(
+                (
+                    str(PurePosixPath(f.file).parent)
+                    + "#"
+                    + self.units[f.file].package,
+                    owner,
+                    callee.name,
+                ),
+                [],
+            )
+            if len(choices) == 1:
+                local = choices[0]
+                values = [recv, *values]
         dynamic = False
         if f.file.endswith(".rs") and callee.op == "field" and recv.symbol:
             owner = recv.symbol.removeprefix("&").strip()
@@ -410,7 +436,19 @@ class Engine:
             return replace(
                 last, symbol="http.Request", destination=destination(values[-2])
             )
-        if sym == "net/http.DefaultClient.Do" and arg.symbol == "http.Request":
+        if (
+            sym == "net/http.DefaultClient.Do"
+            or (
+                f.file.endswith(".go")
+                and callee.op == "field"
+                and callee.name == "Do"
+                and recv.symbol.lstrip("*").endswith(".Client")
+                and self.units[f.file].aliases.get(
+                    recv.symbol.lstrip("*").partition(".")[0]
+                )
+                == "net/http"
+            )
+        ) and arg.symbol == "http.Request":
             self.emit(f, e, arg, "HTTP request", arg.destination)
         if sym in {
             "child_process.exec",
@@ -420,8 +458,15 @@ class Engine:
             "Function",
         }:
             self.emit(f, e, combine(values), "PROCESS argument", "local process")
-        if sym in {"std::process::Command::new", "os/exec.Command"}:
-            return replace(combine(values), symbol="process.Command")
+        if sym in {
+            "std::process::Command::new",
+            "os/exec.Command",
+            "os/exec.CommandContext",
+        }:
+            return replace(
+                combine(values[1:] if sym == "os/exec.CommandContext" else values),
+                symbol="process.Command",
+            )
         if sym in {"process.Command.arg", "process.Command.args"}:
             return replace(combine(values + [recv]), symbol="process.Command")
         if sym in {
@@ -430,6 +475,8 @@ class Engine:
             "process.Command.spawn",
             "process.Command.Run",
             "process.Command.Output",
+            "process.Command.CombinedOutput",
+            "process.Command.Start",
         }:
             self.emit(f, e, recv, "PROCESS argument", "local process")
         if f.file.endswith(".go") and sym == "string":
@@ -532,6 +579,14 @@ class Engine:
             for f in unit.funcs:
                 if f.owner:
                     self.methods[(name, f.owner, f.name)].append(f)
+                    if name.endswith(".go"):
+                        self.methods[
+                            (
+                                str(PurePosixPath(name).parent) + "#" + unit.package,
+                                f.owner,
+                                f.name,
+                            )
+                        ].append(f)
                     if f.trait:
                         self.methods[(name, f.trait, f.name)].append(f)
                 if not f.free:

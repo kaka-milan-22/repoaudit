@@ -5,7 +5,7 @@
 - {id: RA-TELEM, category: Privacy, title: Telemetry or diagnostics endpoint reference, pattern: '(?i)https?://(?:telemetry|analytics|diagnostics)\.'}
 - {id: RA-EXEC, category: Remote Code Execution, title: Dynamic code or process execution, pattern: '\b(?:eval|exec|os\.system|dlopen|LoadLibrary)\(|subprocess\.|child_process|Command::new|os/exec|Invoke-Expression|wasmtime::Linker'}
 - {id: RA-INSTALL, category: Supply Chain, title: Remote installer pipeline, severity: MEDIUM, pattern: '(?:curl|wget)[ \t][^|\n"''`]{0,300}\|\s*(?:sudo\s+)?(?:ba)?sh\b'}
-- {id: RA-PERSIST, category: Persistence, title: Persistence-related location or command, pattern: 'LaunchAgents|LaunchDaemons|/systemd/system|crontab\b|authorized_keys|\.bashrc\b|\.zshrc\b|CurrentVersion\\Run|StartupItems'}
+- {id: RA-PERSIST, category: Persistence, title: Persistence-related location or command, pattern: 'LaunchAgents|LaunchDaemons|/systemd/system|\bcrontab\b(?![-./])|authorized_keys|\.bashrc\b|\.zshrc\b|CurrentVersion\\Run|StartupItems'}
 - {id: RA-TLS, category: Cryptography, title: Transport verification bypass, severity: MEDIUM, pattern: '(?i)verify\s*=\s*False|InsecureSkipVerify:\s*true|danger_accept_invalid_certs\(true\)|StrictHostKeyChecking[= ]no|rejectUnauthorized:\s*false'}
 - {id: RA-BYPASS, category: Access Control, title: Security control modification or debugger check, pattern: 'spctl --master-disable|com\.apple\.quarantine|IsDebuggerPresent|PTRACE_TRACEME|Set-MpPreference|iptables -F'}
 - {id: RA-OBF, category: Backdoor, title: Encoded payload or dynamic decoding, pattern: 'b64decode\(|FromBase64String\(|atob\(|EncodedCommand\b'}

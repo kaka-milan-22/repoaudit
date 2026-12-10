@@ -74,6 +74,8 @@ HIGH 或 CRITICAL 触发 HIGH_RISK，MEDIUM 触发 REVIEW_REQUIRED。缺少有�
 
 **Experimental AI Review 默认关闭，仅供人工复核。** 七个独立样例均通过引用校验，其中四个语义分类与标注一致。[评估结果与费用](docs/hardening/semantic-results.json)
 
+v0.2.5 源码支持 OpenAI Chat Completions 和 Responses。使用 `--preview-ai` 可先在本地检查脱敏后的 Evidence。报告分别显示 API 执行、Citation Validation 和有效分类率。[Provider 配置示例](docs/semantic-review.md) · [固定 Commit 复审与 Token 实测](docs/v0.2.5/validation.md)
+
 首次运行 `repoaudit config init`，编辑输出路径中的配置文件。使用官方 OpenAI 时设置 `provider = "openai"`、`endpoint = "https://api.openai.com/v1/chat/completions"`、默认 Model、Budget 和 `allow_send = true`。API Key 通过环境变量 `OPENAI_API_KEY` 提供。
 
 ```sh

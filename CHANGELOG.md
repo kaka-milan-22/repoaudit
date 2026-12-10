@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.2.5 (source update)
+
+OpenAI Chat Completions and Responses use their respective output limits, strict structured output and explicit storage settings. Fatal provider errors stop pending reviews. Reports separate transport, citation validation, semantic classification and token usage. Existing provider endpoints and CLI opt-in behavior remain compatible.
+
+Evidence packets now include bounded enclosing-function lines, actual Go requirement declarations, observed imports and advisory range events when available. The local gate records withheld candidates. The persistence rule skips Go import and package declarations. Go flow analysis traces selected concrete receivers and request-to-process paths. [Fixed-revision comparison and limitations](docs/v0.2.5/validation.md)
+
 ## v0.2.4
 
 Fix Trivy SchemaVersion 2 reports that omit the optional Results array and scan npm development dependencies with the existing offline sandbox. Report unsuccessful execution, partial parsing, missing targets and invalid output separately. Preserve valid advisory records on partial parses.

@@ -351,7 +351,7 @@ def config_init() -> None:
         raise typer.BadParameter("config.toml already exists") from None
     with os.fdopen(fd, "w") as f:
         f.write(
-            'provider = "disabled"\nallow_send = false\nmodel = ""\nendpoint = ""\ncandidates = 8\ntoken_budget = 16000\nconcurrency = 2\ntimeout = 45\ndisabled_scanners = []\n\n[scanner_images]\n# Set digest-pinned local scanner images here.\n'
+            'provider = "disabled"\napi_type = "auto"\nallow_send = false\nmodel = ""\nendpoint = ""\ncandidates = 8\ntoken_budget = 16000\nconcurrency = 2\ntimeout = 45\ndisabled_scanners = []\n\n[scanner_images]\n# Set digest-pinned local scanner images here.\n'
         )
     typer.echo(str(path))
 

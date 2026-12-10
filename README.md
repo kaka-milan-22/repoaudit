@@ -86,6 +86,8 @@ Missing configuration is NOT_AVAILABLE. Errors, unusable results and timeouts ar
 
 **Experimental AI Review is opt-in and intended for human review.** On seven independent snippets, all seven citations validated and four semantic classifications matched the labels. [Evaluation and cost](docs/hardening/semantic-results.json)
 
+The 0.2.5 source supports both OpenAI Chat Completions and Responses. Preview the redacted packet before enabling remote processing. Reports separate API execution, citation validation and effective classification. [Provider configuration](docs/semantic-review.md) · [Pinned audit and measured usage](docs/v0.2.5/validation.md)
+
 Run `repoaudit config init` once and edit the printed config file. For official OpenAI set `provider = "openai"`, `endpoint = "https://api.openai.com/v1/chat/completions"`, your model and budget, and `allow_send = true`. Supply the API key through the `OPENAI_API_KEY` environment variable.
 
 ```sh

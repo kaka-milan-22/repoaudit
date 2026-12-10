@@ -54,7 +54,7 @@ def _transport(exc: httpx.TransportError) -> tuple[str, bool]:
     return "CONNECTION_FAILED", False
 
 
-def _delay(header: str) -> float | None:
+def retry_after_seconds(header: str) -> float | None:
     if re.fullmatch(r"[0-9]{1,10}", header):
         return float(header)
     if 0 < len(header) <= 64:
@@ -153,7 +153,7 @@ def bounded(
                         ),
                         "[redacted]",
                     )
-                delay = _delay(r.headers.get("retry-after", ""))
+                delay = retry_after_seconds(r.headers.get("retry-after", ""))
                 if delay is not None:
                     info["retry_after_seconds"] = delay
                 if r.status_code != 200:

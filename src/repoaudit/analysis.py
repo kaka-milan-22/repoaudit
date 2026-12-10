@@ -250,6 +250,36 @@ def analyze(
             )
             if match is None:
                 match = pattern.search(value)
+            if (
+                match
+                and rule.id == "RA-PERSIST"
+                and path.suffix == ".go"
+                and len(value.encode()) <= 256 << 10
+            ):
+                from .review_context import syntax
+
+                raw = value.encode()
+                ranges = [
+                    (node.start_byte, node.end_byte)
+                    for node in syntax(".go", value).root_node.named_children
+                    if node.type in {"import_declaration", "package_clause"}
+                ]
+                # Translate only the small declaration spans from byte offsets to character offsets.
+                spans = []
+                cursor = chars = 0
+                for start_byte, end_byte in ranges:
+                    chars += len(raw[cursor:start_byte].decode())
+                    end = chars + len(raw[start_byte:end_byte].decode())
+                    spans.append((chars, end))
+                    cursor, chars = end_byte, end
+                pos = 0
+                for left, right in spans:
+                    match = pattern.search(value, pos)
+                    if match is None or match.start() < left:
+                        break
+                    if match.start() < right:
+                        pos = right
+                match = pattern.search(value, pos)
             if match:
                 hits.append((rule, match.start()))
         if cache is not None:
