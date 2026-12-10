@@ -5,6 +5,7 @@ permissions:
 jobs:
   verify:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - {os: ubuntu-24.04, python: "3.12"}
@@ -38,4 +39,6 @@ jobs:
           uv run --frozen repoaudit doctor --official-scanners
           uv run --frozen repoaudit scan ./tests/fixtures/suspicious --no-ai --offline --official-scanners --format html --output "$RUNNER_TEMP/suspicious.html"
           uv run --frozen repoaudit scan ./tests/fixtures/benign --offline --official-scanners --format json --output "$RUNNER_TEMP/benign.json"
-          jq -e '.assessment.malicious_behavior != "CONFIRMED" and ([.checks[] | select(.status=="FAILED" or .status=="NOT_AVAILABLE")] | length == 0)' "$RUNNER_TEMP/benign.json"
+          jq -e '.configuration.offline and (.findings | length == 0) and (.assessment.audit_completeness == "INCOMPLETE" or .assessment.audit_completeness == "PARTIAL")' "$RUNNER_TEMP/benign.json"
+          uv run --frozen repoaudit scan ./tests/fixtures/scanners --no-ai --offline --official-scanners --format json --output "$RUNNER_TEMP/scanners.json"
+          jq -e '[.checks[] | select(.name | IN("trivy","osv-scanner","syft","semgrep","gitleaks","scorecard"))] | length == 6 and all(.status == "FINDINGS" or .status == "PASS")' "$RUNNER_TEMP/scanners.json"

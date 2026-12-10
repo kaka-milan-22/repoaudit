@@ -1,6 +1,6 @@
 # v0.2.0 release readiness
 
-**READY_FOR_BETA.** The static audit runs independently, and the optional semantic annotations are experimental human-review material. They have no authority over risk ratings. An independent human source-security review of RepoAudit is still pending. This hardening pass introduced no known unresolved critical self-security finding. The available tests and self-review do not establish the absence of such findings.
+**READY_FOR_RELEASE for the documented static CLI**, subject to green native CI on the exact publication commit. The earlier beta recommendation is superseded by the [final security gate](final-security-audit.md). The static audit runs independently, and the optional semantic annotations are experimental human-review material. They have no authority over risk ratings. An independent human source-security review of RepoAudit is still pending. This hardening pass introduced no known unresolved critical self-security finding. The available tests and self-review do not establish the absence of such findings.
 
 ## Same-commit comparison
 

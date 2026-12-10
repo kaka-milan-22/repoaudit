@@ -13,7 +13,9 @@ docs/hardening/budget-pilot.json
 docs/hardening/budget-protocol.json
 docs/hardening/budget-schema_check.json
 docs/hardening/calibration-semantic.json
+docs/hardening/changed-files.txt
 docs/hardening/development.json
+docs/hardening/final-security-audit.md
 docs/hardening/independent.json
 docs/hardening/navop-with-ai.html
 docs/hardening/navop-with-ai.json
