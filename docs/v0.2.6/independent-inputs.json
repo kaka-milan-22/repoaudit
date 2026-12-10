@@ -1,0 +1,10 @@
+[
+  {
+    "path": "javascript/browser/security/dom-based-xss.js",
+    "sha": "ee3a76b35b4e36ba7974016f92d5a75ce8fb894f"
+  },
+  {
+    "path": "typescript/react/security/audit/react-dangerouslysetinnerhtml.tsx",
+    "sha": "06e1f4a166731a3b03f7b2e46b30ccc87a37afaa"
+  }
+]

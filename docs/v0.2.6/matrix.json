@@ -1,0 +1,105 @@
+[
+  {
+    "engine": "0.2.5",
+    "side": "before",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.5",
+    "side": "before",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": true,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.5",
+    "side": "before",
+    "rule": "RA-TMP-SHARED",
+    "expected": true,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.5",
+    "side": "after",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.5",
+    "side": "after",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": false,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.5",
+    "side": "after",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.6",
+    "side": "before",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": true,
+    "detected": true,
+    "lines": [
+      240,
+      242
+    ]
+  },
+  {
+    "engine": "0.2.6",
+    "side": "before",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": true,
+    "detected": true,
+    "lines": [
+      63
+    ]
+  },
+  {
+    "engine": "0.2.6",
+    "side": "before",
+    "rule": "RA-TMP-SHARED",
+    "expected": true,
+    "detected": true,
+    "lines": [
+      57
+    ]
+  },
+  {
+    "engine": "0.2.6",
+    "side": "after",
+    "rule": "RA-DOM-CONTEXT",
+    "expected": false,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.6",
+    "side": "after",
+    "rule": "RA-CREDENTIAL-ERROR",
+    "expected": false,
+    "detected": false,
+    "lines": []
+  },
+  {
+    "engine": "0.2.6",
+    "side": "after",
+    "rule": "RA-TMP-SHARED",
+    "expected": false,
+    "detected": false,
+    "lines": []
+  }
+]

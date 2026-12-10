@@ -13,3 +13,5 @@ A dynamic HTML assignment with an unresolved identifier can appear as an INFO ca
 ## Reproduce the benchmarks
 
 Run `uv run tools/detection_benchmark.py` for the labeled development cases. For the external evaluation, download the three files listed in `docs/v0.2.6/heldout-inputs.json` from Semgrep's rule repository at commit `8eb1ac1eaf0926a8b0434a68552f74edcda40db4`. Save each file under its basename in a separate directory and run `uv run tools/detection_benchmark.py --heldout DIRECTORY`. The runner checks each Git blob ID before reading upstream ruleid/ok labels. Cases are parsed as data. [Results and scope](v0.2.6/validation.md)
+
+The three original upstream files are now development regressions. The new independent corpus has its own frozen protocol and blob manifest. Call-aware markup analysis is limited to observed arguments and selected callback boundaries. Unbound parameters can still produce an unresolved capability. [Independent protocol and matching policy](v0.2.6/evaluation-protocol.md)

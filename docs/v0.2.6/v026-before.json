@@ -1,0 +1,1232 @@
+{
+  "repository": "https://github.com/kaka-milan-22/kind-reminder",
+  "commit_sha": "cdd9f7deae18c79b7161b1fc0feb70ac9c16abbd",
+  "status": "REVIEW_REQUIRED",
+  "revision_kind": "upstream",
+  "timestamp": "2026-12-10T09:18:47.760727Z",
+  "inventory": {
+    "text_files": 68,
+    "text_bytes": 280520,
+    "skipped": 2,
+    "python_eligible": 0,
+    "rule_files": 52,
+    "python_ast_files": 0,
+    "ir_eligible": 48,
+    "ir_parsed": 48,
+    "ir_failed": 0,
+    "ir_functions": 221,
+    "ir_candidates": 221,
+    "ir_analyzed": 221,
+    "tree_cache_hits": 181,
+    "ir_cache_hits": 89
+  },
+  "assessment": {
+    "malicious_behavior": "NO_CONFIRMED_BEHAVIOR",
+    "vulnerability_risk": "MEDIUM",
+    "supply_chain_integrity": "UNVERIFIED",
+    "audit_completeness": "PARTIAL",
+    "recommended_action": "MANUAL_REVIEW_REQUIRED"
+  },
+  "coverage": {
+    "acquisition": {
+      "status": "COMPLETE",
+      "unit": "snapshots",
+      "total": 1,
+      "analyzed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only the selected snapshot.",
+      "percentage": 100.0
+    },
+    "inventory": {
+      "status": "PARTIAL",
+      "unit": "inventory entries",
+      "total": 70,
+      "analyzed": 68,
+      "skipped": 2,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Skipped entries may represent entire directories.",
+      "percentage": 97.1
+    },
+    "static_rules": {
+      "status": "PARTIAL",
+      "unit": "text files",
+      "total": 68,
+      "analyzed": 52,
+      "skipped": 16,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "First match per applicable rule per file.",
+      "percentage": 76.5
+    },
+    "language_parser": {
+      "status": "COMPLETE",
+      "unit": "eligible source files",
+      "total": 48,
+      "analyzed": 48,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Only supported grammar families at this level.",
+      "percentage": 100.0
+    },
+    "sensitive_data_flow": {
+      "status": "COMPLETE",
+      "unit": "indexed IR functions",
+      "total": 221,
+      "analyzed": 221,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+      "percentage": 100.0
+    },
+    "call_target_resolution": {
+      "status": "OBSERVED",
+      "unit": "resolved internal call sites",
+      "total": null,
+      "analyzed": 69,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "source_to_sink_resolution": {
+      "status": "OBSERVED",
+      "unit": "observed IR source/sink pairs",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unresolved_calls": {
+      "status": "OBSERVED",
+      "unit": "unresolved security-relevant call sites",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "unsupported_constructs": {
+      "status": "OBSERVED",
+      "unit": "unsupported construct observations",
+      "total": null,
+      "analyzed": 338,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "budget_exhaustion": {
+      "status": "OBSERVED",
+      "unit": "analysis budget events",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Observed count. Total population and runtime reachability are unknown.",
+      "percentage": null
+    },
+    "dependency_audit": {
+      "status": "COMPLETE",
+      "unit": "dependency adapters",
+      "total": 2,
+      "analyzed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Tool completion does not establish coverage of every dependency.",
+      "percentage": 100.0
+    },
+    "semantic_review": {
+      "status": "NOT_ANALYZED",
+      "unit": "candidate findings",
+      "total": 16,
+      "analyzed": 0,
+      "skipped": 16,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+      "percentage": 0.0
+    },
+    "build_pipeline": {
+      "status": "NOT_ANALYZED",
+      "unit": "workflow files",
+      "total": 0,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Static rules only.",
+      "percentage": null
+    },
+    "release_integrity": {
+      "status": "NOT_ANALYZED",
+      "unit": "artifacts",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    },
+    "runtime_analysis": {
+      "status": "NOT_ANALYZED",
+      "unit": "executions",
+      "total": null,
+      "analyzed": 0,
+      "skipped": 0,
+      "failed": 0,
+      "unsupported": null,
+      "limitation": "Not performed in a source scan.",
+      "percentage": null
+    }
+  },
+  "checks": [
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "gitleaks",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.472,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "osv-scanner",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 1,
+      "duration_seconds": 0.805,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 059b945f0b9ef280e119ed3c76bcf54f8adf9b6832d3dae73c2a446fd2601ddb",
+      "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": null,
+      "individual_checks": [],
+      "name": "rules",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": null,
+      "duration_seconds": null,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "",
+      "version": "ce04eea4a162facd24136e2bbd244cf28f63b77650ef7dbbdd238b9e2a920747"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "COMPLETED",
+      "individual_checks": [
+        {
+          "name": "Pinned-Dependencies",
+          "score": 0,
+          "reason": "dependency not pinned by hash detected -- score normalized to 0",
+          "reason_sha256": "3d96bfc8b94465841d0d4536a9852cf6cf901f44be4d202a617b65e154990391",
+          "status": "FINDINGS"
+        }
+      ],
+      "name": "scorecard",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 17.396,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 95a62d52517a6063a8157debb207e1001356c349525cd5c205e702d98be0feb1",
+      "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": null,
+      "individual_checks": [],
+      "name": "semantic",
+      "status": "SKIPPED",
+      "failure_reason": null,
+      "exit_code": null,
+      "duration_seconds": null,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "disabled, offline or not authorized",
+      "version": "Unknown"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "semgrep",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 1.475,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 0e1e6e2b25237105824c59176e92d743b5f26e61c4c35668872b6108f45133c3",
+      "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "syft",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.877,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 3cfc63bcdc2702e4bb0633d11408c292cd9443ef934a7625154506c3e5451a89",
+      "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "COMPLETED",
+      "individual_checks": [],
+      "name": "trivy",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 0.479,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "JSON SHA256 e84a6255e1f5b01ce7b492f819660ed35c44113e18ab9f66be1a3ec2f7a7d9bf",
+      "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+    }
+  ],
+  "risk_summary": {
+    "INFO": 6,
+    "MEDIUM": 10
+  },
+  "configuration": {
+    "engine": "0.2.6",
+    "rule_version": "ce04eea4a162facd24136e2bbd244cf28f63b77650ef7dbbdd238b9e2a920747",
+    "level": "deep",
+    "no_ai": true,
+    "offline": false,
+    "scanner_images": {
+      "semgrep": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40",
+      "gitleaks": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+      "syft": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+      "trivy": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+      "osv-scanner": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+      "scorecard": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+    }
+  },
+  "metadata": {
+    "ir_limits": {
+      "complex control flow": 234,
+      "unsupported expression: func_literal": 17,
+      "unsupported expression: slice_type": 4,
+      "unsupported expression: depth or missing operand": 64,
+      "unsupported expression: expression_switch_statement": 2,
+      "unsupported expression: defer_statement": 9,
+      "unsupported expression: const_declaration": 3,
+      "unsupported expression: comment": 5
+    },
+    "security_resolution": {
+      "observed_ir_sources": 2,
+      "resolved_sink_sites_visited": 0,
+      "sources_with_static_path": 0,
+      "observed_source_sink_pairs": 0,
+      "resolved_internal_call_sites": 69,
+      "unresolved_tainted_or_ambiguous_call_sites": 0,
+      "budget_events": 0,
+      "unsupported_construct_observations": 338,
+      "runtime_reachability": "UNKNOWN"
+    },
+    "llm_usage": {
+      "provider": "disabled",
+      "requested_model": "",
+      "api_type": null,
+      "pricing_source": null,
+      "pricing_updated_at": null,
+      "successful_requests": 0,
+      "request_latency_seconds": [],
+      "remaining_admission_budget": 16000,
+      "tokens_reserved": 0,
+      "duration_seconds": 2.8124999516876414e-05,
+      "candidate_count": 16,
+      "eligible_candidates": 8,
+      "cache_hits": 0,
+      "retry_count": 0,
+      "models_returned": [],
+      "usage_reported_requests": 0,
+      "usage_complete": true,
+      "token_breakdown": null,
+      "estimated_cost_ceiling_usd": null,
+      "cost_per_request_usd": null,
+      "cost_per_validated_annotation_usd": null,
+      "cost_per_classification_usd": null,
+      "requests_sent": 0,
+      "analysis_status": "SKIPPED",
+      "execution_status": "SKIPPED",
+      "evidence_validation_status": "SKIPPED",
+      "classified_annotations": 0,
+      "validated_annotations": 0,
+      "rejected_annotations": 0,
+      "insufficient_evidence": 0,
+      "provider_failures": 0,
+      "provider_reported_tokens": null,
+      "estimated_cost_usd": null
+    },
+    "trivy_database": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:bc364e933436253723245cb7dc6361215fa70621864eeaf943c3859699b2a032",
+      "updated_at": "2026-12-10T01:14:34.603210461Z"
+    },
+    "osv_databases": {
+      "crates.io": {
+        "generation": "1796845699453530",
+        "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+        "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+      },
+      "npm": {
+        "generation": "1796863722511563",
+        "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+        "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+      },
+      "PyPI": {
+        "generation": "1796862825835701",
+        "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+        "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+      },
+      "GitHub Actions": {
+        "generation": "1796261619430885",
+        "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+        "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+      },
+      "Go": {
+        "generation": "1796854746479569",
+        "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+        "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+      }
+    }
+  },
+  "raw_report_sha256": "0b3723b1c231cb8fe944d5d745656bd107fe7b3abe75167233cb152fd53f3d5b",
+  "dependency_assessment": {
+    "status": "ADVISORIES_REPORTED",
+    "scanners_completed": 2,
+    "scanners_expected": 2,
+    "scanner_status": {
+      "osv-scanner": "FINDINGS",
+      "trivy": "FINDINGS"
+    },
+    "advisory_count": 5,
+    "coverage": "PARTIAL",
+    "database_freshness": "UNKNOWN",
+    "limitation": "Applies to observed dependency inputs and the recorded database snapshots. Inventory completeness and database freshness are not independently verified."
+  },
+  "findings": [
+    {
+      "id": "RA-PERSIST",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Persistence",
+      "title": "Persistence-related location or command",
+      "evidence": {
+        "file": "backup_state.sh",
+        "line": 21,
+        "digest": "0befd7c290d777d50b09eb85dbd52527a3d223d7714a83b887a50ea8db9c52f5",
+        "indicator": "Persistence-related location or command"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": []
+    },
+    {
+      "id": "osv-scanner/GHSA-3fxj-6jh8-hvhx",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GHSA-3fxj-6jh8-hvhx",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GHSA-3fxj-6jh8-hvhx"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GHSA-3fxj-6jh8-hvhx",
+          "version": "5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "MEDIUM",
+          "native_severity": "MODERATE"
+        },
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5774",
+          "version": "5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        },
+        {
+          "scanner": "trivy",
+          "id": "GHSA-3fxj-6jh8-hvhx",
+          "version": "v5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "MEDIUM",
+          "native_severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GHSA-j6qf-3m9c-vwj3",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GHSA-j6qf-3m9c-vwj3",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GHSA-j6qf-3m9c-vwj3"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GHSA-j6qf-3m9c-vwj3",
+          "version": "5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "MEDIUM",
+          "native_severity": "MODERATE"
+        },
+        {
+          "scanner": "trivy",
+          "id": "CVE-2026-114437",
+          "version": "v5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "MEDIUM",
+          "native_severity": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GO-2026-5024",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-5024",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GO-2026-5024"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5024",
+          "version": "0.37.0",
+          "package": "golang.org/x/sys",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        },
+        {
+          "scanner": "trivy",
+          "id": "CVE-2026-39824",
+          "version": "v0.37.0",
+          "package": "golang.org/x/sys",
+          "severity": "INFO",
+          "native_severity": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GO-2026-5775",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-5775",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GO-2026-5775"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5775",
+          "version": "5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        }
+      ]
+    },
+    {
+      "id": "osv-scanner/GO-2026-5777",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "category": "Known Vulnerability",
+      "title": "GO-2026-5777",
+      "evidence": {
+        "file": "go.mod",
+        "line": 1,
+        "digest": "6323b896e3919316fb92434368bf0fc6468ffaa3511ba45ef8c2a1b817d2e540",
+        "indicator": "GO-2026-5777"
+      },
+      "recommendation": "Verify the installed version, affected range and reachability in the referenced manifest.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": [
+        {
+          "scanner": "osv-scanner",
+          "id": "GO-2026-5777",
+          "version": "5.2.5",
+          "package": "github.com/go-chi/chi/v5",
+          "severity": "INFO",
+          "native_severity": "Unknown"
+        }
+      ]
+    },
+    {
+      "id": "RA-DOM-CONTEXT",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Access Control",
+      "title": "Externally derived value reaches parsed markup",
+      "evidence": {
+        "file": "internal/api/dashboard.html",
+        "line": 232,
+        "digest": "c7394cf45744060084739b7af63eb7d1ec5b32371f59a87e442acac56397dfda",
+        "indicator": "INLINE_JAVASCRIPT"
+      },
+      "recommendation": "Use textContent and event listeners, or verify encoding for the specific sink context.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "network response"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 180,
+          "digest": "189b4dcc839934415c7fd57c4ac629181a7cebe5057e2eda16f0f30c2466efc8",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 181,
+          "digest": "9c0a9b6e93e83f34e64459025537d579ff4e72eafea164f28aef5d06b4626041",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 183,
+          "digest": "b0e17b00a12c2958b358a485721ccab6a236bd40c04a0c4a7227ceb682b6ee17",
+          "indicator": "function return candidate"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "call returning external data"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 230,
+          "digest": "b37c58cb82c016bac8bd7f548d746d2a9980b86669b61a538c575d98f46044f6",
+          "indicator": "collection element"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 229,
+          "digest": "f0d07cadcf7e0bcdaf69ca5f121e72458183f88b9efd2f4cad539abd0c39b93f",
+          "indicator": "markup assignment"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-79"
+      ],
+      "analysis_limit": "Input control, accepted character set, sanitizer guarantees and runtime reachability require review.",
+      "secret_classification": null,
+      "classification_basis": "INLINE_JAVASCRIPT",
+      "advisories": []
+    },
+    {
+      "id": "RA-DOM-CONTEXT",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Access Control",
+      "title": "Externally derived value reaches parsed markup",
+      "evidence": {
+        "file": "internal/api/dashboard.html",
+        "line": 238,
+        "digest": "2473e11256ee1d72dd32f3eff5819055958dcc4d18616ca20eea479793c7bce7",
+        "indicator": "INLINE_JAVASCRIPT"
+      },
+      "recommendation": "Use textContent and event listeners, or verify encoding for the specific sink context.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "network response"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 180,
+          "digest": "189b4dcc839934415c7fd57c4ac629181a7cebe5057e2eda16f0f30c2466efc8",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 181,
+          "digest": "9c0a9b6e93e83f34e64459025537d579ff4e72eafea164f28aef5d06b4626041",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 183,
+          "digest": "b0e17b00a12c2958b358a485721ccab6a236bd40c04a0c4a7227ceb682b6ee17",
+          "indicator": "function return candidate"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "call returning external data"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 230,
+          "digest": "b37c58cb82c016bac8bd7f548d746d2a9980b86669b61a538c575d98f46044f6",
+          "indicator": "collection element"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 229,
+          "digest": "f0d07cadcf7e0bcdaf69ca5f121e72458183f88b9efd2f4cad539abd0c39b93f",
+          "indicator": "markup assignment"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-79"
+      ],
+      "analysis_limit": "Input control, accepted character set, sanitizer guarantees and runtime reachability require review.",
+      "secret_classification": null,
+      "classification_basis": "INLINE_JAVASCRIPT",
+      "advisories": []
+    },
+    {
+      "id": "RA-DOM-CONTEXT",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Access Control",
+      "title": "Externally derived value reaches parsed markup",
+      "evidence": {
+        "file": "internal/api/dashboard.html",
+        "line": 240,
+        "digest": "24b5d548f72ffe2b99587791e9ae100eb54667b5da91f2aa03445baf6e66360d",
+        "indicator": "INLINE_JAVASCRIPT"
+      },
+      "recommendation": "Use textContent and event listeners, or verify encoding for the specific sink context.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "network response"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 180,
+          "digest": "189b4dcc839934415c7fd57c4ac629181a7cebe5057e2eda16f0f30c2466efc8",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 181,
+          "digest": "9c0a9b6e93e83f34e64459025537d579ff4e72eafea164f28aef5d06b4626041",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 183,
+          "digest": "b0e17b00a12c2958b358a485721ccab6a236bd40c04a0c4a7227ceb682b6ee17",
+          "indicator": "function return candidate"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "call returning external data"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 230,
+          "digest": "b37c58cb82c016bac8bd7f548d746d2a9980b86669b61a538c575d98f46044f6",
+          "indicator": "collection element"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 229,
+          "digest": "f0d07cadcf7e0bcdaf69ca5f121e72458183f88b9efd2f4cad539abd0c39b93f",
+          "indicator": "markup assignment"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-79"
+      ],
+      "analysis_limit": "Input control, accepted character set, sanitizer guarantees and runtime reachability require review.",
+      "secret_classification": null,
+      "classification_basis": "INLINE_JAVASCRIPT",
+      "advisories": []
+    },
+    {
+      "id": "RA-DOM-CONTEXT",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Access Control",
+      "title": "Externally derived value reaches parsed markup",
+      "evidence": {
+        "file": "internal/api/dashboard.html",
+        "line": 241,
+        "digest": "f515ef37a8a107c5a6d86e662b5d491586d1ec7b8cbe2d0cb640a32ca99fb0cb",
+        "indicator": "INLINE_JAVASCRIPT"
+      },
+      "recommendation": "Use textContent and event listeners, or verify encoding for the specific sink context.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "network response"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 180,
+          "digest": "189b4dcc839934415c7fd57c4ac629181a7cebe5057e2eda16f0f30c2466efc8",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 181,
+          "digest": "9c0a9b6e93e83f34e64459025537d579ff4e72eafea164f28aef5d06b4626041",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 183,
+          "digest": "b0e17b00a12c2958b358a485721ccab6a236bd40c04a0c4a7227ceb682b6ee17",
+          "indicator": "function return candidate"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "call returning external data"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 230,
+          "digest": "b37c58cb82c016bac8bd7f548d746d2a9980b86669b61a538c575d98f46044f6",
+          "indicator": "collection element"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 229,
+          "digest": "f0d07cadcf7e0bcdaf69ca5f121e72458183f88b9efd2f4cad539abd0c39b93f",
+          "indicator": "markup assignment"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-79"
+      ],
+      "analysis_limit": "Input control, accepted character set, sanitizer guarantees and runtime reachability require review.",
+      "secret_classification": null,
+      "classification_basis": "INLINE_JAVASCRIPT",
+      "advisories": []
+    },
+    {
+      "id": "RA-DOM-CONTEXT",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Access Control",
+      "title": "Externally derived value reaches parsed markup",
+      "evidence": {
+        "file": "internal/api/dashboard.html",
+        "line": 242,
+        "digest": "5a97a92655a19f71941c59384c96bab9696ebbdf72275d3fef26935069547842",
+        "indicator": "INLINE_JAVASCRIPT"
+      },
+      "recommendation": "Use textContent and event listeners, or verify encoding for the specific sink context.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "network response"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 179,
+          "digest": "f4039e4801b39494f01bcd127710bb8cac69eba2c892955adc24d08e30837256",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 180,
+          "digest": "189b4dcc839934415c7fd57c4ac629181a7cebe5057e2eda16f0f30c2466efc8",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 181,
+          "digest": "9c0a9b6e93e83f34e64459025537d579ff4e72eafea164f28aef5d06b4626041",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 183,
+          "digest": "b0e17b00a12c2958b358a485721ccab6a236bd40c04a0c4a7227ceb682b6ee17",
+          "indicator": "function return candidate"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "call returning external data"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 226,
+          "digest": "3b9354a78630bd92fa12dbd16de5f6baaae21480e11dcd4f7779e0f04c9381b9",
+          "indicator": "assignment"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 230,
+          "digest": "b37c58cb82c016bac8bd7f548d746d2a9980b86669b61a538c575d98f46044f6",
+          "indicator": "collection element"
+        },
+        {
+          "file": "internal/api/dashboard.html",
+          "line": 229,
+          "digest": "f0d07cadcf7e0bcdaf69ca5f121e72458183f88b9efd2f4cad539abd0c39b93f",
+          "indicator": "markup assignment"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-79"
+      ],
+      "analysis_limit": "Input control, accepted character set, sanitizer guarantees and runtime reachability require review.",
+      "secret_classification": null,
+      "classification_basis": "INLINE_JAVASCRIPT",
+      "advisories": []
+    },
+    {
+      "id": "RA-CREDENTIAL-ERROR",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Privacy",
+      "title": "Credential-bearing HTTP error crosses a reporting boundary",
+      "evidence": {
+        "file": "internal/notifier/telegram.go",
+        "line": 57,
+        "digest": "3187aaaca6658c70adcec6af6d59f0d31f32ce2cccd35815db50ca80051a3268",
+        "indicator": "ERROR_RETURN"
+      },
+      "recommendation": "Return a fixed diagnostic category and log only validated non-secret fields.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 54,
+          "digest": "9e9fbafb63332532fdc93a11fd83a556a247ebfe7c19b5e9af790798d360a576",
+          "indicator": "credential-designated variable or field"
+        },
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 54,
+          "digest": "9e9fbafb63332532fdc93a11fd83a556a247ebfe7c19b5e9af790798d360a576",
+          "indicator": "URL construction"
+        },
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 55,
+          "digest": "57582f7b55224abc6a7018c66976d659621ab64225d4f0b5fc843d1c4bcf7fa8",
+          "indicator": "credential-bearing request URL"
+        },
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 55,
+          "digest": "57582f7b55224abc6a7018c66976d659621ab64225d4f0b5fc843d1c4bcf7fa8",
+          "indicator": "HTTP error may include URL"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-209",
+        "CWE-200"
+      ],
+      "analysis_limit": "Requires a URL-bearing failure. Caller dispatch, downstream persistence and runtime disclosure remain unverified.",
+      "secret_classification": null,
+      "classification_basis": "ERROR_RETURN",
+      "advisories": []
+    },
+    {
+      "id": "RA-CREDENTIAL-ERROR",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Privacy",
+      "title": "Credential-bearing HTTP error crosses a reporting boundary",
+      "evidence": {
+        "file": "internal/notifier/telegram.go",
+        "line": 63,
+        "digest": "3187aaaca6658c70adcec6af6d59f0d31f32ce2cccd35815db50ca80051a3268",
+        "indicator": "ERROR_RETURN"
+      },
+      "recommendation": "Return a fixed diagnostic category and log only validated non-secret fields.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 54,
+          "digest": "9e9fbafb63332532fdc93a11fd83a556a247ebfe7c19b5e9af790798d360a576",
+          "indicator": "credential-designated variable or field"
+        },
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 54,
+          "digest": "9e9fbafb63332532fdc93a11fd83a556a247ebfe7c19b5e9af790798d360a576",
+          "indicator": "URL construction"
+        },
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 55,
+          "digest": "57582f7b55224abc6a7018c66976d659621ab64225d4f0b5fc843d1c4bcf7fa8",
+          "indicator": "credential-bearing request URL"
+        },
+        {
+          "file": "internal/notifier/telegram.go",
+          "line": 61,
+          "digest": "dd6497e89857682ed877df366d905a9a1ee5d3d7915d6e2957373ba7b9338298",
+          "indicator": "HTTP transport error may include URL"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-209",
+        "CWE-200"
+      ],
+      "analysis_limit": "Requires a URL-bearing failure. Caller dispatch, downstream persistence and runtime disclosure remain unverified.",
+      "secret_classification": null,
+      "classification_basis": "ERROR_RETURN",
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Persistence",
+      "title": "Persistence-related location or command",
+      "evidence": {
+        "file": "restart.sh",
+        "line": 5,
+        "digest": "5a447a185500ffe228005f519b7499f12bb3135a163eff439133c8b9a6dcca59",
+        "indicator": "Persistence-related location or command"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": []
+    },
+    {
+      "id": "RA-TMP-SHARED",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "category": "Access Control",
+      "title": "Predictable path reused in shared temporary storage",
+      "evidence": {
+        "file": "restore.sh",
+        "line": 57,
+        "digest": "29bd7252eaa4c13eb3564519f04b50e69a181bad4e116937c2c3b0d10df887c2",
+        "indicator": "nonexclusive create, reuse or write"
+      },
+      "recommendation": "Create a private random directory or use atomic exclusive creation and restrictive permissions.",
+      "verified": false,
+      "supporting_evidence": [
+        {
+          "file": "restore.sh",
+          "line": 56,
+          "digest": "ed43f03ac52109af6d2d6916fe480d59bffef795ba8851d98c06bfb4824b3e04",
+          "indicator": "predictable shared temporary path"
+        }
+      ],
+      "verification": "PARTIAL_PATH",
+      "weaknesses": [
+        "CWE-377",
+        "CWE-379"
+      ],
+      "analysis_limit": "Another local principal must be able to pre-create or influence the path. Link following, permissions and actual compromise are unverified.",
+      "secret_classification": null,
+      "classification_basis": "SHARED_TEMP_CREATE",
+      "advisories": []
+    },
+    {
+      "id": "RA-PERSIST",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "category": "Persistence",
+      "title": "Persistence-related location or command",
+      "evidence": {
+        "file": "restore.sh",
+        "line": 70,
+        "digest": "ae68278acdab813880ecc80e42e679eae5257ba0663fce44d3af0a4910fa9b57",
+        "indicator": "Persistence-related location or command"
+      },
+      "recommendation": "Inspect the cited operation, its caller and authorization boundary.",
+      "verified": false,
+      "supporting_evidence": [],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "secret_classification": null,
+      "classification_basis": "",
+      "advisories": []
+    }
+  ],
+  "checked_boundary_line_digests": 62
+}

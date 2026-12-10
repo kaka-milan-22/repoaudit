@@ -13,7 +13,6 @@ from tree_sitter import Node
 from .language_ir import parser
 from .models import Category, Evidence, Finding, Report
 
-
 JS_FUNCTIONS = {"function_declaration", "function_expression", "arrow_function"}
 
 

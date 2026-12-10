@@ -53,9 +53,12 @@ def metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def heldout(directory: Path, root: Path) -> list[dict[str, Any]]:
+def heldout(
+    directory: Path, root: Path, independent: bool = False
+) -> list[dict[str, Any]]:
     rows = []
-    for entry in json.loads((root / "docs/v0.2.6/heldout-inputs.json").read_bytes()):
+    manifest = "independent-inputs.json" if independent else "heldout-inputs.json"
+    for entry in json.loads((root / "docs/v0.2.6" / manifest).read_bytes()):
         name = Path(entry["path"]).name
         blob = (directory / name).read_bytes()
         if (
@@ -76,6 +79,14 @@ def heldout(directory: Path, root: Path) -> list[dict[str, Any]]:
                         "rule": rule,
                         "expected": marker[1] == "ruleid",
                         "detected": line + 1 in locations,
+                        "file_finding_lines": sorted(locations),
+                        "file_capability_lines": sorted(
+                            {
+                                f.evidence.line
+                                for f in report.capabilities
+                                if f.id == "RA-DOM-CAPABILITY"
+                            }
+                        ),
                     }
                 )
     return rows
@@ -88,11 +99,16 @@ if __name__ == "__main__":
         type=Path,
         help="Directory with the three pinned upstream test files",
     )
+    parser.add_argument(
+        "--independent",
+        type=Path,
+        help="Directory with the two frozen independent samples",
+    )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     rows = (
-        heldout(args.heldout, root)
-        if args.heldout
+        heldout(args.independent or args.heldout, root, bool(args.independent))
+        if args.independent or args.heldout
         else [
             evaluate(c)
             for c in json.loads(
@@ -103,7 +119,9 @@ if __name__ == "__main__":
     print(
         json.dumps(
             {
-                "scope": "external upstream rule annotations"
+                "scope": "independent upstream rule annotations"
+                if args.independent
+                else "former held-out, now development"
                 if args.heldout
                 else "development synthetic cases",
                 "overall": metrics(rows),

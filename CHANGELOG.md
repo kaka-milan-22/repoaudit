@@ -4,6 +4,8 @@
 
 Add static evidence for untrusted values in HTML execution contexts, credential-bearing Go HTTP errors and nonexclusive temporary storage operations. Preserve partial paths and distinguish unresolved markup capabilities. The dependency assessment records scanner completion and advisory scope. Shell evidence can disclose a standard path category without disclosing the service basename.
 
+Bounded JavaScript argument and return propagation preserves known source provenance. The original external benchmark remained at 0/8 and the new frozen corpus scored 0/2. Manual citation review confirmed both results.
+
 AI accounting distinguishes cache reads and writes, reasoning tokens, remaining admission capacity and estimated usage cost. Price provenance and complete applicable usage are required for dollar estimates. Experimental AI remains opt-in. [Four-way regression and independent benchmark](docs/v0.2.6/validation.md)
 
 ## v0.2.5 (source update)
