@@ -1,0 +1,106 @@
+{
+  "scope": "external upstream rule annotations",
+  "overall": {
+    "TP": 0,
+    "FP": 0,
+    "TN": 4,
+    "FN": 8,
+    "precision": null,
+    "recall": 0.0,
+    "F1": 0.0
+  },
+  "per_rule": {
+    "RA-DOM-CONTEXT": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 4,
+      "FN": 6,
+      "precision": null,
+      "recall": 0.0,
+      "F1": 0.0
+    },
+    "RA-TMP-SHARED": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 0,
+      "FN": 2,
+      "precision": null,
+      "recall": 0.0,
+      "F1": 0.0
+    }
+  },
+  "cases": [
+    {
+      "label": "insecure-document-method.js:5",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "insecure-document-method.js:10",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "insecure-document-method.js:16",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "insecure-document-method.js:22",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false
+    },
+    {
+      "label": "insecure-document-method.js:27",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false
+    },
+    {
+      "label": "insecure-innerhtml.js:5",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "insecure-innerhtml.js:10",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "insecure-innerhtml.js:16",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "insecure-innerhtml.js:22",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false
+    },
+    {
+      "label": "insecure-innerhtml.js:27",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false
+    },
+    {
+      "label": "mktemp.py:4",
+      "rule": "RA-TMP-SHARED",
+      "expected": true,
+      "detected": false
+    },
+    {
+      "label": "mktemp.py:6",
+      "rule": "RA-TMP-SHARED",
+      "expected": true,
+      "detected": false
+    }
+  ]
+}

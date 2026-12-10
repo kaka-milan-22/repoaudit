@@ -14,6 +14,9 @@ from .language_ir import parser
 from .models import Category, Evidence, Finding, Report
 
 
+JS_FUNCTIONS = {"function_declaration", "function_expression", "arrow_function"}
+
+
 @dataclass(frozen=True)
 class Trace:
     steps: tuple[tuple[int, str], ...]
@@ -130,8 +133,137 @@ class Inspector:
                 .parse(script.encode())
                 .root_node
             )
-            summaries: dict[str, Trace] = {}
-            self.js_visit(root, {}, summaries, [], 0)
+            self.js_targets: dict[str, Node] = {}
+            declarations: dict[str, list[Node]] = {}
+            for item in nodes(root):
+                if item.type in {"function_declaration", "variable_declarator"}:
+                    declarations.setdefault(text(field(item, "name")), []).append(item)
+                elif item.type in {
+                    "assignment_expression",
+                    "formal_parameters",
+                    "arrow_function",
+                }:
+                    names = (
+                        field(item, "left")
+                        or field(item, "parameter")
+                        or (item if item.type == "formal_parameters" else None)
+                    )
+                    if names:
+                        for ident in nodes(names):
+                            if ident.type == "identifier":
+                                declarations.setdefault(text(ident), []).append(ident)
+            for name, defs in declarations.items():
+                if len(defs) != 1:
+                    continue
+                decl = defs[0]
+                target = (
+                    decl
+                    if decl.type == "function_declaration"
+                    else field(decl, "value")
+                )
+                parent = decl.parent
+                if parent and parent.type in {
+                    "lexical_declaration",
+                    "variable_declaration",
+                }:
+                    parent = parent.parent
+                if parent and parent.type == "export_statement":
+                    parent = parent.parent
+                if parent == root and target and target.type in JS_FUNCTIONS:
+                    self.js_targets[name] = target
+            self.js_active: set[int] = set()
+            self.js_calls = 0
+            self.js_visits = 0
+            self.js_visit(root, {}, {}, [], 0)
+
+    def js_invoke(
+        self, call: Node, env: dict[str, Trace], funcs: dict[str, Trace], depth: int
+    ) -> Trace | None:
+        callee = field(call, "function")
+        args = field(call, "arguments")
+        if not callee or not args:
+            return None
+        values = args.named_children
+        target = (
+            self.js_targets.get(text(callee)) if callee.type == "identifier" else None
+        )
+        if callee.type == "parenthesized_expression" and callee.named_children:
+            target = callee.named_children[0]
+        event = (
+            text(callee) == "window.addEventListener"
+            and len(values) >= 2
+            and text(values[0]) in {'"message"', "'message'"}
+        )
+        if event:
+            target = (
+                self.js_targets.get(text(values[1]))
+                if values[1].type == "identifier"
+                else values[1]
+            )
+        if (
+            not target
+            or target.type not in JS_FUNCTIONS
+            or target.start_byte in self.js_active
+        ):
+            return None
+        if self.js_calls >= 256 or len(self.js_active) >= 8:
+            self.report.metadata["dom_call_budget_reached"] = True
+            return None
+        self.js_calls += 1
+        self.js_active.add(target.start_byte)
+        try:
+            local: dict[str, Trace] = {}
+            params = field(target, "parameters") or field(target, "parameter")
+            for index, param in enumerate(
+                ([params] if params.type == "identifier" else params.named_children)
+                if params
+                else []
+            ):
+                pattern = field(param, "pattern") or param
+                if event:
+                    if index == 0 and pattern.type == "identifier":
+                        local[text(pattern) + ".data"] = Trace(
+                            (
+                                (self.row(call), "browser message data"),
+                                (self.row(param), "callback parameter"),
+                            )
+                        )
+                    continue
+                if index >= len(values):
+                    break
+                actual = values[index]
+                pairs = [(pattern, actual)]
+                if pattern.type == "object_pattern" and actual.type == "object":
+                    props = {
+                        text(field(p, "key")): field(p, "value")
+                        for p in actual.named_children
+                    }
+                    pairs = [
+                        (field(p, "value") or p, v)
+                        for p in pattern.named_children
+                        if (v := props.get(text(field(p, "key") or p))) is not None
+                    ]
+                for ident, expr in pairs:
+                    if ident.type in {
+                        "identifier",
+                        "shorthand_property_identifier_pattern",
+                    } and (trace := self.js_value(expr, env, funcs, depth + 1)):
+                        local[text(ident)] = trace.via(
+                            self.row(call), "call argument"
+                        ).via(self.row(ident), "bound parameter")
+            body = field(target, "body")
+            if not body or not local:
+                return None
+            returned: list[Trace] = []
+            if body.type == "statement_block":
+                self.js_visit(body, local, funcs, returned, depth + 1)
+            else:
+                self.js_visit(body, local, funcs, returned, depth + 1)
+                if trace := self.js_value(body, local, funcs, depth + 1):
+                    returned.append(trace)
+            return returned[0].via(self.row(call), "call result") if returned else None
+        finally:
+            self.js_active.remove(target.start_byte)
 
     def js_visit(
         self,
@@ -141,6 +273,10 @@ class Inspector:
         returns: list[Trace],
         depth: int,
     ) -> None:
+        self.js_visits += 1
+        if self.js_visits > 200_000:
+            self.report.metadata["dom_visit_budget_reached"] = True
+            return
         if depth > 64:
             return
         if n.type in {
@@ -154,7 +290,7 @@ class Inspector:
             body = field(n, "body")
             if body:
                 self.js_visit(body, local, funcs, returned, depth + 1)
-            if returned and n.type == "function_declaration":
+            if returned and self.js_targets.get(text(field(n, "name"))) == n:
                 funcs[text(field(n, "name"))] = returned[0]
             return
         if n.type in {"variable_declarator", "assignment_expression"}:
@@ -176,6 +312,7 @@ class Inspector:
                     else:
                         env.pop(text(left), None)
         elif n.type == "call_expression":
+            self.js_invoke(n, env, funcs, depth)
             call = text(field(n, "function"))
             args = field(n, "arguments")
             if (
@@ -223,6 +360,10 @@ class Inspector:
         if n.type == "identifier":
             return env.get(text(n))
         if n.type == "member_expression":
+            if text(n) in env:
+                return env[text(n)]
+            if text(field(n, "property")) == "length":
+                return None
             if re.fullmatch(
                 r"(?:window\.)?location\.(?:search|hash|href)|document\.cookie", text(n)
             ):
@@ -236,6 +377,8 @@ class Inspector:
             fn = text(call)
             if fn == "fetch":
                 return Trace(((self.row(n), "network response"),))
+            if result := self.js_invoke(n, env, funcs, depth):
+                return result
             if fn in funcs:
                 return funcs[fn].via(self.row(n), "call returning external data")
             if (
@@ -261,6 +404,8 @@ class Inspector:
             "binary_expression",
             "template_substitution",
         }:
+            if n.type == "binary_expression" and text(field(n, "operator")) != "+":
+                return None
             for k in (
                 n.named_children[1:]
                 if n.type == "ternary_expression"

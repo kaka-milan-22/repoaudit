@@ -1,0 +1,7 @@
+# Frozen independent evaluation protocol
+
+Upstream is semgrep/semgrep-rules at 8eb1ac1eaf0926a8b0434a68552f74edcda40db4. The complete new sample comprises javascript/browser/security/dom-based-xss.js and typescript/react/security/audit/react-dangerouslysetinnerhtml.tsx. Selection used paths only. The commit containing this protocol freezes the engine before downloading or opening either sample. The older three-file corpus is now development data. Preserve heldout.json as its original baseline.
+
+Analyze each file independently with the standard static analyzer. Use all upstream ruleid and ok annotations and retain each unchanged. Strict scoring uses the next source line and an RA-DOM-CONTEXT primary evidence location. Semantic scoring requires a security finding evidencing the same value and the same sink operation within the same labeled example, with matching source digests. Inspect findings at other locations and record any ambiguity. Capabilities and neighboring independent operations do not count. Flag unlabeled findings separately. Mark unsupported annotation conventions explicitly. Neither a passing citation nor an upstream positive establishes runtime exploitability.
+
+Each labeled operation is one observation. Precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN); a zero denominator is undefined. Preserve raw cases and failures. No tuning on these files after unblinding.

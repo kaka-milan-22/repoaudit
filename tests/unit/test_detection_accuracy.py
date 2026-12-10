@@ -255,3 +255,48 @@ return fail
         f.id == "RA-CREDENTIAL-ERROR" and f.supporting_evidence[0].line == 4
         for f in r.findings
     )
+
+
+@pytest.mark.parametrize(
+    "source,expected",
+    [
+        (
+            "function render(item){const alias=item; node.innerHTML=alias} render(location.hash)",
+            True,
+        ),
+        (
+            "const render = item => document.writeln(item); render(document.cookie)",
+            True,
+        ),
+        ("const f=function(item){node.innerHTML=item}; f(location.search)", True),
+        ("(function({label: x}) { node.innerHTML=x })({label:location.hash})", True),
+        (
+            "function convert(a){return a} function output(s){node.innerHTML=s} output(convert(location.hash))",
+            True,
+        ),
+        (
+            "window.addEventListener('message', event => { node.innerHTML=event.data })",
+            True,
+        ),
+        ("function render(item){node.innerHTML=item}", False),
+        ("function render(item){node.innerHTML=item} render('fixed')", False),
+        (
+            "(function({label: x}) { node.innerHTML=x })({label:'fixed',other:location.hash})",
+            False,
+        ),
+        ("window.addEventListener('message', e => {node.innerHTML=e.type})", False),
+        (
+            "function render(item){node.innerHTML = DOMPurify.sanitize(item)} render(location.hash)",
+            False,
+        ),
+        ("function render(item){node.textContent=item} render(location.hash)", False),
+    ],
+)
+def test_call_parameter_boundary(source, expected):
+    report = analyze(Snapshot("sample", files={"view.js": source}), "standard")
+    hits = [f for f in report.findings if f.id == "RA-DOM-CONTEXT"]
+    assert bool(hits) == expected
+    assert all(not f.verified and f.verification == "PARTIAL_PATH" for f in hits)
+    assert all(
+        any("parameter" in e.indicator for e in f.supporting_evidence) for f in hits
+    )
