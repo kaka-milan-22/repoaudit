@@ -1,8 +1,12 @@
 # Release notes
 
-## v0.2.1 · unreleased
+## v0.2.1
 
 Normalize Go module versions before correlating explicit advisory aliases. Preserve each scanner observation, original version, severity, affected import/symbol metadata, fixed versions and source provenance. Report module matches separately from source-observed imports, call-site evidence and effective application exposure. Add conservative fixture-secret classification, sanitized scanner diagnostics and independent Scorecard execution/check statuses. Display function-entry counts separately from call/flow resolution. AI remains experimental, disabled by default and advisory only. [Pinned AnB and Navop results](docs/v0.2.1/comparison.md).
+
+The pinned AnB audit retained all eight original scanner observations and grouped them into four advisory identities. The highest official severity is HIGH; effective application exposure is UNDETERMINED. Source imports of argon2 and sha3 differ from the affected ssh and openpgp packages. Transitive reachability remains unknown. Both synthetic test signals remain visible. Scorecard completed successfully; its unscored Pinned-Dependencies check is recorded as NOT_APPLICABLE. The Navop regression retained all 209 advisory observations across 148 findings and the previously verified sensitive logging finding.
+
+The complete local suite passed 173 tests, including six real scanner integrations and ten attestation scenarios. Source-only analysis cannot establish runtime exploitability or prove arbitrary software safe. AI Review is experimental, disabled by default, and has no authority over risk ratings.
 
 ## v0.2.0
 
