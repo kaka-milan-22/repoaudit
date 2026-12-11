@@ -12,6 +12,36 @@
 
 <p align="center"><strong>English</strong> · <a href="README_CN.md">简体中文</a></p>
 
+## Why RepoAudit?
+
+RepoAudit is a **software trust gate for the AI era**: inspect unfamiliar code before granting it access to your workstation, credentials or infrastructure.
+
+It helps answer three questions:
+
+- Could this repository read and exfiltrate my sensitive data?
+- Is there evidence of a potential backdoor or suspicious behavior?
+- What risks and coverage gaps should I resolve before installing or running it?
+
+### Practical use cases
+
+| Scenario | What RepoAudit helps you review |
+| --- | --- |
+| Unfamiliar open-source repositories | Suspicious data flows, external destinations, vulnerabilities and supply chain risks |
+| MCP servers and AI agents | Sensitive file access, command execution capabilities and possible data exfiltration |
+| Your own projects and AI-generated code | Security regressions and unsafe implementation patterns |
+| Dependency or project upgrades | Changes in findings and risk indicators between revisions |
+| CI/CD | Evidence-based security review before merging or releasing, with explicit checks for incomplete coverage |
+
+Sensitive assets worth protecting include SSH private keys, kubeconfig files, cloud credentials, GitHub tokens, LLM API keys, wallet private keys and local vaults. These are examples of the threat model, not a guarantee that every access pattern is detectable.
+
+### Recommended workflow
+
+1. Inspect the repository with a local static scan at a specific revision.
+2. Review findings, evidence, data-flow paths and audit completeness. Use optional AI Review for additional context, subject to explicit consent.
+3. Reject or investigate unresolved serious risks. If the evidence is acceptable, validate in an isolated environment with least privilege before granting access to real credentials.
+
+RepoAudit does not build, install, test or launch the target. Static analysis cannot reliably detect every backdoor, obfuscated payload or runtime download, and source inspection does not prove release binaries match the reviewed source. A clean report is not a safety guarantee. See the [threat model](docs/threat-model.md).
+
 ## Audit preview
 
 The AnB audit at `ec5c1c5` illustrates how to read the report. Two scanners returned eight observations about the same Go module. Four advisory identities remained after matching official aliases. The highest official severity was HIGH. The application imports `argon2` and `sha3`; the advisories name `ssh` and `openpgp`. Transitive reachability remained unknown.
