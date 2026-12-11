@@ -402,7 +402,11 @@ def analyze(
     if level != "quick":
         analyze_flows(s, trees, r, level == "deep")
     if level == "deep":
+        from .shell_flow import inspect_upload
         from .taint import Engine
 
         Engine(s, r).analyze()
+        for name, source in s.files.items():
+            if name.endswith((".sh", ".bash")):
+                inspect_upload(name, source, r)
     return r

@@ -13,7 +13,7 @@ from typing import BinaryIO
 
 import yaml
 
-from .acquisition import Snapshot, safe_path
+from .acquisition import Snapshot, external_tool, safe_path
 from .codeql_sarif import import_codeql
 from .models import Check, Report
 
@@ -32,7 +32,7 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
     with subprocess.Popen(
         args,
         cwd=root,
-        env={"PATH": tool_path(), "HOME": str(root), "TMPDIR": str(root)},
+        env={"PATH": os.defpath, "HOME": str(root), "TMPDIR": str(root)},
         stdin=subprocess.DEVNULL,
         stdout=output,
         stderr=subprocess.DEVNULL,
@@ -46,7 +46,7 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
 
 
 def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
-    cli = shutil.which("codeql", path=tool_path())
+    cli = external_tool(shutil.which("codeql", path=tool_path()), snapshot.repository)
     check = Check(
         name="CodeQL",
         status="FAILED",

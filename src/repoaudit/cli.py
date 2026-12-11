@@ -154,6 +154,11 @@ def scan(
             help="Import a local CodeQL SARIF 2.1.0 report against the acquired snapshot."
         ),
     ] = None,
+    strict_exit: bool = typer.Option(
+        False,
+        "--strict-exit",
+        help="Exit 0 for PASS, 1 for findings, 2 for incomplete coverage and 3 for error.",
+    ),
     official_scanners: bool = False,
     progress: bool = False,
     format: Format = Format.terminal,
@@ -232,6 +237,12 @@ def scan(
         elif not output:
             typer.echo(render(r, format.value))
         storage.record(r)
+        if strict_exit:
+            raise typer.Exit(
+                {"PASS": 0, "FINDINGS_DETECTED": 1, "INCOMPLETE": 2, "ERROR": 3}[
+                    r.scan_outcome
+                ]
+            )
         if codeql or codeql_sarif is not None:
             if r.status in {"HIGH_RISK", "REVIEW_REQUIRED"}:
                 raise typer.Exit(1)
@@ -242,12 +253,12 @@ def scan(
             "Acquisition failed\n" + json.dumps(exc.record(), ensure_ascii=True),
             err=True,
         )
-        raise typer.Exit(2) from None
+        raise typer.Exit(3 if strict_exit else 2) from None
     except FileExistsError:
         typer.echo(
             "Output file already exists. Choose a different output path.", err=True
         )
-        raise typer.Exit(2) from None
+        raise typer.Exit(3 if strict_exit else 2) from None
     except (
         ValidationError,
         ValueError,
@@ -262,7 +273,7 @@ def scan(
             f"Audit failed ({type(exc).__name__}). Check target, limits, configuration and output path.",
             err=True,
         )
-        raise typer.Exit(2) from None
+        raise typer.Exit(3 if strict_exit else 2) from None
 
 
 @app.command()

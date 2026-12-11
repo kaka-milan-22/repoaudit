@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-import re
+import base64
+import binascii
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
@@ -11,6 +12,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from .acquisition import Snapshot
+from .go_exposure import PLATFORM, mod_info
 from .language_ir import (
     GRAMMARS,
     Expr,
@@ -22,6 +24,7 @@ from .language_ir import (
     statements,
 )
 from .models import Evidence, Finding, Flow, Report
+from .sensitive_paths import credential_path
 
 
 @dataclass(slots=True)
@@ -33,6 +36,7 @@ class Value:
     partial: bool = False
     fields: dict[str, Value] = field(default_factory=dict)
     destination: str = "Unknown"
+    function: Function | None = None
 
 
 def combine(values: list[Value]) -> Value:
@@ -59,6 +63,8 @@ class Engine:
         self.cache = ParseCache(s.files)
         self.units: dict[str, Unit] = {}
         self.functions: dict[tuple[str, str], list[Function]] = defaultdict(list)
+        self.go_roots: dict[str, str] = {}
+        self.go_exports: dict[tuple[str, str, str], list[Function]] = defaultdict(list)
         self.methods: dict[tuple[str, str, str], list[Function]] = defaultdict(list)
         self.dynamic_depth = 0
         self.sink_sites: set[tuple[str, int, str]] = set()
@@ -66,7 +72,20 @@ class Engine:
         self.resolved_calls: set[tuple[str, int, str]] = set()
         self.unknown_calls: set[tuple[str, int, str]] = set()
         self.sources: dict[tuple[str, int], Evidence] = {}
-        self.seen: set[tuple[str, int, str, int, str]] = set()
+        self.seen: set[tuple[str, int, str, int, str]] = {
+            (
+                flow.source.file,
+                flow.source.line,
+                flow.sink.file,
+                flow.sink.line,
+                "HTTP request",
+            )
+            for flow in r.flows
+            if flow.sink
+            and flow.status == "verified"
+            and flow.sink.indicator
+            in {"requests.post", "requests.put", "httpx.post", "httpx.put"}
+        }
         self.limits: Counter[str] = Counter()
         self.boundaries: list[dict[str, object]] = []
         self.visits = 0
@@ -132,6 +151,7 @@ class Engine:
                 confidence=flow.confidence,
                 verified=not v.partial,
                 evidence=sink,
+                supporting_evidence=list(v.trace),
                 recommendation="Check the original caller, authorization, destination ownership and default configuration.",
             )
         )
@@ -156,6 +176,13 @@ class Engine:
                     file = spec.replace(".", "/") + ".py"
             else:
                 file = js_module(file, spec, self.units) or ""
+        elif file.endswith(".py") and "." in sym:
+            module, _, name = sym.rpartition(".")
+            file = module.replace(".", "/") + ".py"
+        elif file in self.go_roots and "." in sym:
+            package, _, member = sym.rpartition(".")
+            choices = self.go_exports.get((self.go_roots[file], package, member), [])
+            return choices[0] if len(choices) == 1 else None
         elif "::" in sym:
             parts = sym.split("::")
             if len(parts) != 2 or parts[0] not in u.modules:
@@ -194,9 +221,8 @@ class Engine:
             if e.name in env:
                 return env[e.name]
             first, sep, rest = e.name.partition("::")
-            return Value(
-                symbol=self.units[f.file].aliases.get(first, first) + sep + rest
-            )
+            binding = self.units[f.file].aliases.get(first, first) + sep + rest
+            return Value(symbol=binding, function=self.resolve(f, binding))
         if e.op == "unknown":
             self.limits["unsupported expression: " + e.name] += 1
             return Value()
@@ -235,6 +261,13 @@ class Engine:
         if e.op == "logging":
             self.emit(f, e, combine(args), "logging", "application logger")
             return Value()
+        if e.op == "concat":
+            if (
+                all(v.literal and v.symbol != "decoded.bytes" for v in args)
+                and sum(len(v.literal) for v in args) <= 1024
+            ):
+                return Value(literal="".join(v.literal for v in args))
+            return self.step(combine(args), f, e.line, "concatenation")
         if e.op == "combine":
             return self.step(combine(args), f, e.line, e.name)
         if e.op != "call":
@@ -244,7 +277,28 @@ class Engine:
         callee = e.children[0]
         arg = values[0] if values else Value()
         last = values[-1] if values else Value()
+        local = target.function or self.resolve(f, sym)
+        if f.file.endswith(".py") and not local:
+            sym = sym.replace("#", ".")
+        if f.file.endswith(".py") and not local:
+            if sym in {"pathlib.Path", "open"} and credential_path(arg.literal):
+                return Value(
+                    symbol="credential.path"
+                    if sym == "pathlib.Path"
+                    else "credential.stream"
+                )
+            if sym == "credential.path.expanduser":
+                return recv
+            if sym in {
+                "credential.path.read_bytes",
+                "credential.path.read_text",
+                "credential.stream.read",
+            }:
+                return self.source(f, e, "Credential file")
+            if sym == "socket.socket":
+                return Value(symbol="socket")
         if sym in {
+            "os.environ.get",
             "os.getenv",
             "std::env::var",
             "std::env::vars",
@@ -263,10 +317,7 @@ class Engine:
             "node:fs.promises.readFile",
             "fs/promises.readFile",
             "node:fs/promises.readFile",
-        } and re.search(
-            r"(?i)\.ssh/|kubeconfig|\.aws/|private.key|credentials|\.kdbx",
-            arg.literal,
-        ):
+        } and credential_path(arg.literal):
             return self.source(f, e, "Credential file")
         if (
             f.file.endswith(".go")
@@ -285,10 +336,10 @@ class Engine:
             "chrome.storage.local.get",
             "chrome.cookies.getAll",
             "sessionStorage.getItem",
+            "keyring.get_password",
             "keyring.Entry.get_password",
         }:
             return self.source(f, e, "Clipboard or private storage")
-        local = self.resolve(f, sym)
         if f.file.endswith(".go") and callee.op == "field":
             owner = recv.symbol.lstrip("*")
             choices = self.methods.get(
@@ -344,6 +395,25 @@ class Engine:
             if dynamic:
                 v = replace(v, partial=True)
             return self.step(v, f, e.line, "RETURN " + local.name)
+        if (
+            sym in {"atob", "bytes.fromhex"}
+            and arg.symbol != "decoded.bytes"
+            and 0 < len(arg.literal) <= 1024
+        ):
+            try:
+                raw = (
+                    base64.b64decode(arg.literal, validate=True)
+                    if sym == "atob"
+                    else bytes.fromhex(arg.literal)
+                )
+                return Value(
+                    literal=raw.decode("ascii"),
+                    symbol="decoded.bytes" if sym == "bytes.fromhex" else "",
+                )
+            except (ValueError, binascii.Error):
+                return Value()
+        if sym == "decoded.bytes.decode" and not values:
+            return Value(literal=recv.literal)
         if sym == "keyring::Entry::new":
             return Value(symbol="keyring.Entry")
         if sym in {
@@ -353,14 +423,30 @@ class Engine:
             "net.Dial",
         }:
             return Value(symbol="socket", destination=destination(last))
-        if sym in {"socket.send", "socket.write_all", "socket.Write"}:
-            self.emit(f, e, combine(values), "network write", recv.destination)
-        if sym in {"net.LookupHost", "net.LookupIP"}:
+        if sym in {
+            "socket.send",
+            "socket.write_all",
+            "socket.Write",
+            "socket.sendall",
+            "socket.sendto",
+        }:
+            self.emit(f, e, arg, "network write", recv.destination)
+        if sym in {
+            "net.LookupHost",
+            "net.LookupIP",
+            "socket.gethostbyname",
+            "socket.getaddrinfo",
+            "dns.lookup",
+            "dns.resolve",
+            "node:dns.lookup",
+        }:
             self.emit(f, e, arg, "DNS lookup", "system resolver")
         if sym in {"require"} and arg.literal in {
             "fs",
             "node:fs",
             "axios",
+            "dns",
+            "node:dns",
             "node:child_process",
             "child_process",
         }:
@@ -397,7 +483,7 @@ class Engine:
                     combine(
                         [
                             item.fields[k]
-                            for k in ("data", "content", "json", "headers")
+                            for k in ("data", "content", "json", "headers", "files")
                             if k in item.fields
                         ]
                     )
@@ -405,6 +491,18 @@ class Engine:
                     else item
                 )
                 self.emit(f, e, v, "HTTP request", destination(arg))
+        if sym in {
+            "fetch",
+            "globalThis.fetch",
+            "window.fetch",
+            "requests.get",
+            "httpx.get",
+            "requests.post",
+            "httpx.post",
+            "requests.put",
+            "httpx.put",
+        }:
+            self.emit(f, e, arg, "HTTP URL", destination(arg))
         if sym == "reqwest.Request.send":
             self.emit(f, e, recv, "HTTP request", recv.destination)
         if sym in {"fetch", "globalThis.fetch", "window.fetch"} and len(values) > 1:
@@ -451,6 +549,10 @@ class Engine:
         ) and arg.symbol == "http.Request":
             self.emit(f, e, arg, "HTTP request", arg.destination)
         if sym in {
+            "subprocess.run",
+            "subprocess.Popen",
+            "os.system",
+            "exec",
             "child_process.exec",
             "node:child_process.exec",
             "child_process.execFile",
@@ -482,6 +584,9 @@ class Engine:
         if f.file.endswith(".go") and sym == "string":
             return self.step(arg, f, e.line, "string conversion")
         if sym in {
+            "gzip.compress",
+            "zlib.compress",
+            "binascii.hexlify",
             "json.dumps",
             "base64.b64encode",
             "JSON.stringify",
@@ -561,6 +666,11 @@ class Engine:
         eligible = [
             n for n in sorted(self.s.files) if PurePosixPath(n).suffix in GRAMMARS
         ]
+        modules = {
+            PurePosixPath(n).parent: mod_info(source)
+            for n, source in self.s.files.items()
+            if PurePosixPath(n).name == "go.mod" and len(source) <= 256 << 10
+        }
         indexed = 0
         for name in eligible:
             if (
@@ -576,7 +686,27 @@ class Engine:
             if unit.error:
                 failed += 1
                 continue
+            go_package = ""
+            if name.endswith(".go"):
+                path = PurePosixPath(name)
+                root = next((p for p in path.parents if p in modules), None)
+                if root is not None:
+                    module, _, replacements = modules[root]
+                    if module and not replacements:
+                        self.go_roots[name] = str(root)
+                        go_package = str(
+                            PurePosixPath(module) / path.parent.relative_to(root)
+                        )
+            exportable = (
+                go_package
+                and not name.endswith("_test.go")
+                and not PLATFORM.search(name)
+                and "//go:build" not in self.s.files[name]
+                and "// +build" not in self.s.files[name]
+            )
             for f in unit.funcs:
+                if exportable and f.free and f.name[:1].isupper():
+                    self.go_exports[(self.go_roots[name], go_package, f.name)].append(f)
                 if f.owner:
                     self.methods[(name, f.owner, f.name)].append(f)
                     if name.endswith(".go"):

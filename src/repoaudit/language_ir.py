@@ -63,7 +63,7 @@ CONTROL = {
     "select_statement",
 }
 SIGNAL = re.compile(
-    r"env::var|env\.Get|os\.Getenv|os\.Environ|process\.env|readFile|read_to_string|fs::read|os\.ReadFile|os\.Open\(|keyring|clipboard|document\.cookie|localStorage|fetch\(|axios\.|\.send\(|http\.Post|Command::new|exec\.Command|sendBeacon|child_process|WebSocket|\.body\(|\.json\(|\.header\(|http\.NewRequest|\.Do\("
+    r"os\.getenv|os\.environ|requests\.|httpx\.|socket\.|dns\.|env::var|env\.Get|os\.Getenv|os\.Environ|process\.env|readFile|read_to_string|fs::read|os\.ReadFile|os\.Open\(|keyring|clipboard|document\.cookie|localStorage|fetch\(|axios\.|\.send\(|http\.Post|Command::new|exec\.Command|sendBeacon|child_process|WebSocket|\.body\(|\.json\(|\.header\(|http\.NewRequest|\.Do\("
 )
 
 
@@ -206,6 +206,34 @@ def index(name: str, tree: Tree) -> Unit:
                 u.aliases[txt(child(item, "alias")) or mod] = mod
         elif n.type == "import_statement":
             module = txt(child(n, "source")).strip("\"'")
+            if module in {
+                "fs",
+                "node:fs",
+                "fs/promises",
+                "node:fs/promises",
+                "dns",
+                "node:dns",
+                "axios",
+                "child_process",
+                "node:child_process",
+            }:
+                clause = next(
+                    (part for part in n.named_children if part.type == "import_clause"),
+                    None,
+                )
+                for binding in clause.named_children if clause else []:
+                    if binding.type == "named_imports":
+                        for spec in binding.named_children:
+                            member = txt(child(spec, "name"))
+                            if member:
+                                u.aliases[txt(child(spec, "alias")) or member] = (
+                                    module + "." + member
+                                )
+                    elif binding.type == "identifier":
+                        u.aliases[txt(binding)] = module
+                    elif binding.type == "namespace_import" and binding.named_children:
+                        u.aliases[txt(binding.named_children[-1])] = module
+                continue
             for m in re.finditer(
                 r"\b([\w$]+)(?:\s+as\s+([\w$]+))?\b",
                 txt(n).partition("from")[0].split("import", 1)[-1],
@@ -344,7 +372,14 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         and n.named_children
     ):
         return sub(n.named_children[0])
+    if (
+        typ in {"binary_expression", "binary_operator"}
+        and txt(child(n, "operator")) == "+"
+    ):
+        return Expr("concat", "+", line, kids(n.named_children))
     if typ in {
+        "list",
+        "tuple",
         "binary_expression",
         "template_string",
         "template_substitution",
@@ -426,6 +461,8 @@ def statements(body: Node) -> list[Expr]:
             )
         elif n.type in FUNCTIONS or n.type in {
             "import_statement",
+            "import_from_statement",
+            "class_definition",
             "export_statement",
             "class_declaration",
         }:
