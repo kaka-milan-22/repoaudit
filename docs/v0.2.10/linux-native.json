@@ -1,0 +1,86 @@
+{
+  "tested_head": "dc0d30c6ee28922467e3a390eeafb58e9db8c701",
+  "run": "https://github.com/kaka-milan-22/repoaudit/actions/runs/48762802758/job/149906775356",
+  "runner": "GitHub-hosted Ubuntu 22.04 x86_64",
+  "bwrap": "0.6.1",
+  "receipts": [
+    {
+      "commit": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+      "execution": {
+        "build_mode": "none",
+        "pack_version": "2.5.2",
+        "query_pack": "codeql/javascript-queries",
+        "stage_exit_codes": {
+          "database_analyze": 0,
+          "database_create": 0,
+          "version": 0
+        },
+        "suite": "codeql-suites/javascript-code-scanning.qls",
+        "threat_model": "default"
+      },
+      "isolation_probe": "passed",
+      "projected_files": 290,
+      "repository": "axios/axios",
+      "sarif": {
+        "duplicates": 0,
+        "imported": 21,
+        "records": 21,
+        "runs": [
+          {
+            "execution": "REPORTED_SUCCESS",
+            "index": 0,
+            "partial_locations": 0,
+            "rejected": 0,
+            "unmapped": 0,
+            "version": "2.27.6"
+          }
+        ],
+        "sha256": "2002ae7aa6581ae0ca59c1856c3f4b8b062041695a74c85b4fa8aa6c842e1669",
+        "status": "IMPORTED",
+        "unique_findings": 21
+      },
+      "staged_node_executed": true,
+      "traced_exec_calls": 21,
+      "typescript_files_with_expressions": 29
+    },
+    {
+      "commit": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+      "execution": {
+        "build_mode": "none",
+        "pack_version": "2.5.2",
+        "query_pack": "codeql/javascript-queries",
+        "stage_exit_codes": {
+          "database_analyze": 0,
+          "database_create": 0,
+          "version": 0
+        },
+        "suite": "codeql-suites/javascript-code-scanning.qls",
+        "threat_model": "default"
+      },
+      "isolation_probe": "passed",
+      "projected_files": 40,
+      "repository": "evanw/esbuild",
+      "sarif": {
+        "duplicates": 0,
+        "imported": 2,
+        "records": 2,
+        "runs": [
+          {
+            "execution": "REPORTED_SUCCESS",
+            "index": 0,
+            "partial_locations": 0,
+            "rejected": 0,
+            "unmapped": 0,
+            "version": "2.27.6"
+          }
+        ],
+        "sha256": "5a79228c6174b3272379ab513d3b93a47717bba0bcbb59046a10db10ea2769a2",
+        "status": "IMPORTED",
+        "unique_findings": 2
+      },
+      "staged_node_executed": true,
+      "traced_exec_calls": 21,
+      "typescript_files_with_expressions": 18
+    }
+  ]
+}

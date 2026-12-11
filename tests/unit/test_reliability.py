@@ -179,3 +179,17 @@ def test_adapter_timeout_receipt_has_no_clean_exit(monkeypatch):
     )
     receipt = report.metadata["scanner_attempts"]["gitleaks"]
     assert receipt["check"] == check.model_dump() and receipt["cleanup_exit_code"] == 0
+
+
+def test_cli_deadline_distinct_from_scanner_timeout():
+    import signal
+
+    import pytest
+
+    from repoaudit.cli import AuditDeadlineExceeded, deadline
+
+    with pytest.raises(AuditDeadlineExceeded), deadline():
+        try:
+            signal.raise_signal(signal.SIGALRM)
+        except TimeoutError:
+            pytest.fail("Scanner swallowed the process deadline")

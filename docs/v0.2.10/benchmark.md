@@ -80,7 +80,7 @@ repoaudit scan "$TARGET" --ref "$SHA" --level deep --offline --no-ai --official-
 
 ## Regression 与兼容性
 
-macOS 本机执行 473 个测试，包含原有 466 个与 7 个新增 Regression Tests，全部通过。启用了 CodeQL 上游 fixture、真实官方 Scanner 和 attestation 集成矩阵。Ruff lint 与 format、mypy、uv audit、sdist 和 Wheel Build 通过。旧版与候选版 Report validation schema 相同，旧版可读取全部七份候选报告，候选版可读取六份已有 Baseline JSON。CLI scan 帮助和旧选项保持兼容。TypeScript Node staging 的新执行记录来自 macOS；本轮未在 Linux 对该改动独立复测。
+macOS 本机执行 473 个测试，包含原有 466 个与 7 个新增 Regression Tests，全部通过。启用了 CodeQL 上游 fixture、真实官方 Scanner 和 attestation 集成矩阵。Ruff lint 与 format、mypy、uv audit、sdist 和 Wheel Build 通过。旧版与候选版 Report validation schema 相同，旧版可读取全部七份候选报告，候选版可读取六份已有 Baseline JSON。CLI scan 帮助和旧选项保持兼容。6fbc991 的 TypeScript Node staging 记录来自 macOS。最终验收另在原生 Linux amd64 完成，见本文末尾的回执。
 
 ```sh
 REPOAUDIT_CODEQL_FIXTURES="$FIXTURES_JS" \
@@ -108,3 +108,34 @@ uv build
 |rclone|75.81|2|INCOMPLETE|62|+0/−0 |
 
 aws-cli 的差异来自 Gitleaks。容器串行时它在 92.159 秒完成；以当时的并行上限 2 复核时，它在 120.014 秒超时。后一次结果少 211 项，保留 TIMEOUT、154 项已完成的 Finding 和 INCOMPLETE。两轮还都记录了 hostname 上限和 manifest/source 解析失败。大仓库对 Secret Exposure 结果敏感时，可将 scanner_parallelism 设为 1 并核对 Gitleaks 回执。
+
+## 最终验收 · 默认串行
+
+使用无自定义 TOML 的本机状态目录，复用已验证摘要的 OSV 和 Trivy 数据库，在固定 Git SHA 上运行 Deep、official scanners、CodeQL、offline、no-ai 与 strict-exit。下列为最终默认值的结果。
+
+|项目|Git SHA|Finding|Data Flow 入口|Outcome|
+|---|---|---:|---:|---|
+|aws-cli|`523fa3160524`|365|15524/15524|INCOMPLETE|
+|keyring|`99f7ed9850ae`|2|221/221|INCOMPLETE|
+|paramiko|`e93073265bd7`|4|1407/1407|INCOMPLETE|
+|rclone|`d281d507e242`|62|12872/13167|INCOMPLETE|
+|esbuild|`f6058f8364fe`|147|2908/2913|INCOMPLETE|
+|axios|`26fd9fd43a0c`|65|898/898|INCOMPLETE|
+|event-stream|`5999958dfc1b`|20|24/24|INCOMPLETE|
+
+|Gitleaks 对照|Wall s|CPU s（末次采样）|采样内存峰值 MiB|块读取 MiB|结果|
+|---|---:|---:|---:|---:|---|
+|serial / 120 s|120.01|119.78|147.6|25.4|TIMEOUT|
+|parallel / 120 s|120.01|119.97|127.0|20.8|TIMEOUT|
+
+两次 120 秒对照均耗尽了单 CPU 配额下的时间预算，末次采样已消耗近 120 CPU 秒。并行度 1 也能复现；观测不支持将并发竞争认定为唯一原因。上表是容器 cgroup 采样，块设备计数未覆盖所有缓存与共享文件系统读取。最终默认限时 180 秒，Gitleaks 在 138.914 秒完成，exit 0、FINDINGS。与历史 365 项按 rule ID、severity、完整 evidence、supporting_evidence 和 scanner_evidence 的内容字段对比（单次原始 Scanner 输出的 report_sha256 单独保留），多重集合新增 0、消失 0。1,022 个文本预算跳过项仍在报告中。
+
+[最终扫描、数据库摘要、资源测量及每个 Scanner 的执行回执](final-acceptance.json)
+
+独立按整条 Finding 比较（含 advisory 身份、完整 evidence 和 severity），365 个不同记录均匹配。211 个 Gitleaks 记录引用了本次调用生成的原始输出摘要；两次摘要均保存在回执中。所有严格模式退出码均为 2。keyring 和 paramiko 的 OSV 回执保留 exit 128 与 NO_PACKAGES_FOUND，Trivy 为 NO_MANIFEST_TARGETS；两者均缺少依赖结论。
+
+### 原生 Linux 与最终质量门禁
+
+GitHub 托管 Ubuntu 22.04 x86_64 runner 实测 bubblewrap 0.6.1、CodeQL CLI 2.27.6。axios 与 esbuild 的 database create 和原生 suite 均退出 0，分别导入 21/21 和 2/2 条 SARIF。另一次只读查询在对应 Git 快照内分别确认 29 和 18 个 TypeScript 文件含表达式。实际提取进程的 exec 跟踪确认使用了只读 staged Node；探针无法访问宿主机合成凭据、宿主环境变量和 loopback listener。两次均使用仅含 JS/TS 源文件的投影和无构建模式，未发现执行目标脚本或调用包管理器的记录。[结构化回执](linux-native.json) · [原生执行日志](https://github.com/kaka-milan-22/repoaudit/actions/runs/48762802758/job/149906775356)
+
+本机完整 Regression 476 passed，包含原有 473 个用例及 3 个本轮用例，并启用真实官方 Scanner、CodeQL 和 attestation fixtures。Ruff、format、mypy、uv audit 与 sdist/Wheel Build 均通过。旧版与候选的 CLI 参数契约及 Report validation schema 摘要一致。

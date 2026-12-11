@@ -61,10 +61,14 @@ class Format(StrEnum):
     sarif = "sarif"
 
 
+class AuditDeadlineExceeded(RuntimeError):
+    """A whole-audit deadline must escape per-scanner timeout handling."""
+
+
 @contextmanager
 def deadline() -> Iterator[None]:
     def expired(signum: int, frame: object) -> None:
-        raise TimeoutError("audit time limit exceeded")
+        raise AuditDeadlineExceeded("audit time limit exceeded")
 
     previous = signal.signal(signal.SIGALRM, expired)
     signal.alarm(420)
@@ -263,6 +267,7 @@ def scan(
         )
         raise typer.Exit(3 if strict_exit else 2) from None
     except (
+        AuditDeadlineExceeded,
         ValidationError,
         ValueError,
         OSError,
@@ -395,7 +400,7 @@ def config_init() -> None:
         raise typer.BadParameter("config.toml already exists") from None
     with os.fdopen(fd, "w") as f:
         f.write(
-            'provider = "disabled"\napi_type = "auto"\nallow_send = false\nmodel = ""\nendpoint = ""\ncandidates = 8\ntoken_budget = 16000\nconcurrency = 2\ntimeout = 45\ndisabled_scanners = []\n# For estimated costs, configure verified per-million input/output rates,\n# cached_input_usd_per_million, cache_write_usd_per_million (if used),\n# pricing_source (public HTTPS URL) and pricing_updated_at (YYYY-MM-DD).\n\n[scanner_images]\n# Set digest-pinned local scanner images here.\n'
+            'provider = "disabled"\napi_type = "auto"\nallow_send = false\nmodel = ""\nendpoint = ""\ncandidates = 8\ntoken_budget = 16000\nconcurrency = 2\ntimeout = 45\nscanner_parallelism = 1\nscanner_timeouts = { gitleaks = 180 }\ndisabled_scanners = []\n# For estimated costs, configure verified per-million input/output rates,\n# cached_input_usd_per_million, cache_write_usd_per_million (if used),\n# pricing_source (public HTTPS URL) and pricing_updated_at (YYYY-MM-DD).\n\n[scanner_images]\n# Set digest-pinned local scanner images here.\n'
         )
     typer.echo(str(path))
 
