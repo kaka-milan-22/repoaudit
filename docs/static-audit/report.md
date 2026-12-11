@@ -93,3 +93,7 @@ The full integration run requires the locally prepared official images, the pinn
 REPOAUDIT_INTEGRATION_STATE="$HOME/.repoaudit" REPOAUDIT_ATTESTATION_FIXTURES="$fixture_dir/attest" uv run --frozen pytest -q -ra
 uv run --frozen repoaudit scan /absolute/path/to/primary/git/checkout --ref f4855e736c4e867000f2106cc06b3d5344fe76b2 --level deep --offline --no-ai --official-scanners --strict-exit --format json --output /tmp/repoaudit-self.json
 ```
+
+## Final acceptance on the same PR
+
+The [follow-up report](final/acceptance.md) supersedes the conditional-flow, stale Trivy and missing native CodeQL observations above for the final implementation. Earlier results remain as baseline evidence.

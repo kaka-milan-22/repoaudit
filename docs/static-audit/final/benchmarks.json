@@ -1,0 +1,664 @@
+{
+  "boundaries": {
+    "before": {
+      "TP": 10,
+      "FP": 0,
+      "TN": 12,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    "after": {
+      "TP": 10,
+      "FP": 0,
+      "TN": 12,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    "remaining_misses": [],
+    "unresolved_labels": []
+  },
+  "browser": {
+    "before": {
+      "TP": 12,
+      "FP": 0,
+      "TN": 16,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    "after": {
+      "TP": 12,
+      "FP": 0,
+      "TN": 16,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    "remaining_misses": [],
+    "unresolved_labels": []
+  },
+  "credentials": {
+    "before": {
+      "TP": 8,
+      "FP": 0,
+      "TN": 4,
+      "FN": 1,
+      "recall": 0.8888888888888888,
+      "precision": 1.0,
+      "f1": 0.9411764705882353
+    },
+    "corpus_sha256": "09a2a4de2f06b579b3391771164f70c9bb6ab4887e4b7f2484c8ae8e257cc103",
+    "after": {
+      "TP": 9,
+      "FP": 0,
+      "TN": 4,
+      "FN": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0
+    },
+    "by_language": {
+      "JavaScript": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "Python": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 2,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "Shell": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "TypeScript": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      }
+    },
+    "by_category": {
+      "browser session": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "cloud credential": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "credential management": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "cross-module encoded transfer": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "devops automation": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "environment transfer": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "hidden backdoor": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "installation hook": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "kubernetes token": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "normal encoding": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "normal network": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "ssh private key": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "wallet key": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      }
+    },
+    "remaining_misses": [],
+    "unresolved_labels": []
+  },
+  "development": {
+    "before": {
+      "TP": 30,
+      "FP": 0,
+      "TN": 45,
+      "FN": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0
+    },
+    "corpus_sha256": "2e6d5445fd42fa13f4dd5bd9f042d8f3fc02be01b86995c8798ca22afe273f82",
+    "after": {
+      "TP": 30,
+      "FP": 0,
+      "TN": 45,
+      "FN": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0
+    },
+    "by_language": {
+      "Go": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 9,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 1
+      },
+      "JavaScript": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 9,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 1
+      },
+      "Python": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 9,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 2
+      },
+      "Rust": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 9,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 1
+      },
+      "TypeScript": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 9,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 1
+      }
+    },
+    "by_category": {
+      "JSON serialization": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "TLS verification setting": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "base64 transformation": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "benign HTTP client": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "benign SSH client": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "credential transfer": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "cross-file": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 1
+      },
+      "cross-function": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "dynamic endpoint": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "instruction in comment": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "legitimate credential storage": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "remote installer reference": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "sensitive access only": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "telemetry reference": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "unresolved dispatch": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 5,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 5
+      }
+    },
+    "remaining_misses": [],
+    "unresolved_labels": []
+  },
+  "independent": {
+    "before": {
+      "TP": 6,
+      "FP": 0,
+      "TN": 4,
+      "FN": 1,
+      "recall": 0.8571428571428571,
+      "precision": 1.0,
+      "f1": 0.923076923076923
+    },
+    "corpus_sha256": "dbb9e1f537f3e56870b79134d94f77f3576f732de9768e150a16d0c552b8a71a",
+    "after": {
+      "TP": 7,
+      "FP": 0,
+      "TN": 4,
+      "FN": 0,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0
+    },
+    "by_language": {
+      "Go": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "JavaScript": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "Python": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "Rust": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 1
+      },
+      "TypeScript": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      }
+    },
+    "by_category": {
+      "dispatch": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 1
+      },
+      "instruction": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "logging": {
+        "TP": 2,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "network": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unresolved_cases": 0
+      },
+      "plugin": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      },
+      "storage": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "unresolved_cases": 0
+      }
+    },
+    "remaining_misses": [],
+    "unresolved_labels": [
+      "opaque polymorphism"
+    ]
+  },
+  "upstream-heldout": {
+    "before": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 4,
+      "FN": 8,
+      "precision": null,
+      "recall": 0.0,
+      "F1": 0.0
+    },
+    "after": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 4,
+      "FN": 8,
+      "precision": null,
+      "recall": 0.0,
+      "F1": 0.0
+    },
+    "remaining_misses": [
+      "insecure-document-method.js:5",
+      "insecure-document-method.js:10",
+      "insecure-document-method.js:16",
+      "insecure-innerhtml.js:5",
+      "insecure-innerhtml.js:10",
+      "insecure-innerhtml.js:16",
+      "mktemp.py:4",
+      "mktemp.py:6"
+    ],
+    "unresolved_labels": []
+  },
+  "upstream-independent": {
+    "before": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 10,
+      "FN": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "F1": 0.6666666666666666
+    },
+    "after": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 10,
+      "FN": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "F1": 0.6666666666666666
+    },
+    "remaining_misses": [
+      "react-dangerouslysetinnerhtml.tsx:11"
+    ],
+    "unresolved_labels": []
+  }
+}

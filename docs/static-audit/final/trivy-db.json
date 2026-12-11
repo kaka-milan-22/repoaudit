@@ -1,0 +1,12 @@
+{
+  "manifest_sha256": "a6d903fc4767c9032bae019c0486efd238f8c3eeec1a0cf9319e20048159c43a",
+  "layer": "sha256:e72f5b133b9e50881e13e245b728a26917fbbd2bbffc4da31a203b96e451785c",
+  "database_sha256": "432099b4d195ac132386e795b2acacece2e47a31019bdc32c72c7674192464d7",
+  "metadata": {
+    "Version": 2,
+    "NextUpdate": "2026-12-12T07:12:25.561968387Z",
+    "UpdatedAt": "2026-12-11T07:12:25.5619691Z",
+    "DownloadedAt": "2026-12-11T09:14:41.334710355Z"
+  },
+  "verified_at": "2026-12-11T09:19:29.786220+00:00"
+}

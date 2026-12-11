@@ -138,3 +138,5 @@ SQLite 缓存与版本和配置绑定的规则命中位置，同时存储审计�
 ### CI 判定
 
 使用已准备的 Scanner 和数据库运行 `repoaudit scan ./project --level deep --offline --no-ai --official-scanners --strict-exit --format json`。新增的 `scan_outcome` 优先反映覆盖缺口；即使返回 INCOMPLETE，仍应读取 `findings`。启用该选项时，PASS、FINDINGS_DETECTED、INCOMPLETE、ERROR 的 exit code 依次是 0、1、2、3。CLI 参数错误沿用 2。未启用时保留原有 exit code。[审计结果及复现命令](docs/static-audit/report.md)
+
+Deep Scan 可追踪受限的布尔条件分支，并在 `metadata.npm_lifecycle` 中给出 npm script、单命令 Shell wrapper 和隐式 node-gyp 入口。命中的文件内可能包含从未调用的函数。原生 `--codeql` 在 macOS 依赖 sandbox-exec，在 Linux 依赖 `/usr/bin/bwrap` 和可用的 user namespace；沙箱或建库失败会保留覆盖缺口。[最终验收和原生 CodeQL 执行记录](docs/static-audit/final/acceptance.md)

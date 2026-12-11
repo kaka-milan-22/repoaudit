@@ -1,0 +1,154 @@
+[
+  {
+    "image": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+    "uid": "65532:65532",
+    "cwd": "/tmp",
+    "network": "none",
+    "read_only": true,
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/policy",
+        "writable": false
+      },
+      {
+        "destination": "/scan",
+        "writable": false
+      }
+    ],
+    "parent_canary_present": false
+  },
+  {
+    "image": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40",
+    "uid": "65532:65532",
+    "cwd": "/tmp",
+    "network": "none",
+    "read_only": true,
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/policy",
+        "writable": false
+      },
+      {
+        "destination": "/scan",
+        "writable": false
+      }
+    ],
+    "parent_canary_present": false
+  },
+  {
+    "image": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+    "uid": "65532:65532",
+    "cwd": "/tmp",
+    "network": "none",
+    "read_only": true,
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/policy",
+        "writable": false
+      },
+      {
+        "destination": "/scan",
+        "writable": false
+      },
+      {
+        "destination": "/cache/db",
+        "writable": false
+      }
+    ],
+    "parent_canary_present": false
+  },
+  {
+    "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+    "uid": "65532:65532",
+    "cwd": "/tmp",
+    "network": "none",
+    "read_only": true,
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/policy",
+        "writable": false
+      },
+      {
+        "destination": "/scan",
+        "writable": false
+      }
+    ],
+    "parent_canary_present": false
+  },
+  {
+    "image": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde",
+    "uid": "65532:65532",
+    "cwd": "/tmp",
+    "network": "none",
+    "read_only": true,
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/policy",
+        "writable": false
+      },
+      {
+        "destination": "/scan",
+        "writable": false
+      },
+      {
+        "destination": "/db/osv-scalibr",
+        "writable": false
+      }
+    ],
+    "parent_canary_present": false
+  },
+  {
+    "image": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f",
+    "uid": "65532:65532",
+    "cwd": "/tmp",
+    "network": "none",
+    "read_only": true,
+    "caps_dropped": [
+      "ALL"
+    ],
+    "security": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/policy",
+        "writable": false
+      },
+      {
+        "destination": "/scan",
+        "writable": false
+      }
+    ],
+    "parent_canary_present": false
+  }
+]
