@@ -95,7 +95,7 @@ uv build
 
 ## 独立安装 Wheel 复核
 
-在全新的 uv tool 目录离线安装构建出的 Wheel，逐个通过实际 CLI 复扫相同 SHA。此轮未加载 profiling harness，使用默认 2 个并行 Scanner。表中差异相对于容器串行测量。
+在全新的 uv tool 目录离线安装构建出的 Wheel，逐个通过实际 CLI 复扫相同 SHA。此轮未加载 profiling harness，使用 6fbc991 当时默认的 2 个并行 Scanner。表中差异相对于容器串行测量。
 
 |项目|Wheel Wall s|strict exit|Outcome|Finding|与串行记录的差异|
 |---|---:|---:|---|---:|---|
@@ -107,4 +107,4 @@ uv build
 |paramiko|10.46|2|INCOMPLETE|4|+0/−0 |
 |rclone|75.81|2|INCOMPLETE|62|+0/−0 |
 
-aws-cli 的差异来自 Gitleaks。容器串行时它在 92.159 秒完成；以默认并行上限 2 复核时，它在 120.014 秒超时。后一次结果少 211 项，保留 TIMEOUT、154 项已完成的 Finding 和 INCOMPLETE。两轮还都记录了 hostname 上限和 manifest/source 解析失败。大仓库对 Secret Exposure 结果敏感时，可将 scanner_parallelism 设为 1 并核对 Gitleaks 回执。
+aws-cli 的差异来自 Gitleaks。容器串行时它在 92.159 秒完成；以当时的并行上限 2 复核时，它在 120.014 秒超时。后一次结果少 211 项，保留 TIMEOUT、154 项已完成的 Finding 和 INCOMPLETE。两轮还都记录了 hostname 上限和 manifest/source 解析失败。大仓库对 Secret Exposure 结果敏感时，可将 scanner_parallelism 设为 1 并核对 Gitleaks 回执。

@@ -159,7 +159,10 @@ def scan(
         "--strict-exit",
         help="Exit 0 for PASS, 1 for findings, 2 for incomplete coverage and 3 for error.",
     ),
-    official_scanners: bool = False,
+    official_scanners: bool = typer.Option(
+        False,
+        help="Run pinned scanners. Trusted config controls scanner_parallelism (default 1) and scanner_timeouts (1–180 seconds).",
+    ),
     progress: bool = False,
     format: Format = Format.terminal,
     output: Path | None = None,

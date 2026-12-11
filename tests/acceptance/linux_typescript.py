@@ -1,6 +1,9 @@
 """Native release check. Read pinned Git objects and exercise the production sandbox."""
 
+import csv
+import io
 import json
+import re
 import os
 import platform
 import shutil
@@ -70,7 +73,7 @@ def validate(repository: str, sha: str, work: Path) -> dict:
                     p.suffix.lower() in runner.EXTENSIONS and not os.access(p, os.X_OK)
                     for p in files
                 )
-                staged = kwargs["env"]["PATH"].split(os.pathsep)[-1]
+                staged = kwargs["env"]["PATH"].split(os.pathsep)[0]
                 probe = [
                     *args[: boundary + 1],
                     "/usr/bin/python3",
@@ -83,6 +86,20 @@ def validate(repository: str, sha: str, work: Path) -> dict:
                 ]
                 with native(probe, **kwargs) as proc:
                     assert proc.wait(timeout=15) == 0
+                observations["staged_node"] = staged + "/node"
+                args = [
+                    *args[: boundary + 1],
+                    "/usr/bin/strace",
+                    "-f",
+                    "-qq",
+                    "-s",
+                    "4096",
+                    "-e",
+                    "trace=execve,execveat",
+                    "-o",
+                    str(root / "exec.trace"),
+                    *args[boundary + 1 :],
+                ]
                 observations.update(
                     isolation_probe="passed", projected_files=len(files)
                 )
@@ -90,6 +107,38 @@ def validate(repository: str, sha: str, work: Path) -> dict:
 
         def inspect(args, root, timeout, output, **kwargs):
             result = command(args, root, timeout, output, **kwargs)
+            if args[1:3] == ["database", "create"] and result == 0:
+                trace = (root / "exec.trace").read_text()
+                execs = [
+                    line
+                    for line in trace.splitlines()
+                    if "execve(" in line and line.endswith("= 0")
+                ]
+                staged = observations.pop("staged_node")
+                assert any(f'execve("{staged}"' in line for line in execs)
+                forbidden = {
+                    "npm",
+                    "npx",
+                    "pnpm",
+                    "yarn",
+                    "make",
+                    "cmake",
+                    "go",
+                    "cargo",
+                }
+                for line in execs:
+                    name = line.split('execve("', 1)[1].split('"', 1)[0]
+                    assert Path(name).name not in forbidden and not name.startswith(
+                        str(root / "source")
+                    )
+                    if Path(name).name in {"node", "sh", "bash", "python", "python3"}:
+                        assert not re.search(
+                            re.escape(str(root / "source"))
+                            + r'/[^"]+\.(js|ts|mjs|sh|py)"',
+                            line,
+                        )
+                observations["traced_exec_calls"] = len(execs)
+                observations["staged_node_executed"] = True
             if args[1:3] != ["database", "analyze"] or result:
                 return result
             # Independent read-only query after the original suite completed.
@@ -128,8 +177,6 @@ def validate(repository: str, sha: str, work: Path) -> dict:
                         == 0
                     )
                     rows.seek(0)
-                    import csv
-                    import io
 
                     paths = {
                         row[0]

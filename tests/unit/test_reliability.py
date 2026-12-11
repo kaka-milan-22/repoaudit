@@ -151,3 +151,31 @@ def test_bounded_scanner_timeouts():
     for invalid in ({"other": 30}, {"syft": 181}, {"syft": 0}, {"syft": True}):
         with pytest.raises(ValidationError):
             Config(scanner_timeouts=invalid)
+
+
+def test_adapter_timeout_receipt_has_no_clean_exit(monkeypatch):
+    import repoaudit.scanners as adapters
+
+    async def capture(args, timeout):
+        if "run" in args:
+            assert timeout == 7
+            raise TimeoutError
+        return 0, b""
+
+    monkeypatch.setattr(adapters, "capture", capture)
+    monkeypatch.setattr(adapters.shutil, "which", lambda _: "/usr/bin/docker")
+    snapshot = Snapshot("fixture", files={"file.txt": "sample"})
+    report = analyze(snapshot, "standard")
+    config = Config(
+        scanner_timeouts={"gitleaks": 7},
+        scanner_images={"gitleaks": "gitleaks@sha256:" + "a" * 64},
+    )
+    asyncio.run(adapters.scanners(snapshot, report, config, True))
+    check = next(c for c in report.checks if c.name == "gitleaks")
+    assert (
+        check.status == "FAILED"
+        and check.outcome == "TIMEOUT"
+        and check.exit_code is None
+    )
+    receipt = report.metadata["scanner_attempts"]["gitleaks"]
+    assert receipt["check"] == check.model_dump() and receipt["cleanup_exit_code"] == 0

@@ -117,7 +117,7 @@ def command(
         args,
         cwd=root,
         env={
-            "PATH": os.defpath + (os.pathsep + str(node_dir) if node_dir else ""),
+            "PATH": (str(node_dir) + os.pathsep if node_dir else "") + os.defpath,
             "HOME": str(root),
             "TMPDIR": str(root),
             "JAVA_TOOL_OPTIONS": f"-Djava.io.tmpdir={root}",
