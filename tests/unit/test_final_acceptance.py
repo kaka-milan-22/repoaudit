@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -176,7 +177,15 @@ def test_native_sandbox(tmp_path, monkeypatch):
         assert b"REPOAUDIT_UNIT_CANARY" not in out.read()
         with socket.socket() as server:
             server.bind(("127.0.0.1", 0))
-            server.listen(1)
+            server.listen(2)
+            assert (
+                subprocess.run(
+                    ["/usr/bin/nc", "-z", "127.0.0.1", str(server.getsockname()[1])],
+                    check=False,
+                    timeout=5,
+                ).returncode
+                == 0
+            )
             assert (
                 command(
                     ["/usr/bin/nc", "-z", "127.0.0.1", str(server.getsockname()[1])],
