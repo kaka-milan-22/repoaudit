@@ -1,0 +1,65 @@
+{
+  "execution": {
+    "stage_exit_codes": {
+      "version": 0,
+      "database_create": 0,
+      "database_analyze": 0
+    },
+    "query_pack": "codeql/javascript-queries",
+    "pack_version": "2.5.2",
+    "suite": "codeql-suites/javascript-code-scanning.qls",
+    "threat_model": "default",
+    "build_mode": "none"
+  },
+  "receipt": {
+    "status": "EMPTY",
+    "records": 0,
+    "imported": 0,
+    "duplicates": 0,
+    "unique_findings": 0,
+    "runs": [
+      {
+        "index": 0,
+        "execution": "REPORTED_SUCCESS",
+        "rejected": 0,
+        "unmapped": 0,
+        "partial_locations": 0,
+        "version": "2.27.6"
+      }
+    ],
+    "sha256": "48c6fb2b58ea8e44e7172d2f9a8f73dfecc2f466e399bc5becc7e2518598ebd1"
+  },
+  "checks": [
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "SUCCESS_EMPTY",
+      "individual_checks": [],
+      "name": "CodeQL",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 8.626,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "codeql/javascript-queries@2.5.2 · codeql-suites/javascript-code-scanning.qls · threat model default · CLI 2.27.6",
+      "version": "2.27.6"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "REPORTED_SUCCESS",
+      "individual_checks": [],
+      "name": "CodeQL SARIF import",
+      "status": "PASS",
+      "failure_reason": null,
+      "exit_code": null,
+      "duration_seconds": null,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "EMPTY: 0 of 0 records imported. Execution status is producer-reported.",
+      "version": "Unknown"
+    }
+  ],
+  "findings": []
+}

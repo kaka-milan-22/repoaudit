@@ -63,7 +63,7 @@ CONTROL = {
     "select_statement",
 }
 SIGNAL = re.compile(
-    r"env::var|env\.Get|os\.Getenv|os\.Environ|process\.env|readFile|read_to_string|fs::read|os\.ReadFile|os\.Open\(|keyring|clipboard|document\.cookie|localStorage|fetch\(|axios\.|\.send\(|http\.Post|Command::new|exec\.Command|sendBeacon|child_process|WebSocket|\.body\(|\.json\(|\.header\(|http\.NewRequest|\.Do\("
+    r"os\.getenv|os\.environ|requests\.|httpx\.|socket\.|dns\.|env::var|env\.Get|os\.Getenv|os\.Environ|process\.env|readFile|read_to_string|fs::read|os\.ReadFile|os\.Open\(|Agent\(|sign_ssh_data|keyring|keytar|cookies\.get|clipboard|document\.cookie|localStorage|fetch\(|axios\.|\.send\(|http\.Post|Command::new|exec\.Command|sendBeacon|child_process|WebSocket|\.body\(|\.json\(|\.header\(|http\.NewRequest|\.Do\("
 )
 
 
@@ -206,6 +206,35 @@ def index(name: str, tree: Tree) -> Unit:
                 u.aliases[txt(child(item, "alias")) or mod] = mod
         elif n.type == "import_statement":
             module = txt(child(n, "source")).strip("\"'")
+            if module in {
+                "fs",
+                "node:fs",
+                "keytar",
+                "fs/promises",
+                "node:fs/promises",
+                "dns",
+                "node:dns",
+                "axios",
+                "child_process",
+                "node:child_process",
+            }:
+                clause = next(
+                    (part for part in n.named_children if part.type == "import_clause"),
+                    None,
+                )
+                for binding in clause.named_children if clause else []:
+                    if binding.type == "named_imports":
+                        for spec in binding.named_children:
+                            member = txt(child(spec, "name"))
+                            if member:
+                                u.aliases[txt(child(spec, "alias")) or member] = (
+                                    module + "." + member
+                                )
+                    elif binding.type == "identifier":
+                        u.aliases[txt(binding)] = module
+                    elif binding.type == "namespace_import" and binding.named_children:
+                        u.aliases[txt(binding.named_children[-1])] = module
+                continue
             for m in re.finditer(
                 r"\b([\w$]+)(?:\s+as\s+([\w$]+))?\b",
                 txt(n).partition("from")[0].split("import", 1)[-1],
@@ -268,8 +297,19 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         "[]rune",
     }:
         return Expr("combine", txt(child(n, "type")), line, (sub(child(n, "operand")),))
+    if typ == "await_expression" and n.named_children:
+        return Expr("await", "", line, (sub(n.named_children[0]),))
+    if (
+        typ == "subscript"
+        and (part := child(n, "subscript"))
+        and part.type == "slice"
+        and re.fullmatch(r"-?\d*:-?\d*", txt(part))
+    ):
+        return Expr("combine", "slice", line, (sub(child(n, "value")),))
     if typ in {"subscript_expression", "subscript", "index_expression"}:
         return Expr("index", "", line, kids(n.named_children))
+    if typ in {"true", "false"}:
+        return Expr("bool", typ, line)
     if typ in IDENT or typ in {"scoped_identifier", "self"}:
         return Expr("name", txt(n), line)
     if typ in {
@@ -278,6 +318,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         "raw_string_literal",
         "interpreted_string_literal",
         "int_literal",
+        "integer",
         "nil",
         "true",
         "false",
@@ -331,7 +372,6 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
     if (
         typ
         in {
-            "await_expression",
             "try_expression",
             "reference_expression",
             "parenthesized_expression",
@@ -344,7 +384,14 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         and n.named_children
     ):
         return sub(n.named_children[0])
+    if (
+        typ in {"binary_expression", "binary_operator"}
+        and txt(child(n, "operator")) == "+"
+    ):
+        return Expr("concat", "+", line, kids(n.named_children))
     if typ in {
+        "list",
+        "tuple",
         "binary_expression",
         "template_string",
         "template_substitution",
@@ -371,7 +418,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
     return Expr("unknown", typ, line)
 
 
-def statements(body: Node) -> list[Expr]:
+def statements(body: Node, depth: int = 0) -> list[Expr]:
     result: list[Expr] = []
     stack = [body]
     while stack and len(result) < 512:
@@ -426,10 +473,61 @@ def statements(body: Node) -> list[Expr]:
             )
         elif n.type in FUNCTIONS or n.type in {
             "import_statement",
+            "import_from_statement",
+            "class_definition",
             "export_statement",
             "class_declaration",
         }:
             continue
+        elif (
+            n.type == "if_statement"
+            and depth < 4
+            and n.child_by_field_name("initializer") is None
+        ):
+            condition = child(n, "condition")
+            consequence = child(n, "consequence")
+            others = n.children_by_field_name("alternative")
+            alternative = others[0] if len(others) == 1 else None
+            if (
+                condition
+                and condition.type == "parenthesized_expression"
+                and condition.named_children
+            ):
+                condition = condition.named_children[0]
+            if (
+                not condition
+                or condition.type not in {"identifier", "true", "false"}
+                or not consequence
+                or len(others) > 1
+                or alternative
+                and alternative.type != "else_clause"
+            ):
+                result.append(Expr("barrier", n.type, n.start_point.row + 1))
+                continue
+            branches = [
+                consequence,
+                alternative.named_children[-1]
+                if alternative and alternative.named_children
+                else None,
+            ]
+            result.append(
+                Expr(
+                    "branch",
+                    "#" + condition.type
+                    if condition.type in {"true", "false"}
+                    else txt(condition),
+                    n.start_point.row + 1,
+                    tuple(
+                        Expr(
+                            "block",
+                            "",
+                            n.start_point.row + 1,
+                            tuple(statements(branch, depth + 1)) if branch else (),
+                        )
+                        for branch in branches
+                    ),
+                )
+            )
         elif n.type in CONTROL:
             result.append(Expr("barrier", n.type, n.start_point.row + 1))
         elif n.type not in {

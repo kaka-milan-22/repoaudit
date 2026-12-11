@@ -27,7 +27,9 @@ class Rule(BaseModel):
 
 RULE_BYTES = files("repoaudit").joinpath("rules.yaml").read_bytes()
 RULE_VERSION = hashlib.sha256(
-    RULE_BYTES + files("repoaudit").joinpath("boundary_rules.py").read_bytes()
+    RULE_BYTES
+    + files("repoaudit").joinpath("boundary_rules.py").read_bytes()
+    + files("repoaudit").joinpath("lifecycle.py").read_bytes()
 ).hexdigest()
 RULES = [
     (r, re.compile(r.pattern, re.MULTILINE))
@@ -247,6 +249,13 @@ def analyze(
         # Cache offsets are hints. Missing or invalid entries cannot suppress a rule.
         previous = dict(cache.get(digest, [])) if cache is not None else {}
         for rule, pattern in rules:
+            if rule.id == "RA-LIFECYCLE":
+                from .lifecycle import hook_offset
+
+                location = hook_offset(value)
+                if location is not None:
+                    hits.append((rule, location))
+                continue
             cached_offset = previous.get(rule.id)
             match = (
                 pattern.match(value, cached_offset)
@@ -402,7 +411,13 @@ def analyze(
     if level != "quick":
         analyze_flows(s, trees, r, level == "deep")
     if level == "deep":
+        from .lifecycle import inspect_lifecycle
+        from .shell_flow import inspect_upload
         from .taint import Engine
 
         Engine(s, r).analyze()
+        for name, source in s.files.items():
+            if name.endswith((".sh", ".bash")):
+                inspect_upload(name, source, r)
+        inspect_lifecycle(s, r)
     return r

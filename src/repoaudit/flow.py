@@ -2,12 +2,12 @@
 
 import ast
 import hashlib
-import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 from .acquisition import Snapshot
 from .models import Evidence, Finding, Flow, Report
+from .sensitive_paths import credential_path
 
 
 @dataclass
@@ -98,7 +98,7 @@ class Tracker:
                 if (
                     isinstance(arg, ast.Constant)
                     and isinstance(arg.value, str)
-                    and re.search(r"(?:^|/|~)\.(ssh|aws|kube|gnupg|docker)/", arg.value)
+                    and credential_path(arg.value)
                 ):
                     return Trace(
                         self.ev(node, "credential file read"), "Credential file"
@@ -169,6 +169,7 @@ class Tracker:
                     confidence="MEDIUM" if trace.inferred else "HIGH",
                     title="Sensitive value used as HTTP request body",
                     evidence=ev,
+                    supporting_evidence=[trace.source, *trace.steps],
                     verified=not trace.inferred,
                     recommendation="Verify the destination, payload necessity and user consent.",
                 )

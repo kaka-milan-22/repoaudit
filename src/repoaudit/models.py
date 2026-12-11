@@ -164,6 +164,18 @@ class Report(BaseModel):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def scan_outcome(self) -> str:
+        completeness = self.assessment["audit_completeness"]
+        if completeness == "FAILED":
+            return "ERROR"
+        if completeness != "COMPLETE_WITHIN_SCOPE" or self.status == "INCOMPLETE":
+            return "INCOMPLETE"
+        if any(f.severity != "INFO" for f in self.findings):
+            return "FINDINGS_DETECTED"
+        return "PASS"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def dependency_assessment(self) -> dict[str, object]:
         from .assessment import dependency_assessment
 

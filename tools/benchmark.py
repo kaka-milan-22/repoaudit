@@ -15,7 +15,11 @@ def run(split: str = "development") -> dict[str, object]:
     corpus = (
         Path(__file__).resolve().parents[1]
         / "tests/fixtures/deep"
-        / {"development": "corpus.json", "independent": "holdout.json"}[split]
+        / {
+            "development": "corpus.json",
+            "independent": "holdout.json",
+            "credentials": "credential-holdout.json",
+        }[split]
     ).read_bytes()
     results = []
     counts = {k: 0 for k in ("TP", "FP", "TN", "FN")}

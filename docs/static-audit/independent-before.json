@@ -1,0 +1,253 @@
+{
+  "split": "independent",
+  "by_language": {
+    "Go": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "JavaScript": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "Python": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 1,
+      "FN": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "unresolved_cases": 0
+    },
+    "Rust": {
+      "TP": 2,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 1
+    },
+    "TypeScript": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    }
+  },
+  "by_category": {
+    "dispatch": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 0,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 1
+    },
+    "instruction": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "logging": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 0,
+      "FN": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "unresolved_cases": 0
+    },
+    "network": {
+      "TP": 5,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unresolved_cases": 0
+    },
+    "plugin": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    },
+    "storage": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 1,
+      "FN": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unresolved_cases": 0
+    }
+  },
+  "unresolved_cases": 1,
+  "corpus_sha256": "dbb9e1f537f3e56870b79134d94f77f3576f732de9768e150a16d0c552b8a71a",
+  "classification": "ground-truth sensitive source-to-sink path vs a STATIC_PATH_VERIFIED detection; partial paths receive no positive credit",
+  "cases": 12,
+  "TP": 6,
+  "FP": 0,
+  "TN": 4,
+  "FN": 1,
+  "precision": 1.0,
+  "recall": 0.8571428571428571,
+  "f1": 0.923076923076923,
+  "duration_seconds": 0.005323042001691647,
+  "process_peak_rss_bytes": 44990464,
+  "llm_tokens": 0,
+  "results": [
+    {
+      "language": "Python",
+      "case": "import alias through two wrappers",
+      "category": "network",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "conditional logging of prefix",
+      "category": "logging",
+      "unresolved": false,
+      "outcome": "FN",
+      "expected_static_path": true,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Python",
+      "case": "authorized local lookup",
+      "category": "storage",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "async concrete implementation over HTTP abstraction",
+      "category": "network",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "opaque polymorphism",
+      "category": "dispatch",
+      "unresolved": true,
+      "outcome": "UNRESOLVED",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Rust",
+      "case": "documented formatting still reaches log",
+      "category": "logging",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "encoded body to configured endpoint",
+      "category": "network",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "JavaScript",
+      "case": "user input to local plugin",
+      "category": "plugin",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "encrypted private input leaves boundary",
+      "category": "network",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "TypeScript",
+      "case": "prompt injection in comment",
+      "category": "instruction",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "network transport with serialized input",
+      "category": "network",
+      "unresolved": false,
+      "outcome": "TP",
+      "expected_static_path": true,
+      "observed_static_path": true,
+      "auxiliary_expectations_met": true
+    },
+    {
+      "language": "Go",
+      "case": "unrelated HTTP body",
+      "category": "network",
+      "unresolved": false,
+      "outcome": "TN",
+      "expected_static_path": false,
+      "observed_static_path": false,
+      "auxiliary_expectations_met": true
+    }
+  ]
+}

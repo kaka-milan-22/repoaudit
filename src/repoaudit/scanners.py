@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-from .acquisition import Snapshot
+from .acquisition import Snapshot, external_tool, safe_path
 from .advisories import observations
 from .analysis import evidence
 from .config import Config, PinnedBinary, private_state
@@ -175,11 +175,14 @@ def parse(a: Adapter, obj: Any) -> list[tuple[str, int, str]]:
         if not isinstance(runs, list) or not runs:
             raise ValueError("missing SARIF runs")
         for run in runs:
-            if any(
-                not inv.get("executionSuccessful", True)
-                for inv in run.get("invocations", [])
+            invocations = run.get("invocations", [])
+            if not isinstance(invocations, list) or any(
+                not isinstance(inv, dict) or inv.get("executionSuccessful") is not True
+                for inv in invocations
             ):
                 raise ValueError("incomplete SARIF run")
+            if not isinstance(run["results"], list):
+                raise TypeError("invalid SARIF results")
             for result in run["results"]:
                 loc = result["locations"][0]["physicalLocation"]
                 rows.append(
@@ -195,7 +198,7 @@ def parse(a: Adapter, obj: Any) -> list[tuple[str, int, str]]:
             raise TypeError
         return [(x["File"], x["StartLine"], x["RuleID"]) for x in obj]
     if a.format == "semgrep":
-        if obj["errors"]:
+        if obj["errors"] != [] or not isinstance(obj["results"], list):
             raise ValueError
         return [(x["path"], x["start"]["line"], x["check_id"]) for x in obj["results"]]
     if a.format == "trivy":
@@ -207,6 +210,8 @@ def parse(a: Adapter, obj: Any) -> list[tuple[str, int, str]]:
             for v in x.get("Vulnerabilities", [])
         ]
     if a.format == "osv":
+        if not isinstance(obj["results"], list):
+            raise ValueError("invalid OSV results")
         return [
             (x["source"]["path"], 1, v["id"])
             for x in obj["results"]
@@ -360,6 +365,7 @@ async def capture(args: list[str], timeout: int) -> tuple[int, bytes]:
 
 
 async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
+    docker_cli = external_tool(shutil.which("docker"), s.repository)
     active = []
     for a in ADAPTERS:
         if not enabled or a.name in c.disabled_scanners:
@@ -370,7 +376,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     detail="disabled by level or configuration",
                 )
             )
-        elif not c.scanner_images.get(a.name) or not shutil.which("docker"):
+        elif not c.scanner_images.get(a.name) or not docker_cli:
             r.checks.append(
                 Check(
                     name=a.name,
@@ -380,7 +386,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             )
         else:
             active.append(a)
-    if not active:
+    if not active or docker_cli is None:
         return
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -392,6 +398,8 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             "rules:\n- id: dynamic-evaluation\n  languages: [python]\n  message: Dynamic evaluation\n  severity: WARNING\n  pattern: eval(...)\n"
         )
         for n, v in s.files.items():
+            if not safe_path(n):
+                raise ValueError("unsafe scanner projection path")
             p = Path(n)
             if (
                 p.name.startswith(".")
@@ -418,7 +426,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 return
 
         docker = [
-            shutil.which("docker") or "docker",
+            docker_cli,
             "--host=unix:///var/run/docker.sock",
             "--config",
             str(policy),
@@ -477,11 +485,11 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                             raise ValueError("missing trusted database")
                         options += ["-v", str(database) + ":/cache/db:ro"]
                         args[1:1] = ["--cache-dir", "/cache"]
+                        db_info = json.loads((database / "metadata.json").read_text())
                         r.metadata["trivy_database"] = {
                             "artifact": CATALOG["trivy"]["database"],
-                            "updated_at": json.loads(
-                                (database / "metadata.json").read_text()
-                            )["UpdatedAt"],
+                            "updated_at": db_info["UpdatedAt"],
+                            "next_update": db_info.get("NextUpdate"),
                         }
                 if a.name in c.scanner_binaries:
                     pin = c.scanner_binaries[a.name]

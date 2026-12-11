@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -22,12 +23,27 @@ def dependency_assessment(r: Report) -> dict[str, object]:
         if a.native_severity.upper()
         in {"LOW", "MEDIUM", "MODERATE", "HIGH", "CRITICAL"}
     ]
+    db = r.metadata.get("trivy_database")
+    deadline = db.get("next_update") if isinstance(db, dict) else None
+    overdue = False
+    if isinstance(deadline, str):
+        try:
+            due = datetime.fromisoformat(deadline)
+            overdue = (
+                due.tzinfo is not None
+                and r.timestamp.tzinfo is not None
+                and due < r.timestamp
+            )
+        except ValueError:
+            pass
     status = (
         ("ADVISORIES_REPORTED" if known else "ADVISORY_SEVERITY_UNKNOWN")
         if groups
         else (
             "SCANNER_FAILED"
             if "FAILED" in checks.values()
+            else "DATABASE_UPDATE_OVERDUE"
+            if overdue
             else "NO_KNOWN_ADVISORIES"
             if completed == 2
             else "PARTIAL_SCANNER_COVERAGE"
@@ -42,7 +58,7 @@ def dependency_assessment(r: Report) -> dict[str, object]:
         "scanner_status": checks,
         "advisory_count": len(groups),
         "coverage": "PARTIAL" if completed else "UNKNOWN",
-        "database_freshness": "UNKNOWN",
+        "database_freshness": "UPDATE_OVERDUE" if overdue else "UNKNOWN",
         "limitation": "Applies to observed dependency inputs and the recorded database snapshots. Inventory completeness and database freshness are not independently verified.",
     }
 
@@ -61,10 +77,25 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
             "unresolved_tainted_or_ambiguous_call_sites",
         )
     )
+    lifecycle = r.metadata.get("npm_lifecycle")
+    if (
+        r.metadata.get("npm_lifecycle_truncated")
+        or isinstance(lifecycle, list)
+        and any(
+            isinstance(row, dict) and row.get("status") in {"FILE_ABSENT", "UNRESOLVED"}
+            for row in lifecycle
+        )
+    ):
+        resolution_gaps = True
     failed = any(c.incomplete_execution for c in r.checks if c.name != "semantic")
     if not inspected:
         coverage = "FAILED" if failed else "INCOMPLETE"
-    elif failed or not parsed or not parsed.analyzed:
+    elif (
+        failed
+        or not parsed
+        or not parsed.analyzed
+        or r.dependency_assessment["database_freshness"] == "UPDATE_OVERDUE"
+    ):
         coverage = "INCOMPLETE"
     elif (
         not resolution_gaps
@@ -133,9 +164,6 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
         "NO_SIGNIFICANT_FINDINGS"
         if coverage == "COMPLETE_WITHIN_SCOPE"
         and not r.dependency_assessment["advisory_count"]
-        or inspected
-        and r.dependency_assessment["status"] == "NO_KNOWN_ADVISORIES"
-        and not failed
         else "UNKNOWN"
     )
     integrity = "UNVERIFIED"

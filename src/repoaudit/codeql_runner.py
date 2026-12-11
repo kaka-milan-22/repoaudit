@@ -6,6 +6,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -13,7 +14,7 @@ from typing import BinaryIO
 
 import yaml
 
-from .acquisition import Snapshot, safe_path
+from .acquisition import Snapshot, external_tool, safe_path
 from .codeql_sarif import import_codeql
 from .models import Check, Report
 
@@ -29,10 +30,81 @@ def tool_path() -> str:
 
 def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -> int:
     # Use absolute search directories only. Never resolve tools against the projection.
+    bundle = Path(args[0]).resolve().parent
+    if sys.platform == "darwin":
+        ancestors = {str(p) for path in (root, bundle) for p in path.parents}
+        directories = " ".join(
+            "(literal " + json.dumps(p) + ")" for p in sorted(ancestors)
+        )
+        profile = (
+            Path(__file__).with_name("codeql.sb").read_text()
+            + f"\n(allow file-read-data {directories})"
+        )
+        args = [
+            "/usr/bin/sandbox-exec",
+            "-D",
+            f"BUNDLE={bundle}",
+            "-D",
+            f"WORK={root}",
+            "-D",
+            f"SOURCE={root / 'source'}",
+            "-p",
+            profile,
+            *args,
+        ]
+    elif sys.platform.startswith("linux") and Path("/usr/bin/bwrap").is_file():
+        args = [
+            "/usr/bin/bwrap",
+            "--unshare-all",
+            "--die-with-parent",
+            "--new-session",
+            "--ro-bind",
+            "/usr",
+            "/usr",
+            *[
+                part
+                for name in ("/bin", "/sbin", "/lib", "/lib64")
+                if Path(name).exists()
+                for part in ("--ro-bind", name, name)
+            ],
+            *(
+                ["--tmpfs", "/usr/local", "--remount-ro", "/usr/local"]
+                if Path("/usr/local").is_dir()
+                else []
+            ),
+            "--proc",
+            "/proc",
+            "--dev",
+            "/dev",
+            "--tmpfs",
+            "/tmp",
+            "--ro-bind",
+            str(bundle),
+            str(bundle),
+            "--bind",
+            str(root),
+            str(root),
+            *(
+                ["--ro-bind", str(root / "source"), str(root / "source")]
+                if (root / "source").is_dir()
+                else []
+            ),
+            "--chdir",
+            str(root),
+            "--",
+            *args,
+        ]
+    else:
+        raise ValueError("native CodeQL requires a supported process sandbox")
     with subprocess.Popen(
         args,
         cwd=root,
-        env={"PATH": tool_path(), "HOME": str(root), "TMPDIR": str(root)},
+        env={
+            "PATH": os.defpath,
+            "HOME": str(root),
+            "TMPDIR": str(root),
+            "JAVA_TOOL_OPTIONS": f"-Djava.io.tmpdir={root}",
+        },
         stdin=subprocess.DEVNULL,
         stdout=output,
         stderr=subprocess.DEVNULL,
@@ -46,14 +118,16 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
 
 
 def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
-    cli = shutil.which("codeql", path=tool_path())
+    cli = external_tool(shutil.which("codeql", path=tool_path()), snapshot.repository)
     check = Check(
         name="CodeQL",
         status="FAILED",
         detail=f"{PACK}@{PACK_VERSION} · {SUITE} · threat model default",
     )
     report.checks.append(check)
+    stages: dict[str, int | None] = {}
     report.metadata["codeql_execution"] = {
+        "stage_exit_codes": stages,
         "query_pack": PACK,
         "pack_version": PACK_VERSION,
         "suite": SUITE,
@@ -74,6 +148,7 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 check.exit_code = command(
                     [str(binary), "version", "--format=json"], root, timeout, output
                 )
+                stages["version"] = check.exit_code
                 if check.exit_code != 0:
                     check.failure_kind = (
                         "EXECUTION_UNKNOWN" if check.exit_code is None else "CLI_FAILED"
@@ -138,6 +213,9 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 timeout,
                 subprocess.DEVNULL,
             )
+            stages["database_create"] = check.exit_code
+            if check.exit_code == 32:
+                check.failure_reason = "NO_SOURCE_EXTRACTED"
             if check.exit_code != 0:
                 check.failure_kind = (
                     "EXECUTION_UNKNOWN"
@@ -166,6 +244,7 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 timeout,
                 subprocess.DEVNULL,
             )
+            stages["database_analyze"] = check.exit_code
             if check.exit_code != 0:
                 check.failure_kind = (
                     "EXECUTION_UNKNOWN"

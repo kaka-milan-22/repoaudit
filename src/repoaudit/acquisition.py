@@ -130,6 +130,17 @@ class Snapshot:
         self.digests[name] = hashlib.sha256(data).hexdigest()
 
 
+def external_tool(candidate: str | None, repository: str) -> str | None:
+    if not candidate or not os.path.isabs(candidate):
+        return None
+    binary = Path(candidate).resolve()
+    if os.path.isabs(repository):
+        root = Path(repository)
+        if Path(candidate).is_relative_to(root) or binary.is_relative_to(root):
+            return None
+    return candidate
+
+
 def git_object(kind: str, data: bytes) -> bytes:
     return hashlib.sha1(
         f"{kind} {len(data)}\0".encode() + data, usedforsecurity=False
@@ -288,6 +299,8 @@ def unpack(snap: Snapshot, data: bytes, root: str) -> None:
         seen = set()
         for m in members:
             snap.tick()
+            if m.orig_filename != m.filename:
+                raise ValueError("ambiguous archive member name")
             if not m.filename.startswith(root + "/"):
                 raise ValueError("unexpected archive root")
             name = m.filename[len(root) + 1 :].removesuffix("/")
@@ -306,7 +319,10 @@ def unpack(snap: Snapshot, data: bytes, root: str) -> None:
             elif m.file_size > MAX_FILE:
                 snap.skipped[name] = "oversize"
             else:
-                snap.add(name, archive.read(m))
+                if m.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
+                    raise ValueError("unsupported archive compression")
+                with archive.open(m) as stream:
+                    snap.add(name, stream.read(MAX_FILE + 1))
 
 
 def acquire(

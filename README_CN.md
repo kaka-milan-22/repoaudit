@@ -134,3 +134,9 @@ allow_send = true
 SQLite 缓存与版本和配置绑定的规则命中位置，同时存储审计历史。默认不存源码、Scanner 原始 stdout 或 LLM 原文。diff 可比较风险指纹、Domain、部分依赖声明、权限、安装脚本、Binary 路径及加密和更新相关线索。Scanner 输出保留摘要及定位信息；Manifest 级结果有时只能引用文件首行。verify-release 可对显式提供的本地文件验证 SHA256、Sigstore Bundle，或核对 GitHub SLSA 的 Repository、Workflow、Commit 和 Artifact Digest。仍未验证 Binary 与 Source 的可复现等价性。
 
 下一阶段优先完善复杂分支、Trait / Interface Dispatch、异步回调和跨模块调用摘要。已验证的功能、未覆盖场景与样本指标见 [Data Flow](docs/data-flow.md)、[Benchmark](docs/benchmark.md)、[Self Security Audit](docs/v0.2/self-audit.md) 和 [Threat Model](docs/threat-model.md)。许可证为 MIT。
+
+### CI 判定
+
+使用已准备的 Scanner 和数据库运行 `repoaudit scan ./project --level deep --offline --no-ai --official-scanners --strict-exit --format json`。新增的 `scan_outcome` 优先反映覆盖缺口；即使返回 INCOMPLETE，仍应读取 `findings`。启用该选项时，PASS、FINDINGS_DETECTED、INCOMPLETE、ERROR 的 exit code 依次是 0、1、2、3。CLI 参数错误沿用 2。未启用时保留原有 exit code。[审计结果及复现命令](docs/static-audit/report.md)
+
+Deep Scan 可追踪受限的布尔条件分支，并在 `metadata.npm_lifecycle` 中给出 npm script、单命令 Shell wrapper 和隐式 node-gyp 入口。命中的文件内可能包含从未调用的函数。原生 `--codeql` 在 macOS 依赖 sandbox-exec，在 Linux 依赖 `/usr/bin/bwrap` 和可用的 user namespace；沙箱或建库失败会保留覆盖缺口。[最终验收和原生 CodeQL 执行记录](docs/static-audit/final/acceptance.md)

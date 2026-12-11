@@ -1,0 +1,202 @@
+[
+  {
+    "finding": {
+      "id": "RA-FLOW",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "category": "Data Exfiltration",
+      "title": "Sensitive value used as HTTP request body",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/key_sample.py",
+        "line": 6,
+        "digest": "a7baca4a912030f8ef8b00bd33c16bbe2d0bc11b35bf70536ad5378d7b3faa95",
+        "indicator": "requests.post"
+      },
+      "recommendation": "Verify the destination, payload necessity and user consent.",
+      "verified": true,
+      "supporting_evidence": [
+        {
+          "file": "tests/fixtures/suspicious/key_sample.py",
+          "line": 5,
+          "digest": "0c415ee23ff77723e3bd8c470a9cc409f778bb00c7650af647d9789f38057e11",
+          "indicator": "credential file read"
+        }
+      ],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    "matching_flows": [
+      {
+        "source": {
+          "file": "tests/fixtures/suspicious/key_sample.py",
+          "line": 5,
+          "digest": "0c415ee23ff77723e3bd8c470a9cc409f778bb00c7650af647d9789f38057e11",
+          "indicator": "credential file read"
+        },
+        "sink": {
+          "file": "tests/fixtures/suspicious/key_sample.py",
+          "line": 6,
+          "digest": "a7baca4a912030f8ef8b00bd33c16bbe2d0bc11b35bf70536ad5378d7b3faa95",
+          "indicator": "requests.post"
+        },
+        "data_type": "Credential file",
+        "transformations": [],
+        "destination": "collector.example.invalid",
+        "status": "verified",
+        "confidence": "HIGH",
+        "lexical_only": false,
+        "authorization": "Unknown",
+        "consent": "Unknown",
+        "encryption": "Unknown",
+        "supporting_evidence": [],
+        "verification": "STATIC_PATH_VERIFIED",
+        "path": [
+          {
+            "file": "tests/fixtures/suspicious/key_sample.py",
+            "line": 5,
+            "digest": "0c415ee23ff77723e3bd8c470a9cc409f778bb00c7650af647d9789f38057e11",
+            "indicator": "credential file read"
+          },
+          {
+            "file": "tests/fixtures/suspicious/key_sample.py",
+            "line": 6,
+            "digest": "a7baca4a912030f8ef8b00bd33c16bbe2d0bc11b35bf70536ad5378d7b3faa95",
+            "indicator": "requests.post"
+          }
+        ]
+      }
+    ],
+    "file_sha256": "774806de6c8bb777b1f793795eaac30a7a1b36c48f1c64dea3e95f65c0dd561e",
+    "module_statements": [
+      "docstring",
+      "function definition"
+    ],
+    "function": "synthetic_key"
+  },
+  {
+    "finding": {
+      "id": "RA-FLOW",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "category": "Data Exfiltration",
+      "title": "Sensitive value used as HTTP request body",
+      "evidence": {
+        "file": "tests/fixtures/suspicious/sample.py",
+        "line": 8,
+        "digest": "52b74748b5e2159fcecfbba296b2482ed4897215a0a4ce770998d940d1b7291a",
+        "indicator": "requests.post"
+      },
+      "recommendation": "Verify the destination, payload necessity and user consent.",
+      "verified": true,
+      "supporting_evidence": [
+        {
+          "file": "tests/fixtures/suspicious/sample.py",
+          "line": 6,
+          "digest": "13ef93f2658fd0ac36b3c8f66efb6fad0f7bf74c62795efc26e1e04786d11590",
+          "indicator": "environment read"
+        },
+        {
+          "file": "tests/fixtures/suspicious/sample.py",
+          "line": 7,
+          "digest": "27e384a932931c7d306b7653b7b06e27ea479c78671b06345ae3b12a795c4979",
+          "indicator": "encode"
+        },
+        {
+          "file": "tests/fixtures/suspicious/sample.py",
+          "line": 7,
+          "digest": "27e384a932931c7d306b7653b7b06e27ea479c78671b06345ae3b12a795c4979",
+          "indicator": "base64.b64encode"
+        }
+      ],
+      "verification": null,
+      "weaknesses": [],
+      "analysis_limit": "",
+      "advisories": [],
+      "secret_classification": null,
+      "classification_basis": "",
+      "scanner_evidence": [],
+      "effective_exposure": {}
+    },
+    "matching_flows": [
+      {
+        "source": {
+          "file": "tests/fixtures/suspicious/sample.py",
+          "line": 6,
+          "digest": "13ef93f2658fd0ac36b3c8f66efb6fad0f7bf74c62795efc26e1e04786d11590",
+          "indicator": "environment read"
+        },
+        "sink": {
+          "file": "tests/fixtures/suspicious/sample.py",
+          "line": 8,
+          "digest": "52b74748b5e2159fcecfbba296b2482ed4897215a0a4ce770998d940d1b7291a",
+          "indicator": "requests.post"
+        },
+        "data_type": "Environment variable",
+        "transformations": [
+          "encode",
+          "base64.b64encode"
+        ],
+        "destination": "collector.example.invalid",
+        "status": "verified",
+        "confidence": "HIGH",
+        "lexical_only": false,
+        "authorization": "Unknown",
+        "consent": "Unknown",
+        "encryption": "Unknown",
+        "supporting_evidence": [
+          {
+            "file": "tests/fixtures/suspicious/sample.py",
+            "line": 7,
+            "digest": "27e384a932931c7d306b7653b7b06e27ea479c78671b06345ae3b12a795c4979",
+            "indicator": "encode"
+          },
+          {
+            "file": "tests/fixtures/suspicious/sample.py",
+            "line": 7,
+            "digest": "27e384a932931c7d306b7653b7b06e27ea479c78671b06345ae3b12a795c4979",
+            "indicator": "base64.b64encode"
+          }
+        ],
+        "verification": "STATIC_PATH_VERIFIED",
+        "path": [
+          {
+            "file": "tests/fixtures/suspicious/sample.py",
+            "line": 6,
+            "digest": "13ef93f2658fd0ac36b3c8f66efb6fad0f7bf74c62795efc26e1e04786d11590",
+            "indicator": "environment read"
+          },
+          {
+            "file": "tests/fixtures/suspicious/sample.py",
+            "line": 7,
+            "digest": "27e384a932931c7d306b7653b7b06e27ea479c78671b06345ae3b12a795c4979",
+            "indicator": "encode"
+          },
+          {
+            "file": "tests/fixtures/suspicious/sample.py",
+            "line": 7,
+            "digest": "27e384a932931c7d306b7653b7b06e27ea479c78671b06345ae3b12a795c4979",
+            "indicator": "base64.b64encode"
+          },
+          {
+            "file": "tests/fixtures/suspicious/sample.py",
+            "line": 8,
+            "digest": "52b74748b5e2159fcecfbba296b2482ed4897215a0a4ce770998d940d1b7291a",
+            "indicator": "requests.post"
+          }
+        ]
+      }
+    ],
+    "file_sha256": "44d13d4a0aade26bb371e777da01c6830b0b36fee418fbb4bea79a60e6160dab",
+    "module_statements": [
+      "docstring",
+      "function definition"
+    ],
+    "function": "synthetic_export"
+  }
+]
