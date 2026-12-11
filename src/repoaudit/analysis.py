@@ -27,7 +27,9 @@ class Rule(BaseModel):
 
 RULE_BYTES = files("repoaudit").joinpath("rules.yaml").read_bytes()
 RULE_VERSION = hashlib.sha256(
-    RULE_BYTES + files("repoaudit").joinpath("boundary_rules.py").read_bytes()
+    RULE_BYTES
+    + files("repoaudit").joinpath("boundary_rules.py").read_bytes()
+    + files("repoaudit").joinpath("lifecycle.py").read_bytes()
 ).hexdigest()
 RULES = [
     (r, re.compile(r.pattern, re.MULTILINE))

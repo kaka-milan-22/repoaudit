@@ -13,4 +13,4 @@
 (allow file-write* (subpath (param "WORK")) (literal "/dev/null"))
 (deny file-write* (subpath (param "SOURCE")))
 (deny process-exec (subpath (param "WORK")))
-(deny mach-lookup (global-name "com.apple.securityd") (global-name "com.apple.trustd.agent"))
+(deny mach-lookup)

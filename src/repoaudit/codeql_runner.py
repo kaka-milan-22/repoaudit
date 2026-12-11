@@ -67,6 +67,11 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
                 if Path(name).exists()
                 for part in ("--ro-bind", name, name)
             ],
+            *(
+                ["--tmpfs", "/usr/local", "--remount-ro", "/usr/local"]
+                if Path("/usr/local").is_dir()
+                else []
+            ),
             "--proc",
             "/proc",
             "--dev",
@@ -209,6 +214,8 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 subprocess.DEVNULL,
             )
             stages["database_create"] = check.exit_code
+            if check.exit_code == 32:
+                check.failure_reason = "NO_SOURCE_EXTRACTED"
             if check.exit_code != 0:
                 check.failure_kind = (
                     "EXECUTION_UNKNOWN"
