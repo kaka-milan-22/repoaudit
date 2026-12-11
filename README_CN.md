@@ -6,7 +6,7 @@
 
 <p align="center">追踪敏感数据从哪一行代码读入，又被传到哪里。<br>在指定 Commit 上核查可疑行为与 Supply Chain 风险，每条 Finding 都能回到源码。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.8">下载 v0.2.8</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.9">下载 v0.2.9</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -60,7 +60,7 @@ RepoAudit 不构建、不安装、不测试、不启动目标项目。静态扫�
 用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.8/repoaudit-0.2.8-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.9/repoaudit-0.2.9-py3-none-any.whl
 repoaudit --version
 ```
 
@@ -140,3 +140,5 @@ SQLite 缓存与版本和配置绑定的规则命中位置，同时存储审计�
 使用已准备的 Scanner 和数据库运行 `repoaudit scan ./project --level deep --offline --no-ai --official-scanners --strict-exit --format json`。新增的 `scan_outcome` 优先反映覆盖缺口；即使返回 INCOMPLETE，仍应读取 `findings`。启用该选项时，PASS、FINDINGS_DETECTED、INCOMPLETE、ERROR 的 exit code 依次是 0、1、2、3。CLI 参数错误沿用 2。未启用时保留原有 exit code。[审计结果及复现命令](docs/static-audit/report.md)
 
 Deep Scan 可追踪受限的布尔条件分支，并在 `metadata.npm_lifecycle` 中给出 npm script、单命令 Shell wrapper 和隐式 node-gyp 入口。命中的文件内可能包含从未调用的函数。原生 `--codeql` 在 macOS 依赖 sandbox-exec，在 Linux 依赖 `/usr/bin/bwrap` 和可用的 user namespace；沙箱或建库失败会保留覆盖缺口。[最终验收和原生 CodeQL 执行记录](docs/static-audit/final/acceptance.md)
+
+v0.2.9 已在 OrbStack 的 Ubuntu 22.04 amd64 用户空间通过原生 CodeQL 验证，使用 bubblewrap 0.6.1，要求可用的 user namespace。[Linux 执行记录](docs/v0.2.9/linux-codeql.json)

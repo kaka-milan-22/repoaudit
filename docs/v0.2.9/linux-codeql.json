@@ -1,0 +1,89 @@
+{
+  "environment": "Ubuntu 22.04 amd64 userspace on OrbStack on Apple Silicon; isolated machine, non-root scanner",
+  "bubblewrap": "0.6.1",
+  "repoaudit": "0.2.9",
+  "bundle": "codeql-bundle-linux64.tar.zst",
+  "bundle_sha256": "ebdb5704296af9751b378a03b24fe1f7ede5727455905bb64a9a82939beb1b4b",
+  "fixture_git_blob": "9916c811b7936b074250cf5f56eb8f8bf89add97",
+  "cli_exit_code": 1,
+  "execution": {
+    "stage_exit_codes": {
+      "version": 0,
+      "database_create": 0,
+      "database_analyze": 0
+    },
+    "query_pack": "codeql/javascript-queries",
+    "pack_version": "2.5.2",
+    "suite": "codeql-suites/javascript-code-scanning.qls",
+    "threat_model": "default",
+    "build_mode": "none"
+  },
+  "receipt": {
+    "status": "IMPORTED",
+    "records": 4,
+    "imported": 4,
+    "duplicates": 0,
+    "unique_findings": 4,
+    "runs": [
+      {
+        "index": 0,
+        "execution": "REPORTED_SUCCESS",
+        "rejected": 0,
+        "unmapped": 0,
+        "partial_locations": 0,
+        "version": "2.27.6"
+      }
+    ],
+    "sha256": "8b84fb1752f2df162b72aba2aef8f66c633c5e03989b3163e9d187f3887e9155"
+  },
+  "checks": [
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "SUCCESS",
+      "individual_checks": [],
+      "name": "CodeQL",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": 0,
+      "duration_seconds": 31.87,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "codeql/javascript-queries@2.5.2 \u00b7 codeql-suites/javascript-code-scanning.qls \u00b7 threat model default \u00b7 CLI 2.27.6",
+      "version": "2.27.6"
+    },
+    {
+      "failure_kind": null,
+      "rejected_records": 0,
+      "execution_status": "REPORTED_SUCCESS",
+      "individual_checks": [],
+      "name": "CodeQL SARIF import",
+      "status": "FINDINGS",
+      "failure_reason": null,
+      "exit_code": null,
+      "duration_seconds": null,
+      "sanitized_stderr": "",
+      "suggested_remediation": "",
+      "detail": "IMPORTED: 4 of 4 records imported. Execution status is producer-reported.",
+      "version": "Unknown"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "CodeQL/js/weak-cryptographic-algorithm",
+      "line": 11
+    },
+    {
+      "rule": "CodeQL/js/weak-cryptographic-algorithm",
+      "line": 17
+    },
+    {
+      "rule": "CodeQL/js/insufficient-password-hash",
+      "line": 19
+    },
+    {
+      "rule": "CodeQL/js/weak-cryptographic-algorithm",
+      "line": 22
+    }
+  ]
+}

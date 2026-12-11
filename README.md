@@ -6,7 +6,7 @@
 
 <p align="center">Trace sensitive data from a source line to its destination.<br>Review the evidence for suspicious behavior and software supply chain risks at a specific commit.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.8">Download v0.2.8</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.9">Download v0.2.9</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -60,7 +60,7 @@ The report recommends isolated evaluation. Static analysis cannot establish that
 Install the release wheel with uv, then check the installed version.
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.8/repoaudit-0.2.8-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.9/repoaudit-0.2.9-py3-none-any.whl
 repoaudit --version
 ```
 
@@ -171,3 +171,5 @@ Tests use synthetic data and reserved domains. Offline real scanner integration 
 Use `repoaudit scan ./project --level deep --offline --no-ai --official-scanners --strict-exit --format json` with prepared scanner images and databases. The additive JSON field `scan_outcome` prioritizes incomplete coverage even when the report contains findings. With `--strict-exit`, PASS exits 0, FINDINGS_DETECTED exits 1, INCOMPLETE exits 2 and ERROR exits 3. CLI usage errors still exit 2. Existing clients retain their exit behavior without the flag. Inspect `findings`, `checks`, `assessment` and `dependency_assessment` alongside the outcome. A PASS applies only to the recorded static scope. [Audit results and reproducible commands](docs/static-audit/report.md)
 
 Deep scans now retain branch evidence for bounded identifier/boolean conditions and follow literal npm script references, selected shell wrappers and implicit node-gyp inputs. Inspect `metadata.npm_lifecycle` for missing targets, unresolved commands and sink locations in selected files. A file selection does not prove its functions execute. Native `--codeql` uses a private JS/TS projection, macOS sandbox-exec or Linux bubblewrap at `/usr/bin/bwrap` with usable user namespaces. A missing sandbox or failed extraction yields incomplete coverage. SARIF import remains available independently. [Final security acceptance and native execution records](docs/static-audit/final/acceptance.md)
+
+v0.2.9 also passed native CodeQL validation in Ubuntu 22.04 amd64 userspace on OrbStack with bubblewrap 0.6.1. Linux requires usable user namespaces. [Linux execution receipt](docs/v0.2.9/linux-codeql.json)

@@ -1,6 +1,8 @@
 # Release notes
 
-## Unreleased
+## v0.2.9
+
+Validated native CodeQL 2.27.6 through bubblewrap 0.6.1 on an isolated Ubuntu 22.04 amd64 userspace under OrbStack. Version, extraction and query evaluation each exited 0. All four upstream fixture alerts were imported. The scan exited 1 for findings. [Linux execution receipt](docs/v0.2.9/linux-codeql.json)
 
 Deep IR retains conditional path evidence through bounded branches and joins. Package manifests expose literal npm entries and indirect script chains. Added SSH agent signature, Keychain and browser store operations, refreshed the pinned Trivy DB, and isolated native CodeQL execution. The two former conditional misses now produce static paths. [Final acceptance](docs/static-audit/final/acceptance.md)
 
