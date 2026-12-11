@@ -12,9 +12,11 @@ import time
 import unicodedata
 import zipfile
 import zlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Mapping, MutableMapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from tempfile import TemporaryFile
+from typing import BinaryIO
 from urllib.parse import quote
 
 import httpx
@@ -94,12 +96,47 @@ def safe_path(name: str) -> bool:
     )
 
 
+class InventoryBudget(ValueError):
+    """The bounded inventory has an unvisited suffix."""
+
+
+@dataclass(eq=False)
+class DiskText(MutableMapping[str, str]):
+    """Append-only anonymous spool. Only offsets and names stay resident."""
+
+    stream: BinaryIO = field(default_factory=TemporaryFile, init=False, repr=False)
+    offsets: dict[str, tuple[int, int]] = field(default_factory=dict, init=False)
+
+    def __getitem__(self, name: str) -> str:
+        start, length = self.offsets[name]
+        self.stream.seek(start)
+        return self.stream.read(length).decode()
+
+    def __setitem__(self, name: str, value: str) -> None:
+        data = value.encode()
+        start = self.stream.seek(0, os.SEEK_END)
+        self.stream.write(data)
+        self.offsets[name] = (start, len(data))
+
+    def __contains__(self, name: object) -> bool:
+        return name in self.offsets
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.offsets)
+
+    def __len__(self) -> int:
+        return len(self.offsets)
+
+    def __delitem__(self, name: str) -> None:
+        del self.offsets[name]
+
+
 @dataclass
 class Snapshot:
     repository: str
     commit: str = ""
     kind: str = "upstream"
-    files: dict[str, str] = field(default_factory=dict)
+    files: MutableMapping[str, str] = field(default_factory=dict)
     digests: dict[str, str] = field(default_factory=dict)
     skipped: dict[str, str] = field(default_factory=dict)
     metadata: dict[str, object] = field(default_factory=dict)
@@ -107,10 +144,14 @@ class Snapshot:
     count: int = 0
     deadline: float = field(default_factory=lambda: time.monotonic() + 180)
 
+    text_budget: int = MAX_TEXT
+
     def tick(self) -> None:
         self.count += 1
-        if self.count > MAX_FILES or time.monotonic() > self.deadline:
-            raise ValueError("inventory count or time limit exceeded")
+        if self.count > MAX_FILES:
+            raise InventoryBudget("entry limit")
+        if time.monotonic() > self.deadline:
+            raise InventoryBudget("deadline")
 
     def add(self, name: str, data: bytes) -> None:
         if len(data) > MAX_FILE:
@@ -123,9 +164,14 @@ class Snapshot:
         except ValueError:
             self.skipped[name] = "binary or unsupported encoding"
             return
+        if self.size + len(data) > self.text_budget:
+            self.skipped[name] = "text budget exceeded"
+            return
         self.size += len(data)
-        if self.size > MAX_TEXT:
-            raise ValueError("text budget exceeded")
+        if self.size > 8 << 20 and isinstance(self.files, dict):
+            spool = DiskText()
+            spool.update(self.files)
+            self.files = spool
         self.files[name] = value
         self.digests[name] = hashlib.sha256(data).hexdigest()
 
@@ -147,7 +193,7 @@ def git_object(kind: str, data: bytes) -> bytes:
     ).digest()
 
 
-def snapshot_commit(files: dict[str, str]) -> str:
+def snapshot_commit(files: Mapping[str, str]) -> str:
     trees: dict[str, list[tuple[str, bytes, bytes]]] = {"": []}
     for name, value in files.items():
         parent, _, leaf = name.rpartition("/")
@@ -184,7 +230,9 @@ def snapshot_commit(files: dict[str, str]) -> str:
     ).hex()
 
 
-def local(path: Path, revision: str | None = None) -> Snapshot:
+def local(
+    path: Path, revision: str | None = None, text_budget: int = MAX_TEXT
+) -> Snapshot:
     path = path.absolute()
     if (
         path.resolve() != path
@@ -195,7 +243,9 @@ def local(path: Path, revision: str | None = None) -> Snapshot:
         raise ValueError(
             "choose a non-sensitive project directory without symlink components"
         )
-    snap = Snapshot(str(path), kind="synthetic Git commit of reviewed text")
+    snap = Snapshot(
+        str(path), kind="synthetic Git commit of reviewed text", text_budget=text_budget
+    )
 
     def walk(fd: int, prefix: str) -> None:
         with os.scandir(fd) as entries:
@@ -253,14 +303,20 @@ def local(path: Path, revision: str | None = None) -> Snapshot:
             from .localgit import MissingRevision, committed
 
             try:
-                return committed(fd, path, revision)
+                return committed(fd, path, revision, text_budget)
             except MissingRevision:
                 if revision is not None:
                     raise
                 snap.kind = "synthetic Git commit of reviewed text (unborn HEAD)"
         if revision:
             raise ValueError("local ref requires a Git root")
-        walk(fd, "")
+        try:
+            walk(fd, "")
+        except InventoryBudget as exc:
+            snap.metadata["inventory_gap"] = {
+                "reason": str(exc),
+                "remaining_entries": None,
+            }
     finally:
         os.close(fd)
     snap.commit = snapshot_commit(snap.files)
@@ -330,13 +386,14 @@ def acquire(
     ref: str | None,
     offline: bool,
     progress: Callable[[str], None] | None = None,
+    text_budget: int = MAX_TEXT,
 ) -> Snapshot:
 
     match = URL.fullmatch(target)
     if not match:
         if "://" in target:
             raise ValueError("expected a local directory or HTTPS GitHub repository")
-        return local(Path(target), ref)
+        return local(Path(target), ref, text_budget)
     if offline or match[2] in {".", ".."}:
         raise ValueError("remote target not permitted")
     revision = ref or "HEAD"
@@ -345,7 +402,7 @@ def acquire(
     ):
         raise ValueError("invalid ref")
     slug = f"{match[1]}/{match[2]}"
-    snap = Snapshot("https://github.com/" + slug)
+    snap = Snapshot("https://github.com/" + slug, text_budget=text_budget)
     api = "https://api.github.com/repos/" + slug
     with httpx.Client(trust_env=False, timeout=25, follow_redirects=False) as client:
         token = os.environ.get("GITHUB_TOKEN", "")

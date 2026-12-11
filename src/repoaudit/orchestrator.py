@@ -2,7 +2,7 @@ from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
 
-from .acquisition import acquire
+from .acquisition import DiskText, Snapshot, acquire
 from .advisories import correlate, exposure
 from .analysis import analyze
 from .codeql_merge import merge_codeql
@@ -31,7 +31,27 @@ async def audit(
 ) -> Report:
     if codeql and codeql_sarif is not None:
         raise ValueError("--codeql and --codeql-sarif cannot be used together.")
-    s = acquire(target, ref, offline, progress)
+    s = acquire(target, ref, offline, progress, c.text_budget_mib << 20)
+    try:
+        return await audit_snapshot(
+            s, level, offline, no_ai, c, preview_ai, progress, codeql_sarif, codeql
+        )
+    finally:
+        if isinstance(s.files, DiskText):
+            s.files.stream.close()
+
+
+async def audit_snapshot(
+    s: Snapshot,
+    level: Level,
+    offline: bool,
+    no_ai: bool,
+    c: Config,
+    preview_ai: bool,
+    progress: Callable[[str], None] | None,
+    codeql_sarif: Path | None,
+    codeql: bool,
+) -> Report:
     settings = {
         "level": level,
         "offline": offline,
@@ -43,7 +63,13 @@ async def audit(
     if progress:
         progress("Parsing source and tracing data flow")
     with rule_cache(s, settings) as cache:
-        r = analyze(s, level, cache)
+        r = analyze(
+            s,
+            level,
+            cache,
+            flow_seconds=c.flow_seconds,
+            flow_expressions=c.flow_expressions,
+        )
     r.configuration.update(settings)
     if progress:
         progress("[4/5] Running security scanners")
@@ -74,7 +100,7 @@ async def audit(
         r.limitations.append(
             "Acquisition covers the GitHub source archive; export-ignore, submodules and release assets can omit upstream content."
         )
-    if s.skipped:
+    if s.skipped or s.metadata.get("inventory_gap"):
         r.limitations.append("Skipped inventory entries were not analyzed.")
     if level != "quick" and not any(
         c.name in {"trivy", "osv-scanner"} and c.status in {"PASS", "FINDINGS"}
@@ -87,7 +113,7 @@ async def audit(
                 detail="No usable vulnerability database result; dependency coverage incomplete",
             )
         )
-    gaps = bool(s.skipped) or any(
+    gaps = bool(s.skipped or s.metadata.get("inventory_gap")) or any(
         c.status not in {"PASS", "FINDINGS"}
         for c in r.checks
         if c.name != "semantic" and level != "quick"
@@ -104,5 +130,25 @@ async def audit(
         r.status = "INCOMPLETE"
     else:
         r.status = "NO_SIGNIFICANT_FINDINGS"
+    gaps_detail: list[dict[str, object]] = [
+        {
+            "finding_class": "Coverage Gap",
+            "scanner": check.name,
+            "outcome": check.outcome,
+            "reason": check.failure_reason or check.execution_status or check.detail,
+        }
+        for check in r.checks
+        if check.name != "semantic"
+        and check.outcome in {"FAILED", "SKIPPED", "TIMEOUT"}
+    ]
+    if s.skipped or s.metadata.get("inventory_gap"):
+        gaps_detail.append(
+            {
+                "finding_class": "Coverage Gap",
+                "source": "acquisition",
+                "files": len(s.skipped),
+            }
+        )
+    r.metadata["coverage_gaps"] = gaps_detail
     finalize(r)
     return r

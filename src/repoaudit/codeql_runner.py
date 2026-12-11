@@ -7,6 +7,7 @@ import shutil
 import signal
 import subprocess
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -28,7 +29,14 @@ def tool_path() -> str:
     return os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
 
 
-def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -> int:
+def command(
+    args: list[str],
+    root: Path,
+    timeout: int,
+    output: BinaryIO | int,
+    *,
+    node_dir: Path | None = None,
+) -> int:
     # Use absolute search directories only. Never resolve tools against the projection.
     bundle = Path(args[0]).resolve().parent
     if sys.platform == "darwin":
@@ -40,6 +48,14 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
             Path(__file__).with_name("codeql.sb").read_text()
             + f"\n(allow file-read-data {directories})"
         )
+        if node_dir is not None:
+            profile += (
+                "\n(allow file-read-data (literal "
+                + json.dumps(str(node_dir))
+                + ") (literal "
+                + json.dumps(str(node_dir / "node"))
+                + "))"
+            )
         args = [
             "/usr/bin/sandbox-exec",
             "-D",
@@ -89,6 +105,7 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
                 if (root / "source").is_dir()
                 else []
             ),
+            *(["--ro-bind", str(node_dir), str(node_dir)] if node_dir else []),
             "--chdir",
             str(root),
             "--",
@@ -100,7 +117,7 @@ def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -
         args,
         cwd=root,
         env={
-            "PATH": os.defpath,
+            "PATH": os.defpath + (os.pathsep + str(node_dir) if node_dir else ""),
             "HOME": str(root),
             "TMPDIR": str(root),
             "JAVA_TOOL_OPTIONS": f"-Djava.io.tmpdir={root}",
@@ -137,12 +154,33 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
     start = monotonic()
     stage = "CLI"
     try:
+        eligible = [
+            name
+            for name in snapshot.files
+            if safe_path(name)
+            and Path(name).suffix.lower() in EXTENSIONS
+            and not {"node_modules", "bower_components"}.intersection(
+                p.casefold() for p in Path(name).parts[:-1]
+            )
+        ]
+        if not eligible:
+            check.status = "SKIPPED"
+            check.execution_status = (
+                "SOURCE_OMITTED"
+                if any(
+                    Path(name).suffix.lower() in EXTENSIONS for name in snapshot.skipped
+                )
+                else "NO_ELIGIBLE_SOURCE"
+            )
+            check.detail += " · no eligible JS/TS in reviewed text"
+            return
         if not cli:
             check.status = "NOT_AVAILABLE"
             check.failure_kind = "CLI_MISSING"
             return
         binary = Path(cli).resolve()
-        with TemporaryDirectory(prefix="repoaudit-codeql-") as tmp:
+        with ExitStack() as stack:
+            tmp = stack.enter_context(TemporaryDirectory(prefix="repoaudit-codeql-"))
             root = Path(tmp).resolve()
             with (root / "version.json").open("w+b") as output:
                 check.exit_code = command(
@@ -183,19 +221,30 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
             stage = "DATABASE_CREATE"
             source = root / "source"
             source.mkdir()
-            for name, content in snapshot.files.items():
-                rel = Path(name)
-                if (
-                    safe_path(name)
-                    and rel.suffix.lower() in EXTENSIONS
-                    and not {"node_modules", "bower_components"}.intersection(
-                        p.casefold() for p in rel.parts[:-1]
-                    )
-                ):
-                    dest = source / name
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    with dest.open("x", encoding="utf-8", newline="") as file:
-                        file.write(content)
+            for name in eligible:
+                dest = source / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with dest.open("x", encoding="utf-8", newline="") as file:
+                    file.write(snapshot.files[name])
+            # Stage only the external executable in a separate read-only sandbox
+            # location. Never inherit a host bin directory or NODE_OPTIONS.
+            node_options: dict[str, Path] = {}
+            if any(
+                Path(n).suffix.lower() in {".ts", ".tsx", ".mts", ".cts"}
+                for n in eligible
+            ):
+                node = external_tool(
+                    shutil.which("node", path=tool_path()), snapshot.repository
+                )
+                if node:
+                    node_dir = Path(
+                        stack.enter_context(
+                            TemporaryDirectory(prefix="repoaudit-node-")
+                        )
+                    ).resolve()
+                    shutil.copyfile(node, node_dir / "node")
+                    (node_dir / "node").chmod(0o500)
+                    node_options["node_dir"] = node_dir
             db = str(root / "db")
             sarif = root / "results.sarif"
             check.exit_code = command(
@@ -207,11 +256,12 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                     "--language=javascript-typescript",
                     "--build-mode=none",
                     f"--source-root={source}",
-                    "--threads=2",
+                    "--threads=1",
                 ],
                 root,
                 timeout,
                 subprocess.DEVNULL,
+                **node_options,
             )
             stages["database_create"] = check.exit_code
             if check.exit_code == 32:
@@ -238,7 +288,7 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                     f"--output={sarif}",
                     "--no-download",
                     "--threat-model=default",
-                    "--threads=2",
+                    "--threads=1",
                 ],
                 root,
                 timeout,

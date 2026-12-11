@@ -59,7 +59,9 @@ def destination(v: Value) -> str:
 
 
 class Engine:
-    def __init__(self, s: Snapshot, r: Report):
+    def __init__(
+        self, s: Snapshot, r: Report, seconds: int = 75, expressions: int = 2_000_000
+    ):
         self.s = s
         self.r = r
         self.cache = ParseCache(s.files)
@@ -93,7 +95,9 @@ class Engine:
         self.limits: Counter[str] = Counter()
         self.boundaries: list[dict[str, object]] = []
         self.visits = 0
-        self.deadline = time.monotonic() + 75
+        self.max_visits = expressions
+        self.deadline = time.monotonic() + seconds
+        self.lookup = lru_cache(maxsize=16384)(self.lookup_symbol)
         self.lines = lru_cache(maxsize=12)(lambda n: s.files[n].split("\n"))
         self.ir = lru_cache(maxsize=150)(self.lower)
 
@@ -179,7 +183,9 @@ class Engine:
         )
 
     def resolve(self, f: Function, sym: str) -> Function | None:
-        file = f.file
+        return self.lookup(f.file, sym)
+
+    def lookup_symbol(self, file: str, sym: str) -> Function | None:
         name = sym
         u = self.units[file]
         if "#" in sym:
@@ -232,7 +238,7 @@ class Engine:
     ) -> Value:
         self.visits += 1
         if (
-            self.visits > 2_000_000
+            self.visits > self.max_visits
             or self.visits % 1024 == 0
             and time.monotonic() > self.deadline
         ):
@@ -861,10 +867,11 @@ class Engine:
             n for n in sorted(self.s.files) if PurePosixPath(n).suffix in GRAMMARS
         ]
         modules = {
-            PurePosixPath(n).parent: mod_info(source)
-            for n, source in self.s.files.items()
-            if PurePosixPath(n).name == "go.mod" and len(source) <= 256 << 10
+            PurePosixPath(n).parent: mod_info(self.s.files[n])
+            for n in self.s.files
+            if PurePosixPath(n).name == "go.mod" and len(self.s.files[n]) <= 256 << 10
         }
+        index_gaps: Counter[str] = Counter()
         indexed = 0
         for name in eligible:
             if (
@@ -872,6 +879,13 @@ class Engine:
                 or time.monotonic() > self.deadline
                 or len(self.s.files[name]) > 256 << 10
             ):
+                index_gaps[
+                    "function_budget"
+                    if indexed >= 100000
+                    else "deadline"
+                    if time.monotonic() > self.deadline
+                    else "file_size"
+                ] += 1
                 self.limits["parse budget"] += 1
                 continue
             unit = index(name, self.cache.parse(name))
@@ -879,6 +893,7 @@ class Engine:
             self.units[name] = unit
             if unit.error:
                 failed += 1
+                index_gaps["syntax_error"] += 1
                 continue
             go_package = ""
             if name.endswith(".go"):
@@ -945,21 +960,43 @@ class Engine:
             frontier = parents
             if not frontier:
                 break
-        for u in self.units.values():
-            if u.error:
-                continue
-            for f in u.funcs:
-                if not f.candidate and len(eligible) > 100:
-                    continue
+        reasons: Counter[str] = Counter()
+        # Spend the first pass on the reverse slice. Use the remaining bounded
+        # work on every other indexed entry in deterministic module order.
+        for priority in (True, False):
+            for f in (
+                fn
+                for u in self.units.values()
+                if not u.error
+                for fn in u.funcs
+                if fn.candidate == priority
+            ):
                 candidates += 1
-                if time.monotonic() > self.deadline or self.visits > 2_000_000:
+                if time.monotonic() > self.deadline or self.visits > self.max_visits:
+                    reasons[
+                        "deadline"
+                        if time.monotonic() > self.deadline
+                        else "expression_budget"
+                    ] += 1
                     self.limits["analysis budget"] += 1
                     continue
                 try:
                     self.run(f, [], ())
                     scheduled += 1
-                except (RecursionError, TimeoutError):
+                except (RecursionError, TimeoutError) as exc:
+                    reasons[
+                        "recursion_limit"
+                        if isinstance(exc, RecursionError)
+                        else "expression_budget"
+                        if self.visits > self.max_visits
+                        else "deadline"
+                    ] += 1
                     self.limits["analysis budget"] += 1
+        reasons["invalid_unit"] += sum(
+            len(u.funcs) for u in self.units.values() if u.error
+        )
+        self.r.metadata["ir_index_gaps"] = dict(index_gaps)
+        self.r.metadata["ir_entry_gaps"] = dict(reasons)
         linked = {(x.source.file, x.source.line) for x in self.r.flows}
         for k, ev in self.sources.items():
             if k not in linked:
@@ -1008,3 +1045,4 @@ class Engine:
         self.ir.cache_clear()
         self.cache.parse.cache_clear()
         self.lines.cache_clear()
+        self.lookup.cache_clear()

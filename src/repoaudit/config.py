@@ -83,6 +83,10 @@ class Config(PricingMetadata):
     response_cache_seconds: int = Field(default=0, ge=0, le=86400)
     concurrency: int = Field(default=2, ge=1, le=8)
     timeout: int = Field(default=45, ge=1, le=180)
+    flow_seconds: int = Field(default=75, ge=1, le=180)
+    flow_expressions: int = Field(default=2_000_000, ge=1000, le=8_000_000)
+    text_budget_mib: int = Field(default=128, ge=1, le=512)
+    scanner_parallelism: int = Field(default=2, ge=1, le=6)
     scanner_images: dict[str, str] = {}
     scanner_binaries: dict[str, PinnedBinary] = {}
     disabled_scanners: list[str] = []

@@ -1,0 +1,1464 @@
+{
+  "projects": {
+    "aws-cli": {
+      "baseline_raw_sha256": null,
+      "candidate_raw_sha256": "46f6b95d8027eb5b0c5d2d7189c1297af5b35f0b35aebd6de3db6e0e547d717b",
+      "checks": [
+        {
+          "duration_seconds": 11.096,
+          "execution_status": "SUCCESS_EMPTY",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": "REPORTED_SUCCESS",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL SARIF import",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "endpoint inventory",
+          "outcome": "FAILED",
+          "status": "FAILED"
+        },
+        {
+          "duration_seconds": 92.159,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "manifest or source parsing",
+          "outcome": "FAILED",
+          "status": "FAILED"
+        },
+        {
+          "duration_seconds": 2.045,
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 27.589,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 94.164,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 2.959,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 2.233,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "PASS",
+          "status": "PASS"
+        }
+      ],
+      "class_counts": {
+        "Dependency Vulnerability": 121,
+        "Malicious Behavior": 26,
+        "Secret Exposure": 211,
+        "Security Misconfiguration": 7
+      },
+      "commit": "523fa31605245e4e5aae562216706a9f594c7210",
+      "flow": {
+        "analyzed": 15524,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 100.0,
+        "skipped": 0,
+        "status": "COMPLETE",
+        "total": 15524,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 15524,
+        "ir_cache_hits": 3844,
+        "ir_candidates": 15524,
+        "ir_eligible": 1263,
+        "ir_failed": 0,
+        "ir_functions": 15524,
+        "ir_parsed": 1263,
+        "python_ast_files": 256,
+        "python_eligible": 1260,
+        "rule_files": 4909,
+        "skipped": 1060,
+        "text_bytes": 134217702,
+        "text_files": 11191,
+        "tree_cache_hits": 14441
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "phase": {
+        "child_highwater": 1445904384,
+        "containers": {
+          "docker.io/anchore/syft": 264318976,
+          "docker.io/semgrep/semgrep": 775901184,
+          "ghcr.io/aquasecurity/trivy": 191348736,
+          "ghcr.io/gitleaks/gitleaks": 174419968,
+          "ghcr.io/google/osv-scanner": 215371776,
+          "ghcr.io/ossf/scorecard": 214704128
+        },
+        "peaks": {
+          "flow_end_rss": 247562240,
+          "phase_Python": 247709696,
+          "phase_codeql": 217366528,
+          "phase_flow": 247562240,
+          "python": 247709696,
+          "tree_Python": 297402368,
+          "tree_codeql": 1667727360,
+          "tree_flow": 249413632
+        },
+        "python_highwater": 247709696,
+        "stages": {
+          "codeql_database_analyze": 7.248850666997896,
+          "codeql_database_create": 3.3472923330009507,
+          "codeql_version_--format=json": 0.36710354200113215,
+          "flow": 2.800720499999443
+        },
+        "wall": 161.3151190839999
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "Documentation": 162,
+        "Test": 44,
+        "UNKNOWN": 159
+      },
+      "text_budget": {
+        "accepted_bytes": 134217702,
+        "limit_bytes": 134217728,
+        "omitted_files": 1022
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 15524,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 15524,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "gitleaks FINDINGS \u2192 TIMEOUT",
+          "removed": 211
+        },
+        "finding_count": 154,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "2e66c6fec4ceb186dc744b6d9f2ebb44ea13b0d4fb64fb7d5ea8736b245ef346",
+        "strict_exit": 2,
+        "wall_seconds": 156.79
+      }
+    },
+    "axios": {
+      "baseline_raw_sha256": "3365ceefa768be065ffef2740e56f5ffd71ab6ed0358f9c8a07f3a133bc8c679",
+      "candidate_raw_sha256": "2eb3538370ec53952a7663e30c9499b090ea59ce81566e9c9c22d470b0046a8c",
+      "checks": [
+        {
+          "duration_seconds": 26.935,
+          "execution_status": "SUCCESS",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": "REPORTED_SUCCESS",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL SARIF import",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 3.138,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 7.791,
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 0.793,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 4.377,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 8.182,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 1.455,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        }
+      ],
+      "class_counts": {
+        "Dependency Vulnerability": 34,
+        "Security Misconfiguration": 10,
+        "UNKNOWN": 21
+      },
+      "commit": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+      "flow": {
+        "analyzed": 898,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 100.0,
+        "skipped": 0,
+        "status": "COMPLETE",
+        "total": 898,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 898,
+        "ir_cache_hits": 83,
+        "ir_candidates": 898,
+        "ir_eligible": 287,
+        "ir_failed": 0,
+        "ir_functions": 898,
+        "ir_parsed": 287,
+        "python_ast_files": 0,
+        "python_eligible": 0,
+        "rule_files": 316,
+        "skipped": 18,
+        "text_bytes": 4049368,
+        "text_files": 518,
+        "tree_cache_hits": 487
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "phase": {
+        "child_highwater": 3369549824,
+        "containers": {
+          "docker.io/anchore/syft": 227598336,
+          "docker.io/semgrep/semgrep": 745345024,
+          "ghcr.io/aquasecurity/trivy": 195141632,
+          "ghcr.io/gitleaks/gitleaks": 89444352,
+          "ghcr.io/google/osv-scanner": 659247104,
+          "ghcr.io/ossf/scorecard": 103079936
+        },
+        "peaks": {
+          "flow_end_rss": 73302016,
+          "phase_Python": 79872000,
+          "phase_codeql": 79888384,
+          "phase_flow": 73826304,
+          "python": 79888384,
+          "tree_Python": 129662976,
+          "tree_codeql": 3452338176,
+          "tree_flow": 75661312
+        },
+        "python_highwater": 79888384,
+        "stages": {
+          "codeql_database_analyze": 17.726108708000538,
+          "codeql_database_create": 8.704306040999654,
+          "codeql_version_--format=json": 0.31655899999896064,
+          "flow": 0.29818845900081214
+        },
+        "wall": 41.04668529099945
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "Development": 2,
+        "Documentation": 9,
+        "Test": 53,
+        "UNKNOWN": 1
+      },
+      "text_budget": {
+        "accepted_bytes": 4049368,
+        "limit_bytes": 134217728,
+        "omitted_files": 0
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 898,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 898,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "",
+          "removed": 0
+        },
+        "finding_count": 65,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "88098344fa54c45dbbe7530106c070769af1055752760caa6c3eeb6130a075ce",
+        "strict_exit": 2,
+        "wall_seconds": 36.68
+      }
+    },
+    "esbuild": {
+      "baseline_raw_sha256": "9f2d3eb96b7b340f904463736ee272ff0ce73cc23efb2d737d56c27b767f884f",
+      "candidate_raw_sha256": "cebd5ea55bcc935e9fc785f474a9e52b4ee34052c7a174c05e70517dec6e8df5",
+      "checks": [
+        {
+          "duration_seconds": 21.211,
+          "execution_status": "SUCCESS",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": "REPORTED_SUCCESS",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL SARIF import",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 5.994,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 7.064,
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 0.805,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 7.097,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 7.535,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 1.283,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        }
+      ],
+      "class_counts": {
+        "Dependency Vulnerability": 85,
+        "Security Misconfiguration": 60,
+        "UNKNOWN": 2
+      },
+      "commit": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+      "flow": {
+        "analyzed": 2908,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 99.8,
+        "skipped": 5,
+        "status": "PARTIAL",
+        "total": 2913,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 2908,
+        "ir_cache_hits": 8244,
+        "ir_candidates": 2908,
+        "ir_eligible": 198,
+        "ir_failed": 1,
+        "ir_functions": 2913,
+        "ir_parsed": 191,
+        "python_ast_files": 0,
+        "python_eligible": 0,
+        "rule_files": 258,
+        "skipped": 6,
+        "text_bytes": 9299400,
+        "text_files": 344,
+        "tree_cache_hits": 2754
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 5
+      },
+      "ir_index_gaps": {
+        "file_size": 6,
+        "syntax_error": 1
+      },
+      "phase": {
+        "child_highwater": 2808709120,
+        "containers": {
+          "docker.io/anchore/syft": 140103680,
+          "docker.io/semgrep/semgrep": 219848704,
+          "ghcr.io/aquasecurity/trivy": 33808384,
+          "ghcr.io/gitleaks/gitleaks": 85688320,
+          "ghcr.io/google/osv-scanner": 837619712,
+          "ghcr.io/ossf/scorecard": 8777728
+        },
+        "peaks": {
+          "flow_end_rss": 98516992,
+          "phase_Python": 103481344,
+          "phase_codeql": 103415808,
+          "phase_flow": 98844672,
+          "python": 103481344,
+          "tree_Python": 152682496,
+          "tree_codeql": 2914238464,
+          "tree_flow": 100679680
+        },
+        "python_highwater": 104333312,
+        "stages": {
+          "codeql_database_analyze": 13.19106195799759,
+          "codeql_database_create": 7.467780541999673,
+          "codeql_version_--format=json": 0.3965457090016571,
+          "flow": 1.0686092079995433
+        },
+        "wall": 39.048572499999864
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "Build Toolchain": 34,
+        "Runtime": 47,
+        "UNKNOWN": 66
+      },
+      "text_budget": {
+        "accepted_bytes": 9299400,
+        "limit_bytes": 134217728,
+        "omitted_files": 0
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 2908,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 99.8,
+          "skipped": 5,
+          "status": "PARTIAL",
+          "total": 2913,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "",
+          "removed": 0
+        },
+        "finding_count": 147,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "65e0ac903024c36348a81c0faa6da4c763e6ad9fd018dc0075ca4fead2c377da",
+        "strict_exit": 2,
+        "wall_seconds": 32.27
+      }
+    },
+    "event-stream": {
+      "baseline_raw_sha256": "d2cf0e01d62f99820fe5bb03ddaa8125eee9a800793e0481c3f9a51c8b5d3787",
+      "candidate_raw_sha256": "b423d506923e610568657ffd7b80b3d2edbb48d3be8e2d8189e7a00f447c3dac",
+      "checks": [
+        {
+          "duration_seconds": 11.742,
+          "execution_status": "SUCCESS_EMPTY",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": "REPORTED_SUCCESS",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL SARIF import",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 0.149,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 5.749,
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 0.676,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 1.215,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 6.164,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 1.194,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        }
+      ],
+      "class_counts": {
+        "Dependency Vulnerability": 16,
+        "Malicious Dependency": 3,
+        "Security Misconfiguration": 1
+      },
+      "commit": "5999958dfc1b0a80e6caeac4cdc76b3b828bdfe2",
+      "flow": {
+        "analyzed": 24,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 100.0,
+        "skipped": 0,
+        "status": "COMPLETE",
+        "total": 24,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 24,
+        "ir_cache_hits": 0,
+        "ir_candidates": 24,
+        "ir_eligible": 19,
+        "ir_failed": 0,
+        "ir_functions": 24,
+        "ir_parsed": 19,
+        "python_ast_files": 0,
+        "python_eligible": 0,
+        "rule_files": 22,
+        "skipped": 0,
+        "text_bytes": 66189,
+        "text_files": 26,
+        "tree_cache_hits": 2
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "phase": {
+        "child_highwater": 1840021504,
+        "containers": {
+          "docker.io/anchore/syft": 125816832,
+          "docker.io/semgrep/semgrep": 216576000,
+          "ghcr.io/aquasecurity/trivy": 0,
+          "ghcr.io/gitleaks/gitleaks": 0,
+          "ghcr.io/google/osv-scanner": 595189760,
+          "ghcr.io/ossf/scorecard": 8028160
+        },
+        "peaks": {
+          "flow_end_rss": 55803904,
+          "phase_Python": 58163200,
+          "phase_codeql": 57704448,
+          "python": 58163200,
+          "tree_Python": 107053056,
+          "tree_codeql": 1898840064
+        },
+        "python_highwater": 59326464,
+        "stages": {
+          "codeql_database_analyze": 7.834364667000045,
+          "codeql_database_create": 3.460957707997295,
+          "codeql_version_--format=json": 0.3368869160003669,
+          "flow": 0.011307208002108382
+        },
+        "wall": 19.6112827500001
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "UNKNOWN": 20
+      },
+      "text_budget": {
+        "accepted_bytes": 66189,
+        "limit_bytes": 134217728,
+        "omitted_files": 0
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 24,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 24,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "",
+          "removed": 0
+        },
+        "finding_count": 20,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "b6dc07ed14539ea3fa246051f0ec1eb935747c0dcf8dbccc6e46fa1f4a08c9ad",
+        "strict_exit": 2,
+        "wall_seconds": 17.81
+      }
+    },
+    "keyring": {
+      "baseline_raw_sha256": "bd8af47fd449b480f7d7f7d40b8d7d5ac203729c17415e33507136397b269c8d",
+      "candidate_raw_sha256": "a70406e310ccc8572c6d86e90d8a44db9f040e605d90887914e4f6cf7ae48933",
+      "checks": [
+        {
+          "duration_seconds": 0.0,
+          "execution_status": "NO_ELIGIBLE_SOURCE",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "NOT_APPLICABLE",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 0.228,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 0.281,
+          "execution_status": "NO_PACKAGES_FOUND",
+          "exit_code": 128,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 0.663,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 1.309,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 0.666,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 1.225,
+          "execution_status": "NO_MANIFEST_TARGETS",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "dependency vulnerability database",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        }
+      ],
+      "class_counts": {
+        "Security Misconfiguration": 2
+      },
+      "commit": "99f7ed9850aef2296352234a9ae6298129f350f9",
+      "flow": {
+        "analyzed": 221,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 100.0,
+        "skipped": 0,
+        "status": "COMPLETE",
+        "total": 221,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 221,
+        "ir_cache_hits": 45,
+        "ir_candidates": 221,
+        "ir_eligible": 43,
+        "ir_failed": 0,
+        "ir_functions": 221,
+        "ir_parsed": 43,
+        "python_ast_files": 43,
+        "python_eligible": 43,
+        "rule_files": 53,
+        "skipped": 1,
+        "text_bytes": 167381,
+        "text_files": 69,
+        "tree_cache_hits": 171
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "phase": {
+        "child_highwater": 47923200,
+        "containers": {
+          "docker.io/anchore/syft": 142827520,
+          "docker.io/semgrep/semgrep": 210583552,
+          "ghcr.io/aquasecurity/trivy": 27316224,
+          "ghcr.io/gitleaks/gitleaks": 35721216,
+          "ghcr.io/google/osv-scanner": 11247616,
+          "ghcr.io/ossf/scorecard": 8445952
+        },
+        "peaks": {
+          "flow_end_rss": 58523648,
+          "phase_Python": 59015168,
+          "python": 59015168,
+          "tree_Python": 108658688
+        },
+        "python_highwater": 59277312,
+        "stages": {
+          "flow": 0.02839187499921536
+        },
+        "wall": 2.5124529999993683
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "Build Toolchain": 2
+      },
+      "text_budget": {
+        "accepted_bytes": 167381,
+        "limit_bytes": 134217728,
+        "omitted_files": 0
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 221,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 221,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "",
+          "removed": 0
+        },
+        "finding_count": 2,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "6e1e3f30b7543a7a24ac374fadea617548cbeac727585d0ce3f25a7d4f6e6a78",
+        "strict_exit": 2,
+        "wall_seconds": 2.49
+      }
+    },
+    "paramiko": {
+      "baseline_raw_sha256": "f711e8f539ed56ea45745c2425a313f4bbde1b433c84b005f49cef9589405b36",
+      "candidate_raw_sha256": "d3780bd110d0117b8ad185f81f6a12f3088c256ca46c19b52246fa21fd639aa2",
+      "checks": [
+        {
+          "duration_seconds": 0.0,
+          "execution_status": "NO_ELIGIBLE_SOURCE",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "NOT_APPLICABLE",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 1.103,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 0.274,
+          "execution_status": "NO_PACKAGES_FOUND",
+          "exit_code": 128,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 9.141,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 2.229,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 0.711,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 1.249,
+          "execution_status": "NO_MANIFEST_TARGETS",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "dependency vulnerability database",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        }
+      ],
+      "class_counts": {
+        "Malicious Behavior": 1,
+        "Secret Exposure": 2,
+        "Security Misconfiguration": 1
+      },
+      "commit": "e93073265bd7d3347ccf9f04fc1d37708edf5ea2",
+      "flow": {
+        "analyzed": 1407,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 100.0,
+        "skipped": 0,
+        "status": "COMPLETE",
+        "total": 1407,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 1407,
+        "ir_cache_hits": 226,
+        "ir_candidates": 1407,
+        "ir_eligible": 70,
+        "ir_failed": 0,
+        "ir_functions": 1407,
+        "ir_parsed": 70,
+        "python_ast_files": 70,
+        "python_eligible": 70,
+        "rule_files": 81,
+        "skipped": 24,
+        "text_bytes": 1200825,
+        "text_files": 172,
+        "tree_cache_hits": 1317
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "phase": {
+        "child_highwater": 48054272,
+        "containers": {
+          "docker.io/anchore/syft": 141328384,
+          "docker.io/semgrep/semgrep": 236699648,
+          "ghcr.io/aquasecurity/trivy": 0,
+          "ghcr.io/gitleaks/gitleaks": 58249216,
+          "ghcr.io/google/osv-scanner": 0,
+          "ghcr.io/ossf/scorecard": 15015936
+        },
+        "peaks": {
+          "flow_end_rss": 96518144,
+          "phase_Python": 97632256,
+          "phase_flow": 96518144,
+          "python": 97632256,
+          "tree_Python": 147079168,
+          "tree_flow": 98353152
+        },
+        "python_highwater": 97796096,
+        "stages": {
+          "flow": 0.2411136250011623
+        },
+        "wall": 12.426288792001287
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "Test": 3,
+        "UNKNOWN": 1
+      },
+      "text_budget": {
+        "accepted_bytes": 1200825,
+        "limit_bytes": 134217728,
+        "omitted_files": 0
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 1407,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1407,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "",
+          "removed": 0
+        },
+        "finding_count": 4,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "ba5d6b7b1d43868c2ad7a299016f5441a2649e260bc8e9f07a13bee57f4c972f",
+        "strict_exit": 2,
+        "wall_seconds": 10.46
+      }
+    },
+    "rclone": {
+      "baseline_raw_sha256": "5a6db2e2b113d5cdb72d386568c1fea1fd4ad8bf6a3e6cb86d05a48cf22d189e",
+      "candidate_raw_sha256": "cb2d33adf2d6a4cadf680742942088a13982ee0909afde427ee3b6bb54071498",
+      "checks": [
+        {
+          "duration_seconds": 11.971,
+          "execution_status": "SUCCESS_EMPTY",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "CodeQL",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": "REPORTED_SUCCESS",
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "CodeQL SARIF import",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 12.575,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "gitleaks",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 2.247,
+          "execution_status": "COMPLETED",
+          "exit_code": 1,
+          "failure_reason": null,
+          "name": "osv-scanner",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "rules",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": 51.573,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "scorecard",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        },
+        {
+          "duration_seconds": null,
+          "execution_status": null,
+          "exit_code": null,
+          "failure_reason": null,
+          "name": "semantic",
+          "outcome": "SKIPPED",
+          "status": "SKIPPED"
+        },
+        {
+          "duration_seconds": 13.863,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "semgrep",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 2.783,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "syft",
+          "outcome": "PASS",
+          "status": "PASS"
+        },
+        {
+          "duration_seconds": 1.459,
+          "execution_status": "COMPLETED",
+          "exit_code": 0,
+          "failure_reason": null,
+          "name": "trivy",
+          "outcome": "FINDINGS",
+          "status": "FINDINGS"
+        }
+      ],
+      "class_counts": {
+        "Dependency Vulnerability": 3,
+        "Malicious Behavior": 5,
+        "Secret Exposure": 38,
+        "Security Misconfiguration": 16
+      },
+      "commit": "d281d507e24271e62fead16024de25dff6bfc945",
+      "flow": {
+        "analyzed": 12872,
+        "failed": 0,
+        "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+        "percentage": 97.8,
+        "skipped": 295,
+        "status": "PARTIAL",
+        "total": 13167,
+        "unit": "indexed IR functions",
+        "unsupported": null
+      },
+      "inventory": {
+        "ir_analyzed": 12872,
+        "ir_cache_hits": 18851,
+        "ir_candidates": 12872,
+        "ir_eligible": 1254,
+        "ir_failed": 10,
+        "ir_functions": 13167,
+        "ir_parsed": 1244,
+        "python_ast_files": 15,
+        "python_eligible": 15,
+        "rule_files": 1458,
+        "skipped": 99,
+        "text_bytes": 15960100,
+        "text_files": 2756,
+        "tree_cache_hits": 12319
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 295
+      },
+      "ir_index_gaps": {
+        "syntax_error": 10
+      },
+      "phase": {
+        "child_highwater": 1583235072,
+        "containers": {
+          "docker.io/anchore/syft": 143618048,
+          "docker.io/semgrep/semgrep": 241549312,
+          "ghcr.io/aquasecurity/trivy": 28717056,
+          "ghcr.io/gitleaks/gitleaks": 99770368,
+          "ghcr.io/google/osv-scanner": 180932608,
+          "ghcr.io/ossf/scorecard": 43646976
+        },
+        "peaks": {
+          "flow_end_rss": 129515520,
+          "phase_Python": 131317760,
+          "phase_codeql": 114622464,
+          "phase_flow": 129761280,
+          "python": 131317760,
+          "tree_Python": 181321728,
+          "tree_codeql": 1701969920,
+          "tree_flow": 131596288
+        },
+        "python_highwater": 131350528,
+        "stages": {
+          "codeql_database_analyze": 8.026320750002924,
+          "codeql_database_create": 3.4628215419979824,
+          "codeql_version_--format=json": 0.36131770800056984,
+          "flow": 4.595492791999277
+        },
+        "wall": 88.6752512910025
+      },
+      "scan_outcome": "INCOMPLETE",
+      "scope_counts": {
+        "Build Toolchain": 5,
+        "Documentation": 10,
+        "Test": 8,
+        "UNKNOWN": 39
+      },
+      "text_budget": {
+        "accepted_bytes": 15960100,
+        "limit_bytes": 134217728,
+        "omitted_files": 0
+      },
+      "wheel_verification": {
+        "data_flow": {
+          "analyzed": 12872,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 97.8,
+          "skipped": 295,
+          "status": "PARTIAL",
+          "total": 13167,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "delta_from_serial": {
+          "added": 0,
+          "check_changes": "",
+          "removed": 0
+        },
+        "finding_count": 62,
+        "scan_outcome": "INCOMPLETE",
+        "sha256": "55c81467a427ed6f5dd4387861b1d7d876e4a88db1bade183971b3befb191d9c",
+        "strict_exit": 2,
+        "wall_seconds": 75.81
+      }
+    }
+  },
+  "serial_event_stream": {
+    "baseline": {
+      "child_highwater": 1700167680,
+      "container_process_peak": {
+        "docker.io/anchore/syft": 180346880,
+        "docker.io/semgrep/semgrep": 179658752,
+        "ghcr.io/aquasecurity/trivy": 111435776,
+        "ghcr.io/gitleaks/gitleaks": 38858752,
+        "ghcr.io/google/osv-scanner": 630218752,
+        "ghcr.io/ossf/scorecard": 60375040
+      },
+      "containers": {
+        "docker.io/anchore/syft": 125063168,
+        "docker.io/semgrep/semgrep": 230924288,
+        "ghcr.io/aquasecurity/trivy": 22872064,
+        "ghcr.io/gitleaks/gitleaks": 26296320,
+        "ghcr.io/google/osv-scanner": 820170752,
+        "ghcr.io/ossf/scorecard": 0
+      },
+      "peaks": {
+        "flow_end_rss": 55066624,
+        "flow_python_allocated_peak": 1026368,
+        "phase_Python": 57212928,
+        "phase_codeql": 56721408,
+        "phase_flow": 52592640,
+        "python": 57212928,
+        "tree_Python": 136757248,
+        "tree_codeql": 1757921280,
+        "tree_flow": 54444032
+      },
+      "python_highwater": 58474496,
+      "stages": {
+        "codeql_database_analyze": 6.001074875002814,
+        "codeql_database_create": 2.6670171660007327,
+        "codeql_version_--format=json": 0.3107737919999636,
+        "flow": 0.0673827499995241
+      },
+      "wall": 17.217571832999965
+    },
+    "candidate": {
+      "child_highwater": 1570209792,
+      "container_process_peak": {
+        "docker.io/anchore/syft": 194801664,
+        "docker.io/semgrep/semgrep": 179716096,
+        "ghcr.io/aquasecurity/trivy": 111079424,
+        "ghcr.io/gitleaks/gitleaks": 39497728,
+        "ghcr.io/google/osv-scanner": 630853632,
+        "ghcr.io/ossf/scorecard": 60043264
+      },
+      "containers": {
+        "docker.io/anchore/syft": 224251904,
+        "docker.io/semgrep/semgrep": 736292864,
+        "ghcr.io/aquasecurity/trivy": 179494912,
+        "ghcr.io/gitleaks/gitleaks": 48238592,
+        "ghcr.io/google/osv-scanner": 649555968,
+        "ghcr.io/ossf/scorecard": 64053248
+      },
+      "peaks": {
+        "flow_end_rss": 54132736,
+        "flow_python_allocated_peak": 847701,
+        "phase_Python": 56098816,
+        "phase_codeql": 55787520,
+        "python": 56098816,
+        "tree_Python": 132513792,
+        "tree_codeql": 1627078656
+      },
+      "python_highwater": 57049088,
+      "stages": {
+        "codeql_database_analyze": 7.723616874998697,
+        "codeql_database_create": 3.4783720830018865,
+        "codeql_version_--format=json": 0.28717716699975426,
+        "flow": 0.0685979169975326
+      },
+      "wall": 20.280118167000182
+    }
+  },
+  "wheel": {
+    "filename": "repoaudit-0.2.10-py3-none-any.whl",
+    "sha256": "bcc6d94f0aca0f88e54b3f46f8f54486d9de21213092932f059968646d7c3188",
+    "tests": "473 passed",
+    "validation_schema_compatible": true
+  }
+}

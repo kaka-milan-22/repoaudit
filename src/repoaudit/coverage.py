@@ -130,7 +130,14 @@ def finalize(r: Report) -> None:
             limitation=limitation,
         )
 
-    count("acquisition", "snapshots", 1, 1, "Only the selected snapshot.")
+    gap = r.metadata.get("inventory_gap")
+    count("acquisition", "snapshots", 1, int(not gap), "Only the selected snapshot.")
+    if gap:
+        r.coverage["acquisition"].status = "PARTIAL"
+        r.coverage[
+            "acquisition"
+        ].limitation = "Inventory stopped at the configured resource boundary."
+
     count(
         "inventory",
         "inventory entries",
@@ -138,6 +145,15 @@ def finalize(r: Report) -> None:
         inv["text_files"],
         "Skipped entries may represent entire directories.",
     )
+    if isinstance(gap, dict):
+        inventory = r.coverage["inventory"]
+        remaining = gap.get("remaining_entries")
+        inventory.status = "PARTIAL"
+        if isinstance(remaining, int):
+            inventory.total = inv["text_files"] + inv["skipped"] + remaining
+            inventory.skipped += remaining
+        else:
+            inventory.total = None
     count(
         "static_rules",
         "text files",

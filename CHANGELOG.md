@@ -1,5 +1,9 @@
 # Release notes
 
+## v0.2.10 (unreleased)
+
+Large snapshots retain partial evidence under a configurable text budget and spool admitted text to bounded disk storage. Deep flow runs sensitive entries first and spends remaining work on other indexed functions. Reports expose scheduling gaps, scanner outcomes, advisory classification and evidence scope. Native TypeScript extraction admits a standalone Node executable into the sandbox. [Fixed-revision regression results](docs/v0.2.10/benchmark.md)
+
 ## v0.2.9
 
 Validated native CodeQL 2.27.6 through bubblewrap 0.6.1 on an isolated Ubuntu 22.04 amd64 userspace under OrbStack. Version, extraction and query evaluation each exited 0. All four upstream fixture alerts were imported. The scan exited 1 for findings. [Linux execution receipt](docs/v0.2.9/linux-codeql.json)

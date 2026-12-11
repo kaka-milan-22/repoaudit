@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import posixpath
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import PurePosixPath
@@ -571,7 +572,7 @@ def js_module(file: str, spec: str, units: dict[str, Unit]) -> str | None:
 
 
 class ParseCache:
-    def __init__(self, files: dict[str, str]):
+    def __init__(self, files: Mapping[str, str]):
         self.files = files
         self.hashes: dict[str, str] = {}
         self.parse = lru_cache(maxsize=6)(self._parse)
