@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import tomllib
+from collections.abc import Mapping
 from pathlib import PurePosixPath
 from typing import Any, cast
 from urllib.parse import quote
@@ -246,7 +247,7 @@ def correlate(findings: list[Finding]) -> list[Finding]:
     return list(merged.values())
 
 
-def exposure(files: dict[str, str], findings: list[Finding]) -> None:
+def exposure(files: Mapping[str, str], findings: list[Finding]) -> None:
     locked: dict[str, set[tuple[str, str]]] = {}
     declarations: dict[str, set[str]] = {}
     direct: set[tuple[str, str, str]] = set()

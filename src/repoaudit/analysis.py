@@ -99,7 +99,12 @@ def dependencies(name: str, value: str) -> list[str]:
 
 
 def analyze(
-    s: Snapshot, level: Level, cache: dict[str, list[tuple[str, int]]] | None = None
+    s: Snapshot,
+    level: Level,
+    cache: dict[str, list[tuple[str, int]]] | None = None,
+    *,
+    flow_seconds: int = 75,
+    flow_expressions: int = 2_000_000,
 ) -> Report:
     r = Report(
         repository=s.repository,
@@ -130,6 +135,13 @@ def analyze(
         )
     }
     r.metadata.update(s.metadata)
+    r.metadata["text_budget"] = {
+        "limit_bytes": s.text_budget,
+        "accepted_bytes": s.size,
+        "omitted_files": sum(
+            reason == "text budget exceeded" for reason in s.skipped.values()
+        ),
+    }
     r.metadata.update(
         {
             "security_policy": any(
@@ -170,7 +182,8 @@ def analyze(
         n for n, reason in s.skipped.items() if reason.startswith("binary")
     )
     domain_limit = False
-    for name, value in sorted(s.files.items()):
+    for name in sorted(s.files):
+        value = s.files[name]
         visited_hosts: set[tuple[str, str]] = set()
         line_start = line_end = -1
         line_number = 0
@@ -415,9 +428,9 @@ def analyze(
         from .shell_flow import inspect_upload
         from .taint import Engine
 
-        Engine(s, r).analyze()
-        for name, source in s.files.items():
+        Engine(s, r, flow_seconds, flow_expressions).analyze()
+        for name in s.files:
             if name.endswith((".sh", ".bash")):
-                inspect_upload(name, source, r)
+                inspect_upload(name, s.files[name], r)
         inspect_lifecycle(s, r)
     return r

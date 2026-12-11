@@ -42,3 +42,27 @@ jobs:
           jq -e '.configuration.offline and (.findings | length == 0) and (.assessment.audit_completeness == "INCOMPLETE" or .assessment.audit_completeness == "PARTIAL")' "$RUNNER_TEMP/benign.json"
           uv run --frozen repoaudit scan ./tests/fixtures/scanners --no-ai --offline --official-scanners --format json --output "$RUNNER_TEMP/scanners.json"
           jq -e '[.checks[] | select(.name | IN("trivy","osv-scanner","syft","semgrep","gitleaks","scorecard"))] | length == 6 and all(.status == "FINDINGS" or .status == "PASS")' "$RUNNER_TEMP/scanners.json"
+  linux-typescript:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: "0.13.12"
+          python-version: "3.12"
+      - name: Prepare trusted CodeQL CLI and bubblewrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap strace zstd
+          curl -fsSL --retry 3 https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.6/codeql-bundle-linux64.tar.zst -o "$RUNNER_TEMP/codeql.tar.zst"
+          echo "ebdb5704296af9751b378a03b24fe1f7ede5727455905bb64a9a82939beb1b4b  $RUNNER_TEMP/codeql.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/codeql.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/codeql" >> "$GITHUB_PATH"
+          bwrap --version
+          uname -m
+      - name: Verify native TypeScript extraction and sandbox isolation
+        run: uv run --locked tests/acceptance/linux_typescript.py

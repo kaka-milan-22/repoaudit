@@ -1,0 +1,2925 @@
+{
+  "aws_evidence_comparison": {
+    "added": 0,
+    "baseline_report_sha256": "46f6b95d8027eb5b0c5d2d7189c1297af5b35f0b35aebd6de3db6e0e547d717b",
+    "complete_finding_sha256_except_per_run_report_hash": "e16a89ef4f8b2402e0294e2ff3f684044a85e35db0f222fa3bd4f476a0a7a8ad",
+    "distinct_complete_findings": 365,
+    "final_count": 365,
+    "gitleaks_report_hashes": [
+      "JSON SHA256 9a8e30a599c906bceddaf2a47b5123ccc72211f3cede86447314c1e11d85b91a",
+      "JSON SHA256 b9c6c6fb8eef0b5b2808e870b00b843c75882e70d23debdc3571cff41d2e19b4"
+    ],
+    "new_evidence_sha256": "1a08147ae6fa1bd82e916c23a74c7c73c3403e4371a8c05af538f3191c03e89b",
+    "old_evidence_sha256": "1a08147ae6fa1bd82e916c23a74c7c73c3403e4371a8c05af538f3191c03e89b",
+    "previous_count": 365,
+    "raw_provenance_differences": 211,
+    "removed": 0
+  },
+  "controls": {
+    "parallel": {
+      "block_io_last_sample": [
+        {
+          "major": 254,
+          "minor": 16,
+          "op": "read",
+          "value": 21774336
+        },
+        {
+          "major": 254,
+          "minor": 16,
+          "op": "write",
+          "value": 0
+        }
+      ],
+      "cpu_s_last_sample": 119.969876,
+      "cpu_throttling_last_sample": {
+        "periods": 1200,
+        "throttled_periods": 1199,
+        "throttled_time": 1352611479000
+      },
+      "elapsed_s": 120.01,
+      "findings": 154,
+      "outcome": "TIMEOUT",
+      "sampled_peak_memory_bytes": 133140480,
+      "samples": 458,
+      "timeout_s": 120,
+      "workers": 2
+    },
+    "serial": {
+      "block_io_last_sample": [
+        {
+          "major": 254,
+          "minor": 16,
+          "op": "read",
+          "value": 26583040
+        },
+        {
+          "major": 254,
+          "minor": 16,
+          "op": "write",
+          "value": 0
+        }
+      ],
+      "cpu_s_last_sample": 119.7792,
+      "cpu_throttling_last_sample": {
+        "periods": 1197,
+        "throttled_periods": 1197,
+        "throttled_time": 1379561093000
+      },
+      "elapsed_s": 120.012,
+      "findings": 154,
+      "outcome": "TIMEOUT",
+      "sampled_peak_memory_bytes": 154726400,
+      "samples": 460,
+      "timeout_s": 120,
+      "workers": 1
+    }
+  },
+  "db_identity": {
+    "osv": {
+      "GitHub Actions": {
+        "generation": "1796261619430885",
+        "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86",
+        "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT"
+      },
+      "Go": {
+        "generation": "1796854746479569",
+        "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd",
+        "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT"
+      },
+      "PyPI": {
+        "generation": "1796862825835701",
+        "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9",
+        "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT"
+      },
+      "crates.io": {
+        "generation": "1796845699453530",
+        "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5",
+        "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT"
+      },
+      "npm": {
+        "generation": "1796863722511563",
+        "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895",
+        "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT"
+      }
+    },
+    "trivy": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:a6d903fc4767c9032bae019c0486efd238f8c3eeec1a0cf9319e20048159c43a",
+      "next_update": "2026-12-12T07:12:25.561968387Z",
+      "updated_at": "2026-12-11T07:12:25.5619691Z"
+    },
+    "trivy_file_sha256": "432099b4d195ac132386e795b2acacece2e47a31019bdc32c72c7674192464d7"
+  },
+  "final": {
+    "aws-cli": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 b9c6c6fb8eef0b5b2808e870b00b843c75882e70d23debdc3571cff41d2e19b4",
+            "duration_seconds": 138.914,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-45ee93f4690147b5b89aae3541649b49",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 692975105d155495f528c2700dbb5ba5209c91df10ee8d2fea6492ee4c618457",
+            "duration_seconds": 1.772,
+            "execution_status": "COMPLETED",
+            "exit_code": 1,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-59aab2a21a50409b9ad8f07e10c614b5",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 8de34b1235c98dfcef5758e6c936fac83041979006130c6dedf1f5e41cc6a7ac",
+            "duration_seconds": 26.865,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [
+              {
+                "name": "Pinned-Dependencies",
+                "reason": "dependency not pinned by hash detected -- score normalized to 6",
+                "reason_sha256": "284237a37231dd5ffb37a3d456d25e68a4bcf06ff256696a326f7595498e082c",
+                "score": 6,
+                "status": "FINDINGS"
+              }
+            ],
+            "name": "scorecard",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-1f7035d1f2ac4600ad6e36875398d5a6",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 d64202e3752a34f2ba6663851ee25687bf0c4e2a2c1845cf7f42a0be2df2343a",
+            "duration_seconds": 1.925,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-e7f859f6579744e9b2ab97cc9147db5b",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 2f1d8402f83843b7ab08c1a0b25399a0e0bb64f91db129bf8dbe11239503a37a",
+            "duration_seconds": 1.162,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-6b51f2cdbe5e4228b403d9869f931848",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 5f24227dc2e41a3c34056e458d6eaab1fd8eff1a661c41d1eb8a31641daabf56",
+            "duration_seconds": 0.241,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-8971186747ac4ef9a0cbe3e1de0a6797",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "PASS",
+        "CodeQL SARIF import": "PASS",
+        "endpoint inventory": "FAILED",
+        "gitleaks": "FINDINGS",
+        "manifest or source parsing": "FAILED",
+        "osv-scanner": "FINDINGS",
+        "rules": "FINDINGS",
+        "scorecard": "FINDINGS",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "PASS"
+      },
+      "commit": "523fa31605245e4e5aae562216706a9f594c7210",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 4,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 12,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 12,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 2810,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 2,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 11191,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 91.3,
+          "skipped": 1060,
+          "status": "PARTIAL",
+          "total": 12251,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 1263,
+          "failed": 0,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1263,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 365,
+          "status": "NOT_ANALYZED",
+          "total": 365,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 15524,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 15524,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 4909,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 43.9,
+          "skipped": 6282,
+          "status": "PARTIAL",
+          "total": 11191,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 19,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 20200,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 365,
+      "gaps": [
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "FAILED",
+          "reason": "hostname limit reached",
+          "scanner": "endpoint inventory"
+        },
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "FAILED",
+          "reason": "1004",
+          "scanner": "manifest or source parsing"
+        },
+        {
+          "files": 1060,
+          "finding_class": "Coverage Gap",
+          "source": "acquisition"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 15524,
+        "ir_cache_hits": 3844,
+        "ir_candidates": 15524,
+        "ir_eligible": 1263,
+        "ir_failed": 0,
+        "ir_functions": 15524,
+        "ir_parsed": 1263,
+        "python_ast_files": 256,
+        "python_eligible": 1260,
+        "rule_files": 4909,
+        "skipped": 1060,
+        "text_bytes": 134217702,
+        "text_files": 11191,
+        "tree_cache_hits": 14441
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "ir_limits": {
+        "Unknown call target": 29,
+        "branch budget": 4,
+        "complex control flow": 8456,
+        "unsupported expression: assert_statement": 2470,
+        "unsupported expression: assignment": 10,
+        "unsupported expression: augmented_assignment": 720,
+        "unsupported expression: await": 10,
+        "unsupported expression: binary_operator": 1045,
+        "unsupported expression: boolean_operator": 910,
+        "unsupported expression: comment": 284,
+        "unsupported expression: comparison_operator": 174,
+        "unsupported expression: concatenated_string": 1061,
+        "unsupported expression: conditional_expression": 477,
+        "unsupported expression: decorated_definition": 56,
+        "unsupported expression: delete_statement": 40,
+        "unsupported expression: depth or missing operand": 6,
+        "unsupported expression: dictionary_comprehension": 61,
+        "unsupported expression: dictionary_splat": 356,
+        "unsupported expression: float": 23,
+        "unsupported expression: for_in_clause": 181,
+        "unsupported expression: generator_expression": 39,
+        "unsupported expression: global_statement": 7,
+        "unsupported expression: if_clause": 39,
+        "unsupported expression: lambda": 98,
+        "unsupported expression: list_comprehension": 391,
+        "unsupported expression: list_splat": 130,
+        "unsupported expression: none": 1137,
+        "unsupported expression: not_operator": 19,
+        "unsupported expression: pass": 141,
+        "unsupported expression: pass_statement": 15,
+        "unsupported expression: raise_statement": 192,
+        "unsupported expression: return": 2,
+        "unsupported expression: sequence_expression": 1,
+        "unsupported expression: set": 11,
+        "unsupported expression: set_comprehension": 43,
+        "unsupported expression: slice": 56,
+        "unsupported expression: unary_operator": 85,
+        "unsupported expression: with_statement": 1284,
+        "unsupported expression: yield": 170
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "220d87c7cd75eadb0d33f7638d53abc63d9cdb73cf9e913643419af48191f89f",
+      "strict_exit": 2
+    },
+    "axios": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "duration_seconds": 4.155,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-238014363a5246b4ab73f7e95c495884",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 24a55c4cbe706d83d10ce124a5c20e9de0fbc99d5fca0361e9f80417c2672838",
+            "duration_seconds": 7.543,
+            "execution_status": "COMPLETED",
+            "exit_code": 1,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-0ce8cd8446ec4d7eb4a76a73a7b35649",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 73093135962425ea65af324aa8fc0662177b062e2bf5f6cf7a1363fcf4e44300",
+            "duration_seconds": 0.188,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [
+              {
+                "name": "Pinned-Dependencies",
+                "reason": "dependency not pinned by hash detected -- score normalized to 6",
+                "reason_sha256": "284237a37231dd5ffb37a3d456d25e68a4bcf06ff256696a326f7595498e082c",
+                "score": 6,
+                "status": "FINDINGS"
+              }
+            ],
+            "name": "scorecard",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-06a5f3a19c5f44bab187195931c6c9eb",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 7813aa4b841521d59ce7818608ddfc3d0dd1e8cb05a9cb0b57904355cd4b2150",
+            "duration_seconds": 1.116,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-1e82f6ed41324d9ea894441749d0ccf5",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 0ed0a09491e90b7f8c8f1be8b331dbcbb52fa0975a141ac19d8f948e4a1e80df",
+            "duration_seconds": 0.622,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-7476c0e49d3e42e49a2a21aec602faa9",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 42e9413ad14f61e975c472b72269a2d1712400a6a8ae00f6b9cd71ac18017537",
+            "duration_seconds": 0.22,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-39c060299fe14aa8949e83303ab33099",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "FINDINGS",
+        "CodeQL SARIF import": "FINDINGS",
+        "gitleaks": "PASS",
+        "osv-scanner": "FINDINGS",
+        "rules": "FINDINGS",
+        "scorecard": "FINDINGS",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "FINDINGS"
+      },
+      "commit": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 8,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 8,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 66,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 2,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 518,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 96.6,
+          "skipped": 18,
+          "status": "PARTIAL",
+          "total": 536,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 287,
+          "failed": 0,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 287,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 65,
+          "status": "NOT_ANALYZED",
+          "total": 65,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 898,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 898,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 316,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 61.0,
+          "skipped": 202,
+          "status": "PARTIAL",
+          "total": 518,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 2032,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 65,
+      "gaps": [
+        {
+          "files": 18,
+          "finding_class": "Coverage Gap",
+          "source": "acquisition"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 898,
+        "ir_cache_hits": 83,
+        "ir_candidates": 898,
+        "ir_eligible": 287,
+        "ir_failed": 0,
+        "ir_functions": 898,
+        "ir_parsed": 287,
+        "python_ast_files": 0,
+        "python_eligible": 0,
+        "rule_files": 316,
+        "skipped": 18,
+        "text_bytes": 4049368,
+        "text_files": 518,
+        "tree_cache_hits": 487
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "ir_limits": {
+        "complex control flow": 237,
+        "unsupported expression: ambient_declaration": 5,
+        "unsupported expression: arrow_function": 697,
+        "unsupported expression: assignment_expression": 8,
+        "unsupported expression: augmented_assignment_expression": 1,
+        "unsupported expression: comment": 28,
+        "unsupported expression: depth or missing operand": 60,
+        "unsupported expression: for_in_statement": 8,
+        "unsupported expression: function_expression": 63,
+        "unsupported expression: generator_function": 4,
+        "unsupported expression: import": 3,
+        "unsupported expression: interface_declaration": 12,
+        "unsupported expression: meta_property": 8,
+        "unsupported expression: method_definition": 51,
+        "unsupported expression: non_null_expression": 7,
+        "unsupported expression: null": 119,
+        "unsupported expression: number": 361,
+        "unsupported expression: regex": 43,
+        "unsupported expression: spread_element": 19,
+        "unsupported expression: string_fragment": 29,
+        "unsupported expression: super": 18,
+        "unsupported expression: ternary_expression": 115,
+        "unsupported expression: this": 114,
+        "unsupported expression: type_alias_declaration": 5,
+        "unsupported expression: undefined": 15,
+        "unsupported expression: update_expression": 1,
+        "unsupported expression: yield_expression": 1
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "0a7a32c2c8a03c7763137126f7a6641ff332d257723dc81bc7da168757e31fc5",
+      "strict_exit": 2
+    },
+    "esbuild": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "duration_seconds": 8.927,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-7ba912d74983449497787ed3a0996ccf",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 af4fba8b24e4592758a1d8853f75cfea775b71425fe1d84c3a13b8076de302ee",
+            "duration_seconds": 6.635,
+            "execution_status": "COMPLETED",
+            "exit_code": 1,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-4c55c72889d34530a7f33a9b071b63da",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 5949061cb8db4bf2d86484b20de9aa144b74be2b69b45591c3e4980bf6206e03",
+            "duration_seconds": 0.162,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [
+              {
+                "name": "Pinned-Dependencies",
+                "reason": "dependency not pinned by hash detected -- score normalized to 8",
+                "reason_sha256": "88495dca623c662a1d0a6dc5ffe5f370fce75c913d12d01d560d325ba0bc1832",
+                "score": 8,
+                "status": "FINDINGS"
+              }
+            ],
+            "name": "scorecard",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-77b320b7f4cf4a48ba18a6fb8bdca97c",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 38c53f6d8c0cdaf267b3baf745f10865b5fe556f252f53bbd4a03672ea440ca8",
+            "duration_seconds": 1.063,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-ce069cf1b5114db28b486472d77cce31",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 e1d576bf12a662f0aa4c65c40a17f5dd1b507e7c1cb3cedd2f91fa4c1ab65300",
+            "duration_seconds": 0.643,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-66873e8bd01f468d8c929e5bf009a939",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 b6ace364d80f9e9b62f2fe9594f22b3b8ff1457863b57b52a41609d7faf90751",
+            "duration_seconds": 0.181,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-fca759743fe44c59a20d29f0129dc43f",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "FINDINGS",
+        "CodeQL SARIF import": "FINDINGS",
+        "gitleaks": "PASS",
+        "osv-scanner": "FINDINGS",
+        "rules": "FINDINGS",
+        "scorecard": "FINDINGS",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "FINDINGS"
+      },
+      "commit": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 25,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 4,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 4,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 5331,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 2,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 344,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 98.3,
+          "skipped": 6,
+          "status": "PARTIAL",
+          "total": 350,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 191,
+          "failed": 1,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 96.5,
+          "skipped": 6,
+          "status": "PARTIAL",
+          "total": 198,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 147,
+          "status": "NOT_ANALYZED",
+          "total": 147,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 2908,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 99.8,
+          "skipped": 5,
+          "status": "PARTIAL",
+          "total": 2913,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 258,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 75.0,
+          "skipped": 86,
+          "status": "PARTIAL",
+          "total": 344,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 7996,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 147,
+      "gaps": [
+        {
+          "files": 6,
+          "finding_class": "Coverage Gap",
+          "source": "acquisition"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 2908,
+        "ir_cache_hits": 8244,
+        "ir_candidates": 2908,
+        "ir_eligible": 198,
+        "ir_failed": 1,
+        "ir_functions": 2913,
+        "ir_parsed": 191,
+        "python_ast_files": 0,
+        "python_eligible": 0,
+        "rule_files": 258,
+        "skipped": 6,
+        "text_bytes": 9299400,
+        "text_files": 344,
+        "tree_cache_hits": 2754
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 5
+      },
+      "ir_index_gaps": {
+        "file_size": 6,
+        "syntax_error": 1
+      },
+      "ir_limits": {
+        "Unknown call target": 1,
+        "branch budget": 19,
+        "complex control flow": 1784,
+        "parse budget": 6,
+        "unsupported expression: ambient_declaration": 9,
+        "unsupported expression: arrow_function": 257,
+        "unsupported expression: assignment_expression": 5,
+        "unsupported expression: augmented_assignment_expression": 8,
+        "unsupported expression: channel_type": 4,
+        "unsupported expression: comment": 185,
+        "unsupported expression: const_declaration": 10,
+        "unsupported expression: defer_statement": 35,
+        "unsupported expression: depth or missing operand": 284,
+        "unsupported expression: enum_declaration": 3,
+        "unsupported expression: escape_sequence": 144,
+        "unsupported expression: expression_switch_statement": 133,
+        "unsupported expression: float_literal": 239,
+        "unsupported expression: for_in_statement": 64,
+        "unsupported expression: func_literal": 3113,
+        "unsupported expression: go_statement": 3,
+        "unsupported expression: hash_bang_line": 1,
+        "unsupported expression: import": 2,
+        "unsupported expression: inc_statement": 3,
+        "unsupported expression: interface_declaration": 6,
+        "unsupported expression: labeled_statement": 20,
+        "unsupported expression: map_type": 87,
+        "unsupported expression: method_definition": 195,
+        "unsupported expression: non_null_expression": 3,
+        "unsupported expression: null": 30,
+        "unsupported expression: number": 324,
+        "unsupported expression: optional_chain": 1,
+        "unsupported expression: regex": 11,
+        "unsupported expression: rune_literal": 96,
+        "unsupported expression: send_statement": 8,
+        "unsupported expression: sequence_expression": 4,
+        "unsupported expression: slice_type": 59,
+        "unsupported expression: spread_element": 20,
+        "unsupported expression: string_fragment": 599,
+        "unsupported expression: ternary_expression": 60,
+        "unsupported expression: this": 14,
+        "unsupported expression: throw_statement": 23,
+        "unsupported expression: type_alias_declaration": 6,
+        "unsupported expression: type_assertion_expression": 51,
+        "unsupported expression: type_declaration": 4,
+        "unsupported expression: type_instantiation_expression": 2,
+        "unsupported expression: type_switch_statement": 51,
+        "unsupported expression: undefined": 1,
+        "unsupported expression: update_expression": 8,
+        "unsupported expression: variadic_argument": 27
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "94da57ad0bf2f32f8eb2fe80dd577c35076e2442e6307c98514b4079494373f7",
+      "strict_exit": 2
+    },
+    "event-stream": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "duration_seconds": 0.15,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-6b2e7968c8b54bb6920556c61636ffa5",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 4f4eeb9755d65040dd17c95715228b1475a3efb8e0e2f0e169b823df882663f9",
+            "duration_seconds": 5.611,
+            "execution_status": "COMPLETED",
+            "exit_code": 1,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-3e148597688c49b9a7fe37633d7f390a",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 38f3bd9b3fd4ec88782f2aae9eb82604da63954bf1b18f56871cf2e5a5a10b1c",
+            "duration_seconds": 0.128,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [
+              {
+                "name": "Pinned-Dependencies",
+                "reason": "no dependencies found",
+                "reason_sha256": "91aa0d76d1808af4528d56cbe116a76bab06b4e8f9b5e671dd81be5ab8d437e8",
+                "score": -1,
+                "status": "NOT_APPLICABLE"
+              }
+            ],
+            "name": "scorecard",
+            "outcome": "SKIPPED",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "SKIPPED",
+            "suggested_remediation": "",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-16f58bbd1ec34142b2c513bc7a0a327d",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 57e050c9462305ce5a25bfa21a6b059e1e140867be36b2a17e05179467a3aa7f",
+            "duration_seconds": 1.227,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-1ea9fa8635564db289a962258594c59e",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 e9d26411cdb32dcf5b49f4128a2139dd89875ed5d6c2f266740e7602720a80fe",
+            "duration_seconds": 0.579,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-a7f2d0b21c1d4b6198dc95682f4667c9",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 75121513a06743a63a9d3c937753b440ee2e10d39c22a086cd4643a88ece16be",
+            "duration_seconds": 0.161,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-649eae48721b479f8b2856b6acce1ec2",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "PASS",
+        "CodeQL SARIF import": "PASS",
+        "gitleaks": "PASS",
+        "osv-scanner": "FINDINGS",
+        "rules": "FINDINGS",
+        "scorecard": "SKIPPED",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "FINDINGS"
+      },
+      "commit": "5999958dfc1b0a80e6caeac4cdc76b3b828bdfe2",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": 0,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 2,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 26,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 26,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 19,
+          "failed": 0,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 19,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 20,
+          "status": "NOT_ANALYZED",
+          "total": 20,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 24,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 24,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 22,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 84.6,
+          "skipped": 4,
+          "status": "PARTIAL",
+          "total": 26,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 77,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 20,
+      "gaps": [
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "COMPLETED",
+          "scanner": "scorecard"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 24,
+        "ir_cache_hits": 0,
+        "ir_candidates": 24,
+        "ir_eligible": 19,
+        "ir_failed": 0,
+        "ir_functions": 24,
+        "ir_parsed": 19,
+        "python_ast_files": 0,
+        "python_eligible": 0,
+        "rule_files": 22,
+        "skipped": 0,
+        "text_bytes": 66189,
+        "text_files": 26,
+        "tree_cache_hits": 2
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "ir_limits": {
+        "complex control flow": 1,
+        "unsupported expression: assignment_expression": 3,
+        "unsupported expression: comment": 4,
+        "unsupported expression: function_expression": 63,
+        "unsupported expression: null": 4,
+        "unsupported expression: ternary_expression": 2
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "3ae2c2342429f99acf457063d56fd86ce73f9553c2e8c4cd69cb1f7dcb736db6",
+      "strict_exit": 2
+    },
+    "keyring": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "duration_seconds": 0.265,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-3bf00760e49e48de8a312481169d5bd9",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "No package versions extracted from the offline source projection. Dependency coverage unavailable.",
+            "duration_seconds": 0.152,
+            "execution_status": "NO_PACKAGES_FOUND",
+            "exit_code": 128,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "SKIPPED",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "SKIPPED",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-f958a3bc4f7e44bca208536d55c26a9c",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 ba3bb984baa6ecf21f30f3f9ad5f8956c0b4cd51958e5dd97b9512c38d0aeb84",
+            "duration_seconds": 0.153,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [
+              {
+                "name": "Pinned-Dependencies",
+                "reason": "dependency not pinned by hash detected -- score normalized to 0",
+                "reason_sha256": "3d96bfc8b94465841d0d4536a9852cf6cf901f44be4d202a617b65e154990391",
+                "score": 0,
+                "status": "FINDINGS"
+              }
+            ],
+            "name": "scorecard",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-d8bc5357968f47a69a9bebb1a47cb92b",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 4fb366e349b47c0eb9af2611d5866544cc830bba46bdf218090225143eef872b",
+            "duration_seconds": 1.093,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-a5967b306b44401cb8bc974f10e88f0d",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 8456c89ae3c082b10ad7d272ebc0b5d806c55cdf046b5034873e1b5428ba1fb3",
+            "duration_seconds": 0.614,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-406b017ee5834241bb6eb8ee654f4ffe",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "No manifest targets reported. JSON SHA256 321e86ede9d25ebad6d0dedc095e481c495329b2ef33d5094ebfc502fa1c1eb2",
+            "duration_seconds": 0.153,
+            "execution_status": "NO_MANIFEST_TARGETS",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "SKIPPED",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "SKIPPED",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-bdf3b7e017944308a4f80d15c8a5ae95",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "NOT_APPLICABLE",
+        "dependency vulnerability database": "SKIPPED",
+        "gitleaks": "PASS",
+        "osv-scanner": "SKIPPED",
+        "rules": "FINDINGS",
+        "scorecard": "FINDINGS",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "SKIPPED"
+      },
+      "commit": "99f7ed9850aef2296352234a9ae6298129f350f9",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 2,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 2,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 43,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 0.0,
+          "skipped": 2,
+          "status": "NOT_ANALYZED",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 69,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 98.6,
+          "skipped": 1,
+          "status": "PARTIAL",
+          "total": 70,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 43,
+          "failed": 0,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 43,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 2,
+          "status": "NOT_ANALYZED",
+          "total": 2,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 221,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 221,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 53,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 76.8,
+          "skipped": 16,
+          "status": "PARTIAL",
+          "total": 69,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 263,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 2,
+      "gaps": [
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "NO_PACKAGES_FOUND",
+          "scanner": "osv-scanner"
+        },
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "NO_MANIFEST_TARGETS",
+          "scanner": "trivy"
+        },
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "No usable vulnerability database result; dependency coverage incomplete",
+          "scanner": "dependency vulnerability database"
+        },
+        {
+          "files": 1,
+          "finding_class": "Coverage Gap",
+          "source": "acquisition"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 221,
+        "ir_cache_hits": 45,
+        "ir_candidates": 221,
+        "ir_eligible": 43,
+        "ir_failed": 0,
+        "ir_functions": 221,
+        "ir_parsed": 43,
+        "python_ast_files": 43,
+        "python_eligible": 43,
+        "rule_files": 53,
+        "skipped": 1,
+        "text_bytes": 167381,
+        "text_files": 69,
+        "tree_cache_hits": 171
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "ir_limits": {
+        "Unknown call target": 1,
+        "complex control flow": 72,
+        "unsupported expression: assert_statement": 49,
+        "unsupported expression: assignment": 2,
+        "unsupported expression: binary_operator": 17,
+        "unsupported expression: boolean_operator": 12,
+        "unsupported expression: comparison_operator": 2,
+        "unsupported expression: concatenated_string": 3,
+        "unsupported expression: conditional_expression": 5,
+        "unsupported expression: decorated_definition": 3,
+        "unsupported expression: dictionary_splat": 3,
+        "unsupported expression: for_in_clause": 28,
+        "unsupported expression: generator_expression": 1,
+        "unsupported expression: global_statement": 3,
+        "unsupported expression: lambda": 7,
+        "unsupported expression: list_splat": 10,
+        "unsupported expression: none": 19,
+        "unsupported expression: not_operator": 2,
+        "unsupported expression: pass": 1,
+        "unsupported expression: raise_statement": 8,
+        "unsupported expression: unary_operator": 2,
+        "unsupported expression: with_statement": 14
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "30f4aa6e2ce592255a4bae548069f4054bb3f996eed20eb8b93e36a34a206dcb",
+      "strict_exit": 2
+    },
+    "paramiko": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 1bc48a915cb21962c6f44a29dc3ef3154a4dfaf3bd1f9bfdea8d36050a9f4c1e",
+            "duration_seconds": 0.987,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-ac5c798de27d49a3874c1a3927794339",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "No package versions extracted from the offline source projection. Dependency coverage unavailable.",
+            "duration_seconds": 0.156,
+            "execution_status": "NO_PACKAGES_FOUND",
+            "exit_code": 128,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "SKIPPED",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "SKIPPED",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-b44564aade05427da2e13d2790b5baa2",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 7c3c70c7809ce10e81762c52b383fd46960b8186916c571305f639dfd96dbfa9",
+            "duration_seconds": 8.572,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [
+              {
+                "name": "Pinned-Dependencies",
+                "reason": "dependency not pinned by hash detected -- score normalized to 0",
+                "reason_sha256": "3d96bfc8b94465841d0d4536a9852cf6cf901f44be4d202a617b65e154990391",
+                "score": 0,
+                "status": "FINDINGS"
+              }
+            ],
+            "name": "scorecard",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-128209bab5944992aa08e1931aaff8fe",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 8067268c1d485a33234fabbabdf9b3c2d66b2975e9cba3ca7152b38ab2d52f72",
+            "duration_seconds": 1.238,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-5d1c5a12f3b74da98abf4926238bf56f",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 ea4b9f2270f4efcd380c587d3cdbc1e0b71da3c1ce8b5942d2b94c995874a0e3",
+            "duration_seconds": 0.614,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-7d85089b0b294322abf577fbb4ed368c",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "No manifest targets reported. JSON SHA256 13628cc829a0df16d55e5989c2a0412ffca88a62dcb256f4e79029e79d9200e1",
+            "duration_seconds": 0.153,
+            "execution_status": "NO_MANIFEST_TARGETS",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "SKIPPED",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "SKIPPED",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-30ed89db2fc94d9383c88f21f4632ea8",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "NOT_APPLICABLE",
+        "dependency vulnerability database": "SKIPPED",
+        "gitleaks": "FINDINGS",
+        "osv-scanner": "SKIPPED",
+        "rules": "FINDINGS",
+        "scorecard": "FINDINGS",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "SKIPPED"
+      },
+      "commit": "e93073265bd7d3347ccf9f04fc1d37708edf5ea2",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": 0,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 186,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 0.0,
+          "skipped": 2,
+          "status": "NOT_ANALYZED",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 172,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 87.8,
+          "skipped": 24,
+          "status": "PARTIAL",
+          "total": 196,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 70,
+          "failed": 0,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 70,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 4,
+          "status": "NOT_ANALYZED",
+          "total": 4,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 1407,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1407,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 81,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 47.1,
+          "skipped": 91,
+          "status": "PARTIAL",
+          "total": 172,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 3,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 1632,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 4,
+      "gaps": [
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "NO_PACKAGES_FOUND",
+          "scanner": "osv-scanner"
+        },
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "NO_MANIFEST_TARGETS",
+          "scanner": "trivy"
+        },
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "SKIPPED",
+          "reason": "No usable vulnerability database result; dependency coverage incomplete",
+          "scanner": "dependency vulnerability database"
+        },
+        {
+          "files": 24,
+          "finding_class": "Coverage Gap",
+          "source": "acquisition"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 1407,
+        "ir_cache_hits": 226,
+        "ir_candidates": 1407,
+        "ir_eligible": 70,
+        "ir_failed": 0,
+        "ir_functions": 1407,
+        "ir_parsed": 70,
+        "python_ast_files": 70,
+        "python_eligible": 70,
+        "rule_files": 81,
+        "skipped": 24,
+        "text_bytes": 1200825,
+        "text_files": 172,
+        "tree_cache_hits": 1317
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 0
+      },
+      "ir_index_gaps": {},
+      "ir_limits": {
+        "Unknown call target": 5,
+        "complex control flow": 563,
+        "unsupported expression: assert_statement": 325,
+        "unsupported expression: assignment": 2,
+        "unsupported expression: augmented_assignment": 11,
+        "unsupported expression: binary_operator": 199,
+        "unsupported expression: boolean_operator": 7,
+        "unsupported expression: comment": 32,
+        "unsupported expression: comparison_operator": 23,
+        "unsupported expression: conditional_expression": 83,
+        "unsupported expression: decorated_definition": 1,
+        "unsupported expression: delete_statement": 2,
+        "unsupported expression: depth or missing operand": 2,
+        "unsupported expression: dictionary_splat": 18,
+        "unsupported expression: float": 37,
+        "unsupported expression: for_in_clause": 5,
+        "unsupported expression: global_statement": 2,
+        "unsupported expression: if_clause": 2,
+        "unsupported expression: lambda": 1,
+        "unsupported expression: list_comprehension": 16,
+        "unsupported expression: list_splat": 15,
+        "unsupported expression: none": 119,
+        "unsupported expression: not_operator": 14,
+        "unsupported expression: pass": 8,
+        "unsupported expression: pass_statement": 6,
+        "unsupported expression: raise_statement": 8,
+        "unsupported expression: set": 2,
+        "unsupported expression: slice": 3,
+        "unsupported expression: unary_operator": 8,
+        "unsupported expression: with_statement": 116,
+        "unsupported expression: yield": 2
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "07b86284dd8dfa5943632d18d2d559a7bd1e2be75b6ef4e5ca0a7faf2de1c4e8",
+      "strict_exit": 2
+    },
+    "rclone": {
+      "attempts": {
+        "gitleaks": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 6e3aa0295d5df0b111db8f650b9fcf1082e96208ba527f733c3c71180560ed5f",
+            "duration_seconds": 18.614,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "gitleaks",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-ea3604a43c934c53999d3b624204f914",
+          "parallelism": 1,
+          "timeout_seconds": 180
+        },
+        "osv-scanner": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 06edce1e7b63df761de733b8547de598040e6139b016007568da265c738ef965",
+            "duration_seconds": 2.077,
+            "execution_status": "COMPLETED",
+            "exit_code": 1,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "osv-scanner",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-45c7e6c9b3164fefae48ab5a9b78b5a0",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "scorecard": {
+          "attempt": 1,
+          "check": {
+            "detail": "TIMEOUT",
+            "duration_seconds": 45.01,
+            "execution_status": "FAILED",
+            "exit_code": null,
+            "failure_kind": "TIMEOUT",
+            "failure_reason": "TIMEOUT",
+            "individual_checks": [],
+            "name": "scorecard",
+            "outcome": "TIMEOUT",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FAILED",
+            "suggested_remediation": "Review the scanner time budget.",
+            "version": "ghcr.io/ossf/scorecard@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-5d823e9556fa4ee7a249f9c9fba62732",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "semgrep": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 89167574596891429afb6b73c0760018b7f2cac15ce5ea1514e54aaac297bd77",
+            "duration_seconds": 1.326,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "semgrep",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-19c65655fc134c4c89c1dd91fb824360",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "syft": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 970518f6f8075c97a8157c46c1eda24950fc53da22fbeb88a161749f23392de6",
+            "duration_seconds": 0.707,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "syft",
+            "outcome": "PASS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "PASS",
+            "suggested_remediation": "",
+            "version": "docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-e3c34ebbd0574400b4f5850c8bb57bbc",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        },
+        "trivy": {
+          "attempt": 1,
+          "check": {
+            "detail": "JSON SHA256 98d27b6ed1abe266aba47e2ac8c820317c23167f8a53140dfdf0d1bfddfce957",
+            "duration_seconds": 0.212,
+            "execution_status": "COMPLETED",
+            "exit_code": 0,
+            "failure_kind": null,
+            "failure_reason": null,
+            "individual_checks": [],
+            "name": "trivy",
+            "outcome": "FINDINGS",
+            "rejected_records": 0,
+            "sanitized_stderr": "",
+            "status": "FINDINGS",
+            "suggested_remediation": "",
+            "version": "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          },
+          "cleanup_exit_code": 0,
+          "container": "repoaudit-216d9aee040b42058bde1b1c6573edc3",
+          "parallelism": 1,
+          "timeout_seconds": 45
+        }
+      },
+      "check_statuses": {
+        "CodeQL": "PASS",
+        "CodeQL SARIF import": "PASS",
+        "gitleaks": "FINDINGS",
+        "osv-scanner": "FINDINGS",
+        "rules": "FINDINGS",
+        "scorecard": "TIMEOUT",
+        "semantic": "SKIPPED",
+        "semgrep": "PASS",
+        "syft": "PASS",
+        "trivy": "FINDINGS"
+      },
+      "commit": "d281d507e24271e62fead16024de25dff6bfc945",
+      "coverage": {
+        "acquisition": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Only the selected snapshot.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 1,
+          "unit": "snapshots",
+          "unsupported": null
+        },
+        "budget_exhaustion": {
+          "analyzed": 1,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "analysis budget events",
+          "unsupported": null
+        },
+        "build_pipeline": {
+          "analyzed": 5,
+          "failed": 0,
+          "limitation": "Static rules only.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 5,
+          "unit": "workflow files",
+          "unsupported": null
+        },
+        "call_target_resolution": {
+          "analyzed": 9466,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "resolved internal call sites",
+          "unsupported": null
+        },
+        "dependency_audit": {
+          "analyzed": 2,
+          "failed": 0,
+          "limitation": "Tool completion does not establish coverage of every dependency.",
+          "percentage": 100.0,
+          "skipped": 0,
+          "status": "COMPLETE",
+          "total": 2,
+          "unit": "dependency adapters",
+          "unsupported": null
+        },
+        "inventory": {
+          "analyzed": 2756,
+          "failed": 0,
+          "limitation": "Skipped entries may represent entire directories.",
+          "percentage": 96.5,
+          "skipped": 99,
+          "status": "PARTIAL",
+          "total": 2855,
+          "unit": "inventory entries",
+          "unsupported": null
+        },
+        "language_parser": {
+          "analyzed": 1244,
+          "failed": 10,
+          "limitation": "Only supported grammar families at this level.",
+          "percentage": 99.2,
+          "skipped": 0,
+          "status": "PARTIAL",
+          "total": 1254,
+          "unit": "eligible source files",
+          "unsupported": null
+        },
+        "release_integrity": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "artifacts",
+          "unsupported": null
+        },
+        "runtime_analysis": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Not performed in a source scan.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "NOT_ANALYZED",
+          "total": null,
+          "unit": "executions",
+          "unsupported": null
+        },
+        "semantic_review": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
+          "percentage": 0.0,
+          "skipped": 62,
+          "status": "NOT_ANALYZED",
+          "total": 62,
+          "unit": "candidate findings",
+          "unsupported": null
+        },
+        "sensitive_data_flow": {
+          "analyzed": 12872,
+          "failed": 0,
+          "limitation": "Entry bodies visited. Barriers and budgets truncate paths. Python flow is separate.",
+          "percentage": 97.8,
+          "skipped": 295,
+          "status": "PARTIAL",
+          "total": 13167,
+          "unit": "indexed IR functions",
+          "unsupported": null
+        },
+        "source_to_sink_resolution": {
+          "analyzed": 0,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "observed IR source/sink pairs",
+          "unsupported": null
+        },
+        "static_rules": {
+          "analyzed": 1458,
+          "failed": 0,
+          "limitation": "First match per applicable rule per file.",
+          "percentage": 52.9,
+          "skipped": 1298,
+          "status": "PARTIAL",
+          "total": 2756,
+          "unit": "text files",
+          "unsupported": null
+        },
+        "unresolved_calls": {
+          "analyzed": 6,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unresolved security-relevant call sites",
+          "unsupported": null
+        },
+        "unsupported_constructs": {
+          "analyzed": 34077,
+          "failed": 0,
+          "limitation": "Observed count. Total population and runtime reachability are unknown.",
+          "percentage": null,
+          "skipped": 0,
+          "status": "OBSERVED",
+          "total": null,
+          "unit": "unsupported construct observations",
+          "unsupported": null
+        }
+      },
+      "findings": 62,
+      "gaps": [
+        {
+          "finding_class": "Coverage Gap",
+          "outcome": "TIMEOUT",
+          "reason": "TIMEOUT",
+          "scanner": "scorecard"
+        },
+        {
+          "files": 99,
+          "finding_class": "Coverage Gap",
+          "source": "acquisition"
+        }
+      ],
+      "inventory": {
+        "ir_analyzed": 12872,
+        "ir_cache_hits": 18851,
+        "ir_candidates": 12872,
+        "ir_eligible": 1254,
+        "ir_failed": 10,
+        "ir_functions": 13167,
+        "ir_parsed": 1244,
+        "python_ast_files": 15,
+        "python_eligible": 15,
+        "rule_files": 1458,
+        "skipped": 99,
+        "text_bytes": 15960100,
+        "text_files": 2756,
+        "tree_cache_hits": 12319
+      },
+      "ir_entry_gaps": {
+        "invalid_unit": 295
+      },
+      "ir_index_gaps": {
+        "syntax_error": 10
+      },
+      "ir_limits": {
+        "Unknown call target": 6,
+        "branch budget": 1,
+        "complex control flow": 18543,
+        "cycle or depth limit": 3,
+        "unsupported expression: arrow_function": 3,
+        "unsupported expression: augmented_assignment": 2,
+        "unsupported expression: binary_operator": 2,
+        "unsupported expression: channel_type": 279,
+        "unsupported expression: comment": 354,
+        "unsupported expression: comparison_operator": 1,
+        "unsupported expression: conditional_expression": 1,
+        "unsupported expression: const_declaration": 466,
+        "unsupported expression: dec_statement": 6,
+        "unsupported expression: defer_statement": 1946,
+        "unsupported expression: depth or missing operand": 2852,
+        "unsupported expression: expression_switch_statement": 238,
+        "unsupported expression: float_literal": 65,
+        "unsupported expression: for_in_clause": 7,
+        "unsupported expression: func_literal": 3531,
+        "unsupported expression: function_expression": 2,
+        "unsupported expression: go_statement": 113,
+        "unsupported expression: if_clause": 6,
+        "unsupported expression: inc_statement": 9,
+        "unsupported expression: labeled_statement": 17,
+        "unsupported expression: list_comprehension": 2,
+        "unsupported expression: map_type": 451,
+        "unsupported expression: none": 5,
+        "unsupported expression: not_operator": 3,
+        "unsupported expression: qualified_type": 1852,
+        "unsupported expression: raise_statement": 2,
+        "unsupported expression: rune_literal": 131,
+        "unsupported expression: send_statement": 34,
+        "unsupported expression: slice_type": 345,
+        "unsupported expression: type_assertion_expression": 889,
+        "unsupported expression: type_conversion_expression": 26,
+        "unsupported expression: type_declaration": 56,
+        "unsupported expression: type_switch_statement": 154,
+        "unsupported expression: var_spec_list": 333,
+        "unsupported expression: variadic_argument": 1339,
+        "unsupported expression: with_statement": 12
+      },
+      "outcome": "INCOMPLETE",
+      "raw_sha256": "aa774fe0b6f9c9ef747f9ee24e63a5419f6a682796a4e33e2ccba5894242298f",
+      "strict_exit": 2
+    }
+  },
+  "github_pr": 2
+}

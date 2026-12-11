@@ -9,6 +9,7 @@ import shutil
 import tempfile
 import time
 import uuid
+from collections.abc import Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass
 from importlib.resources import files
@@ -19,7 +20,7 @@ from urllib.parse import unquote
 from .acquisition import Snapshot, external_tool, safe_path
 from .advisories import observations
 from .analysis import evidence
-from .config import Config, PinnedBinary, private_state
+from .config import Config, PinnedBinary, ScannerName, private_state
 from .models import Category, Check, Finding, Report
 from .secret_context import classify
 
@@ -38,7 +39,7 @@ def official_config(config: Config) -> Config:
 
 @dataclass(frozen=True)
 class Adapter:
-    name: str
+    name: ScannerName
     args: tuple[str, ...]
     category: Category
     format: str
@@ -242,6 +243,7 @@ REMEDY = {
     "INVALID_OUTPUT": "Check scanner version, supported inputs and JSON protocol.",
     "NON_ZERO_EXIT": "Check the scanner prerequisites and its exit code.",
     "PERMISSION_DENIED": "Check socket and read-only projection permissions.",
+    "NO_PACKAGE_SOURCES": "Provide supported, pinned dependency inputs.",
     "UNKNOWN_ERROR": "Inspect the local scanner installation and input coverage.",
 }
 
@@ -272,6 +274,8 @@ def diagnostic(data: bytes) -> tuple[str, str]:
         for marker in markers:
             if marker in low:
                 return reason, marker.decode()
+    if b"No package sources found, --help for usage information." in data.splitlines():
+        return "NO_PACKAGE_SOURCES", "No package sources found."
     return "", "Unrecognized stderr withheld." if data else ""
 
 
@@ -279,7 +283,7 @@ class OutputLimit(ValueError):
     """The scanner exceeded its bounded stdout buffer."""
 
 
-def trivy_rows(obj: Any, files: dict[str, str]) -> tuple[dict[str, Any], int]:
+def trivy_rows(obj: Any, files: Mapping[str, str]) -> tuple[dict[str, Any], int]:
     if not isinstance(obj, dict) or obj.get("SchemaVersion") != 2:
         raise ValueError("UNSUPPORTED_SCHEMA")
     targets = obj.get("Results", [])
@@ -432,8 +436,19 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             str(policy),
         ]
 
+        receipts: dict[str, dict[str, object]] = {}
+        r.metadata["scanner_attempts"] = receipts
+
         async def run(a: Adapter) -> None:
             name = "repoaudit-" + uuid.uuid4().hex
+            timeout = c.scanner_timeouts.get(a.name, c.timeout)
+            receipt: dict[str, object] = {
+                "timeout_seconds": timeout,
+                "attempt": 1,
+                "container": name,
+                "parallelism": c.scanner_parallelism,
+            }
+            receipts[a.name] = receipt
             img = c.scanner_images[a.name]
             start = time.monotonic()
             code = None
@@ -530,7 +545,26 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     img,
                     *args,
                 ]
-                code, out = await capture(cmd, c.timeout)
+                code, out = await capture(cmd, timeout)
+                if (
+                    a.format == "osv"
+                    and code == 128
+                    and img == CATALOG[a.name]["image"]
+                    and a.name not in c.scanner_binaries
+                    and ERR.get()[0] == "NO_PACKAGE_SOURCES"
+                ):
+                    r.checks.append(
+                        Check(
+                            name=a.name,
+                            status="SKIPPED",
+                            execution_status="NO_PACKAGES_FOUND",
+                            exit_code=code,
+                            version=img,
+                            duration_seconds=round(time.monotonic() - start, 3),
+                            detail="No package versions extracted from the offline source projection. Dependency coverage unavailable.",
+                        )
+                    )
+                    return
                 if code != 0 and not (a.format == "osv" and code == 1):
                     reason = ERR.get()[0] or "NON_ZERO_EXIT"
                     raise ValueError
@@ -662,7 +696,9 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 r.checks.append(
                     Check(
                         name=a.name,
-                        execution_status="COMPLETED",
+                        execution_status="NO_MANIFEST_TARGETS"
+                        if empty_targets
+                        else "COMPLETED",
                         individual_checks=individual,
                         failure_reason="INVALID_OUTPUT" if rejected else None,
                         failure_kind="ADAPTER_PARSE_FAILED" if rejected else None,
@@ -731,8 +767,20 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 )
             finally:
                 try:
-                    await capture([*docker, "rm", "-f", name], 10)
-                except (OSError, TimeoutError, ValueError):
-                    pass
+                    cleanup, _ = await capture([*docker, "rm", "-f", name], 10)
+                    receipt["cleanup_exit_code"] = cleanup
+                except (OSError, TimeoutError, ValueError) as exc:
+                    receipt["cleanup_error"] = type(exc).__name__
+                check = next(
+                    (item for item in reversed(r.checks) if item.name == a.name), None
+                )
+                if check is not None:
+                    receipt["check"] = check.model_dump()
 
-        await asyncio.gather(*(run(a) for a in active))
+        semaphore = asyncio.Semaphore(c.scanner_parallelism)
+
+        async def limited(adapter: Adapter) -> None:
+            async with semaphore:
+                await run(adapter)
+
+        await asyncio.gather(*(limited(a) for a in active))

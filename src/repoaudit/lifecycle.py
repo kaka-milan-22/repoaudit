@@ -78,9 +78,12 @@ def inspect_lifecycle(snapshot: Snapshot, report: Report) -> None:
         if flow.sink:
             sites.setdefault(flow.sink.file, set()).add(flow.sink.line)
 
-    for manifest, text in snapshot.files.items():
+    for manifest in snapshot.files:
         path = PurePosixPath(manifest)
-        if path.name != "package.json" or len(text) > 256 << 10:
+        if path.name != "package.json":
+            continue
+        text = snapshot.files[manifest]
+        if len(text) > 256 << 10:
             continue
         try:
             data = json.loads(text)

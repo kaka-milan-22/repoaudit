@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import IO
 
-from .acquisition import MAX_FILE, MAX_FILES, SHA, Snapshot, excluded, safe_path
+from .acquisition import MAX_FILE, SHA, InventoryBudget, Snapshot, excluded, safe_path
 
 FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
@@ -78,8 +78,12 @@ def resolve(fd: int, revision: str | None) -> str:
     raise MissingRevision("local Git revision unavailable")
 
 
-def committed(fd: int, path: Path, revision: str | None) -> Snapshot:
-    snap = Snapshot(str(path), kind="local Git commit (committed files only)")
+def committed(fd: int, path: Path, revision: str | None, text_budget: int) -> Snapshot:
+    snap = Snapshot(
+        str(path),
+        kind="local Git commit (committed files only)",
+        text_budget=text_budget,
+    )
     with directory(fd, ".git") as gitfd, tempfile.TemporaryDirectory() as tmp:
         selected = resolve(gitfd, revision)
         bare = Path(tmp) / "repo.git"
@@ -146,8 +150,6 @@ def committed(fd: int, path: Path, revision: str | None) -> Snapshot:
         rows = git("ls-tree", "-r", "-l", "-z", "--full-tree", snap.commit).split(
             b"\x00"
         )
-        if len(rows) > MAX_FILES:
-            raise ValueError("Git inventory limit")
         with subprocess.Popen(
             [*cmd, "cat-file", "--batch"],
             cwd=tmp,
@@ -158,10 +160,17 @@ def committed(fd: int, path: Path, revision: str | None) -> Snapshot:
         ) as proc:
             assert proc.stdin and proc.stdout
             try:
-                for row in rows:
+                for pos, row in enumerate(rows):
                     if not row:
                         continue
-                    snap.tick()
+                    try:
+                        snap.tick()
+                    except InventoryBudget as exc:
+                        snap.metadata["inventory_gap"] = {
+                            "reason": str(exc),
+                            "remaining_entries": len(rows) - pos - 1,
+                        }
+                        break
                     header, _, raw_name = row.partition(b"\t")
                     mode, kind, oid, size = header.split()
                     name = raw_name.decode("utf8")

@@ -538,7 +538,7 @@ wheels = [
 
 [[package]]
 name = "repoaudit"
-version = "0.2.9"
+version = "0.2.10"
 source = { editable = "." }
 dependencies = [
     { name = "cvss" },

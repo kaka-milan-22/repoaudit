@@ -66,6 +66,68 @@ class Finding(BaseModel):
     scanner_evidence: list[dict[str, object]] = []
     effective_exposure: dict[str, object] = {}
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def finding_class(self) -> str:
+        for a in self.advisories:
+            record = a.provenance.get("scanner_record")
+            if isinstance(record, dict):
+                details = record.get("database_specific")
+                weaknesses = (
+                    details.get("cwe_ids") if isinstance(details, dict) else None
+                )
+                if isinstance(weaknesses, list) and "CWE-506" in weaknesses:
+                    return "Malicious Dependency"
+                if record.get("Title") == "Embedded Malicious Code":
+                    return "Malicious Dependency"
+            if any(x.startswith("MAL-") for x in (a.id, *a.aliases)):
+                return "Malicious Dependency"
+        if self.advisories or self.category == "Known Vulnerability":
+            return "Dependency Vulnerability"
+        if self.secret_classification or self.id.startswith("gitleaks/"):
+            return "Secret Exposure"
+        if self.category in {
+            "Backdoor",
+            "Credential Theft",
+            "Persistence",
+            "Data Exfiltration",
+            "Remote Code Execution",
+        }:
+            return "Malicious Behavior"
+        if self.category in {"Access Control", "Cryptography", "Supply Chain"}:
+            return "Security Misconfiguration"
+        return "UNKNOWN"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def evidence_scope(self) -> str:
+        parts = self.evidence.file.lower().split("/")
+        if any(
+            p in {"test", "tests", "__tests__", "fixtures", "testdata"} for p in parts
+        ) or parts[-1].endswith("_test.go"):
+            return "Test"
+        if any(p in {"doc", "docs", "documentation"} for p in parts) or parts[
+            -1
+        ].endswith((".md", ".rst")):
+            return "Documentation"
+        if any(
+            p in {"scripts", ".github", "build", "toolchain"} for p in parts
+        ) or parts[-1] in {"makefile", "dockerfile", "build.rs"}:
+            return "Build Toolchain"
+        scope = self.effective_exposure.get("dependency_scope")
+        if scope == ["DEVELOPMENT"] or scope == ["DEV"] or "examples" in parts:
+            return "Development"
+        if scope == ["BUILD_TIME"]:
+            return "Build Toolchain"
+        if scope == ["TEST"]:
+            return "Test"
+        if (
+            scope == ["PRODUCTION"]
+            or self.effective_exposure.get("production_inclusion") == "CONFIRMED"
+        ):
+            return "Runtime"
+        return "UNKNOWN"
+
 
 class Flow(BaseModel):
     source: Evidence
@@ -132,6 +194,15 @@ class Check(BaseModel):
     suggested_remediation: str = ""
     detail: str = ""
     version: str = "Unknown"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def outcome(self) -> str:
+        if self.failure_kind == "TIMEOUT":
+            return "TIMEOUT"
+        if self.execution_status == "NO_ELIGIBLE_SOURCE" and self.status == "SKIPPED":
+            return "NOT_APPLICABLE"
+        return "SKIPPED" if self.status == "NOT_AVAILABLE" else self.status
 
     @property
     def incomplete_execution(self) -> bool:

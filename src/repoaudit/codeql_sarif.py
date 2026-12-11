@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import stat
+from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import unquote
@@ -65,7 +66,7 @@ class Position(Evidence):
 
 
 class Run:
-    def __init__(self, data: dict[str, Any], files: dict[str, str]):
+    def __init__(self, data: dict[str, Any], files: Mapping[str, str]):
         self.shared_steps = array(data.get("threadFlowLocations", []))
         self.files = files
         self.lines: dict[str, list[str]] = {}

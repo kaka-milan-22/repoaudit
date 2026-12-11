@@ -2,7 +2,7 @@
 
 import re
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -54,7 +54,7 @@ def mod_info(source: str) -> tuple[str, dict[str, tuple[str, str]], bool]:
     return module, required, replacement
 
 
-def analyze_go(files: dict[str, str], findings: list[Finding]) -> None:
+def analyze_go(files: Mapping[str, str], findings: list[Finding]) -> None:
     from .advisories import identity
 
     targets = [
@@ -63,8 +63,8 @@ def analyze_go(files: dict[str, str], findings: list[Finding]) -> None:
     if not targets:
         return
     mods = {
-        str(PurePosixPath(n).parent): mod_info(v)
-        for n, v in files.items()
+        str(PurePosixPath(n).parent): mod_info(files[n])
+        for n in files
         if PurePosixPath(n).name == "go.mod"
     }
     # Collect only imports of advisory-relevant modules and local module edges.
@@ -72,8 +72,11 @@ def analyze_go(files: dict[str, str], findings: list[Finding]) -> None:
     imports: dict[str, list[dict[str, Any]]] = defaultdict(list)
     edges: dict[str, set[str]] = defaultdict(set)
     entries: set[str] = set()
-    for name, source in files.items():
-        if not name.endswith(".go") or len(source) > 256 << 10:
+    for name in files:
+        if not name.endswith(".go"):
+            continue
+        source = files[name]
+        if len(source) > 256 << 10:
             continue
         path = PurePosixPath(name)
         owner = next((str(p) for p in path.parents if str(p) in mods), None)

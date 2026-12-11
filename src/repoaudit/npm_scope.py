@@ -3,6 +3,7 @@
 import json
 import re
 from collections import deque
+from collections.abc import Mapping
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -24,7 +25,7 @@ def document(text: str) -> dict[str, Any]:
         return {}
 
 
-def scope(files: dict[str, str], findings: list[Finding]) -> None:
+def scope(files: Mapping[str, str], findings: list[Finding]) -> None:
     manifests: dict[str, list[Finding]] = {}
     for f in findings:
         if f.advisories and f.advisories[0].ecosystem == "npm":
@@ -33,7 +34,7 @@ def scope(files: dict[str, str], findings: list[Finding]) -> None:
         classify_lock(files, lock, hits)
 
 
-def classify_lock(files: dict[str, str], lock: str, hits: list[Finding]) -> None:
+def classify_lock(files: Mapping[str, str], lock: str, hits: list[Finding]) -> None:
     rows = document(files.get(lock, "")).get("packages", {})
     if not isinstance(rows, dict):
         rows = {}

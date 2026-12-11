@@ -142,3 +142,9 @@ SQLite 缓存与版本和配置绑定的规则命中位置，同时存储审计�
 Deep Scan 可追踪受限的布尔条件分支，并在 `metadata.npm_lifecycle` 中给出 npm script、单命令 Shell wrapper 和隐式 node-gyp 入口。命中的文件内可能包含从未调用的函数。原生 `--codeql` 在 macOS 依赖 sandbox-exec，在 Linux 依赖 `/usr/bin/bwrap` 和可用的 user namespace；沙箱或建库失败会保留覆盖缺口。[最终验收和原生 CodeQL 执行记录](docs/static-audit/final/acceptance.md)
 
 v0.2.9 已在 OrbStack 的 Ubuntu 22.04 amd64 用户空间通过原生 CodeQL 验证，使用 bubblewrap 0.6.1，要求可用的 user namespace。[Linux 执行记录](docs/v0.2.9/linux-codeql.json)
+
+### v0.2.10 工程分支
+
+本机可信配置新增 `text_budget_mib`（默认 128，范围 1–512）、`flow_seconds`（默认 75，范围 1–180）、`flow_expressions`（默认 200 万，范围 1,000–800 万）和 `scanner_parallelism`（默认 1，范围 1–6）。已接纳文本超过 8 MiB 时进入匿名临时文件，超过剩余预算的文件记入 `skipped_files`，后续小文件仍可接纳。JSON 新增 `checks[].outcome`、`finding_class`、`evidence_scope`。恶意行为结论见 `assessment.malicious_behavior`。下游应同时读取 `coverage`、`metadata.ir_entry_gaps` 和 `metadata.ir_index_gaps`，运行时可达性需要单独证据。
+
+`scan --official-scanners` 默认逐个运行 Scanner。在可信本机 TOML 中设置 `scanner_parallelism = 2` 可启用并行。默认表为 `scanner_timeouts = { gitleaks = 180 }`；显式提供的表会替换默认表，未列出的 Scanner 使用全局 `timeout`（默认 45 秒）。每项接受 1–180 的整数秒数，CLI 整体时限仍为七分钟。每次调用的脱敏回执和清理状态见 `metadata.scanner_attempts`。
