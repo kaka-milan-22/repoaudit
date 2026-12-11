@@ -12,6 +12,36 @@
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
+## 为什么使用 RepoAudit？
+
+RepoAudit 的定位是 **AI 时代的软件信任门禁（Software Trust Gate）**：在陌生代码获得本机、凭据或基础设施访问权限之前，先审计源码。
+
+它帮助你回答三个问题：
+
+- 这个项目是否可能读取并外传我的敏感数据？
+- 有没有潜在后门或可疑行为的证据？
+- 安装或运行之前，还有哪些风险和覆盖缺口需要处理？
+
+### 实际使用场景
+
+| 场景 | RepoAudit 的价值 |
+| --- | --- |
+| 下载陌生开源项目 | 检查可疑 Data Flow、外部地址、漏洞和 Supply Chain 风险 |
+| 安装 MCP Server / AI Agent | 检查敏感文件访问、命令执行能力和潜在数据外传 |
+| 自己开发项目或使用 AI 生成代码 | 检查安全回归和不安全的实现 |
+| 项目或依赖升级 | 比较不同 Revision 的 Finding 与风险指标 |
+| CI/CD | 在合并和发布前进行基于证据的安全审查，并检查覆盖是否完整 |
+
+重点保护的敏感资产包括 SSH Private Key、Kubeconfig、Cloud Credentials、GitHub Token、LLM API Key、钱包 Private Key 和本地 Vault。这些是威胁模型中的资产示例，不代表所有访问方式都能被检测到。
+
+### 推荐使用流程
+
+1. 对指定 Revision 进行本地静态扫描。
+2. 核查 Finding、源码证据、Data Flow 和 Audit Completeness；在明确授权后，可使用可选 AI Review 辅助分析。
+3. 拒绝或进一步调查尚未解决的重大风险。风险可接受时，先在隔离环境中以最小权限验证，再授予真实凭据的访问权限。
+
+RepoAudit 不构建、不安装、不测试、不启动目标项目。静态扫描无法可靠发现所有后门、混淆 Payload 或运行时下载行为，也无法仅凭源码证明 Release Binary 与源码一致。未发现显著问题不等于软件绝对安全。详见[威胁模型](docs/threat-model.md)。
+
 ## 报告预览
 
 以 AnB 的 `ec5c1c5` 为例。两个 Scanner 对同一 Go Module 给出 8 条记录，按官方 Alias 归并为 4 个 Advisory，最高 Severity 为 HIGH。源码中观察到的 Import 是 `argon2` 和 `sha3`，Advisory 涉及 `ssh` 和 `openpgp`。传递依赖是否会调用受影响代码仍为 Unknown。
