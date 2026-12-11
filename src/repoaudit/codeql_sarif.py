@@ -154,6 +154,8 @@ class Run:
                 obj(descriptor.get("defaultConfiguration", {})).get("level", "warning"),
             )
         )
+        if level not in LEVELS:
+            raise Invalid("invalid result level")
         locations = array(result.get("locations"))
         if not locations:
             raise Unmapped("no primary location")
@@ -253,12 +255,16 @@ def execution(run: dict[str, Any]) -> str:
     ]
     if any(v is False for v in flags):
         return "REPORTED_FAILURE"
-    if flags and all(v is True for v in flags):
+    if any(type(v) is not bool for v in flags):
+        raise Invalid("invalid invocation executionSuccessful")
+    if flags:
         return "REPORTED_SUCCESS"
     return "UNKNOWN"
 
 
-def import_codeql(path: Path, snapshot: Snapshot, report: Report) -> dict[str, Any]:
+def import_codeql(
+    path: Path, snapshot: Snapshot, report: Report, *, local_success: bool | None = None
+) -> dict[str, Any]:
     """Only the supplied report is opened. All source lookups use Snapshot.files."""
     receipt: dict[str, Any] = {
         "status": "FAILED",
@@ -299,7 +305,7 @@ def import_codeql(path: Path, snapshot: Snapshot, report: Report) -> dict[str, A
                 state["execution"] = execution(item)
                 if item.get("externalPropertyFileReferences"):
                     raise Invalid("external properties unsupported")
-                results = array(item.get("results"))
+                results = array(item.get("results", []))
             except Invalid as exc:
                 state["error"] = str(exc)
                 continue
@@ -394,16 +400,32 @@ def import_codeql(path: Path, snapshot: Snapshot, report: Report) -> dict[str, A
             receipt["status"] = "IMPORTED" if receipt["imported"] else "EMPTY"
     except (ValueError, OSError, RecursionError) as exc:
         receipt["error"] = str(exc) if isinstance(exc, Invalid) else type(exc).__name__
+    executions = [s["execution"] for s in receipt["runs"]]
+    failure = None
+    if local_success is False:
+        failure = "ANALYSIS_FAILED"
+    elif "REPORTED_FAILURE" in executions:
+        failure = "REPORTED_FAILURE"
+    elif receipt["status"] not in {"IMPORTED", "EMPTY"}:
+        failure = (
+            "SARIF_MISSING"
+            if receipt.get("error") == "FileNotFoundError"
+            else "INVALID_RESULT"
+        )
+    elif local_success is None and "UNKNOWN" in executions:
+        failure = "EXECUTION_UNKNOWN"
     report.checks.append(
         Check(
             name="CodeQL SARIF import",
             status="FAILED"
-            if receipt["status"] not in {"IMPORTED", "EMPTY"}
+            if failure
             else "FINDINGS"
             if receipt["imported"]
             else "PASS",
-            execution_status=", ".join(s["execution"] for s in receipt["runs"])
-            or "UNKNOWN",
+            failure_kind=failure,
+            failure_reason=receipt.get("error")
+            or next((s["error"] for s in receipt["runs"] if "error" in s), None),
+            execution_status=", ".join(executions) or "UNKNOWN",
             detail=f"{receipt['status']}: {receipt['imported']} of {receipt['records']} records imported. Execution status is producer-reported.",
         )
     )

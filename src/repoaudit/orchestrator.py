@@ -99,11 +99,7 @@ async def audit(
     elif (
         gaps
         or not r.inventory["rule_files"]
-        or any(
-            c.status == "FAILED" or (c.name == "CodeQL" and c.status == "NOT_AVAILABLE")
-            for c in r.checks
-            if c.name != "semantic"
-        )
+        or any(c.incomplete_execution for c in r.checks if c.name != "semantic")
     ):
         r.status = "INCOMPLETE"
     else:

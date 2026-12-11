@@ -46,7 +46,7 @@ repoaudit scan ./local-project --offline
 repoaudit scan https://github.com/kaka-milan-22/AnB --ref ec5c1c5864ae5f8220753824e782d3807925faf4 --level deep --format html --output anb.html
 ```
 
-支持 Terminal、JSON、Markdown、HTML 和 SARIF。每次输出请选择新路径。退出码 0 表示报告已生成，CI 还需读取评估结论与各项检查状态。用 `repoaudit history` 查看记录，用 `repoaudit diff old.json new.json` 比较两份报告。
+支持 Terminal、JSON、Markdown、HTML 和 SARIF。每次输出请选择新路径。使用 `--codeql` 或 `--codeql-sarif` 时，NO_SIGNIFICANT_FINDINGS 返回 0，HIGH_RISK 或 REVIEW_REQUIRED 返回 1，INCOMPLETE 或审计错误返回 2。Finding 触发阈值时优先返回 1，未完成的检查可从 audit_completeness 和各项 check 状态查看。其他扫描模式生成报告后返回 0。用 `repoaudit history` 查看记录，用 `repoaudit diff old.json new.json` 比较两份报告。
 
 ## 分析范围
 

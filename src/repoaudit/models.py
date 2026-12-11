@@ -133,6 +133,12 @@ class Check(BaseModel):
     detail: str = ""
     version: str = "Unknown"
 
+    @property
+    def incomplete_execution(self) -> bool:
+        return self.status == "FAILED" or (
+            self.name == "CodeQL" and self.status == "NOT_AVAILABLE"
+        )
+
 
 class Report(BaseModel):
     repository: str

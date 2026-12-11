@@ -144,7 +144,9 @@ def scan(
         False, help="Preview redacted evidence locally without contacting a model."
     ),
     codeql: bool = typer.Option(
-        False, "--codeql", help="Run the local CodeQL JS/TS bundle on snapshot source."
+        False,
+        "--codeql/--no-codeql",
+        help="Run the local CodeQL JS/TS bundle on snapshot source.",
     ),
     codeql_sarif: Annotated[
         Path | None,
@@ -230,6 +232,11 @@ def scan(
         elif not output:
             typer.echo(render(r, format.value))
         storage.record(r)
+        if codeql or codeql_sarif is not None:
+            if r.status in {"HIGH_RISK", "REVIEW_REQUIRED"}:
+                raise typer.Exit(1)
+            if r.status != "NO_SIGNIFICANT_FINDINGS":
+                raise typer.Exit(2)
     except AcquisitionError as exc:
         typer.echo(
             "Acquisition failed\n" + json.dumps(exc.record(), ensure_ascii=True),

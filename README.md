@@ -46,7 +46,7 @@ repoaudit scan ./local-project --offline
 repoaudit scan https://github.com/kaka-milan-22/AnB --ref ec5c1c5864ae5f8220753824e782d3807925faf4 --level deep --format html --output anb.html
 ```
 
-Reports support terminal, JSON, Markdown, HTML and SARIF. Choose a fresh output path for each run. Exit code 0 means a report was produced. In CI, inspect its assessment and check statuses. Use `repoaudit history` to list runs and `repoaudit diff old.json new.json` to compare two reports.
+Reports support terminal, JSON, Markdown, HTML and SARIF. Choose a fresh output path for each run. With `--codeql` or `--codeql-sarif`, scan exits 0 for NO_SIGNIFICANT_FINDINGS, 1 for HIGH_RISK or REVIEW_REQUIRED, and 2 for INCOMPLETE or an audit error. Findings take priority when a check also fails. Inspect audit_completeness and check statuses for coverage gaps. Other scan modes return 0 when a report is produced. Use `repoaudit history` to list runs and `repoaudit diff old.json new.json` to compare two reports.
 
 ## Reading the evidence
 

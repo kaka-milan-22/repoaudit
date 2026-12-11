@@ -1,5 +1,6 @@
 """Run the local CodeQL bundle on a source-only projection of the snapshot."""
 
+import asyncio
 import json
 import os
 import shutil
@@ -73,8 +74,10 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 check.exit_code = command(
                     [str(binary), "version", "--format=json"], root, timeout, output
                 )
-                if check.exit_code:
-                    check.failure_kind = "CLI_FAILED"
+                if check.exit_code != 0:
+                    check.failure_kind = (
+                        "EXECUTION_UNKNOWN" if check.exit_code is None else "CLI_FAILED"
+                    )
                     return
                 output.seek(0)
                 version = json.loads(output.read(65536))["version"]
@@ -135,10 +138,17 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 timeout,
                 subprocess.DEVNULL,
             )
-            if check.exit_code:
-                check.failure_kind = "DATABASE_CREATE_FAILED"
+            if check.exit_code != 0:
+                check.failure_kind = (
+                    "EXECUTION_UNKNOWN"
+                    if check.exit_code is None
+                    else "DATABASE_CREATE_FAILED"
+                )
                 return
             stage = "ANALYSIS"
+            if os.path.lexists(sarif):
+                check.failure_kind = "STALE_RESULT"
+                return
             check.exit_code = command(
                 [
                     str(binary),
@@ -156,26 +166,40 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                 timeout,
                 subprocess.DEVNULL,
             )
-            if check.exit_code:
-                check.failure_kind = "ANALYSIS_FAILED"
+            if check.exit_code != 0:
+                check.failure_kind = (
+                    "EXECUTION_UNKNOWN"
+                    if check.exit_code is None
+                    else "ANALYSIS_FAILED"
+                )
+                if os.path.lexists(sarif):
+                    import_codeql(sarif, snapshot, report, local_success=False)
                 return
-            receipt = import_codeql(sarif, snapshot, report)
-            if receipt["status"] not in {"IMPORTED", "EMPTY"} or any(
-                run["execution"] == "REPORTED_FAILURE" for run in receipt["runs"]
-            ):
-                check.failure_kind = "INVALID_RESULT"
+            receipt = import_codeql(sarif, snapshot, report, local_success=True)
+            imported = report.checks[-1]
+            if imported.status == "FAILED":
+                check.failure_kind = imported.failure_kind
+                check.failure_reason = imported.failure_reason
                 return
             check.status = "FINDINGS" if receipt["records"] else "PASS"
             check.execution_status = (
                 "SUCCESS" if receipt["records"] else "SUCCESS_EMPTY"
             )
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        check.failure_kind = "CANCELLED"
+        check.exit_code = None
     except (subprocess.TimeoutExpired, TimeoutError):
         check.failure_kind = "TIMEOUT"
         check.exit_code = None
-    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError):
+    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
         check.failure_kind = stage + "_FAILED"
+        check.failure_reason = type(exc).__name__
     finally:
         if check.failure_kind:
+            if check.status != "NOT_AVAILABLE":
+                check.status = "FAILED"
+            if check.exit_code in {-signal.SIGINT, -signal.SIGTERM}:
+                check.failure_kind = "CANCELLED"
             check.execution_status = stage
 
         check.duration_seconds = round(monotonic() - start, 3)

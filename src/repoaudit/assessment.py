@@ -61,7 +61,7 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
             "unresolved_tainted_or_ambiguous_call_sites",
         )
     )
-    failed = any(c.status == "FAILED" for c in r.checks if c.name != "semantic")
+    failed = any(c.incomplete_execution for c in r.checks if c.name != "semantic")
     if not inspected:
         coverage = "FAILED" if failed else "INCOMPLETE"
     elif failed or not parsed or not parsed.analyzed:
