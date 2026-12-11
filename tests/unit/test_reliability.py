@@ -136,3 +136,18 @@ def test_advisory_scope_and_malformed_optional_provenance():
     advisory.aliases.append("MAL-2026-example")
     assert finding.finding_class == "Malicious Dependency"
     assert finding.severity == "HIGH" and finding.evidence == evidence
+
+
+def test_bounded_scanner_timeouts():
+    import pytest
+    from pydantic import ValidationError
+
+    assert Config().scanner_parallelism == 1
+    assert Config().scanner_timeouts == {"gitleaks": 180}
+    assert (
+        Config(scanner_parallelism=6, scanner_timeouts={"syft": 1}).scanner_parallelism
+        == 6
+    )
+    for invalid in ({"other": 30}, {"syft": 181}, {"syft": 0}, {"syft": True}):
+        with pytest.raises(ValidationError):
+            Config(scanner_timeouts=invalid)

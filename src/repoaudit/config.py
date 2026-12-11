@@ -4,7 +4,7 @@ import stat
 import tomllib
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -57,6 +57,12 @@ class ModelPricing(PricingMetadata):
     output_usd_per_million: float = Field(gt=0, allow_inf_nan=False)
 
 
+ScannerName = Literal[
+    "gitleaks", "semgrep", "trivy", "syft", "scorecard", "osv-scanner"
+]
+ScannerSeconds = Annotated[int, Field(strict=True, ge=1, le=180)]
+
+
 class Config(PricingMetadata):
     model_config = ConfigDict(extra="forbid")
     provider: Literal["disabled", "openai", "anthropic", "compatible", "ollama"] = (
@@ -86,7 +92,8 @@ class Config(PricingMetadata):
     flow_seconds: int = Field(default=75, ge=1, le=180)
     flow_expressions: int = Field(default=2_000_000, ge=1000, le=8_000_000)
     text_budget_mib: int = Field(default=128, ge=1, le=512)
-    scanner_parallelism: int = Field(default=2, ge=1, le=6)
+    scanner_timeouts: dict[ScannerName, ScannerSeconds] = {"gitleaks": 180}
+    scanner_parallelism: int = Field(default=1, ge=1, le=6)
     scanner_images: dict[str, str] = {}
     scanner_binaries: dict[str, PinnedBinary] = {}
     disabled_scanners: list[str] = []

@@ -20,7 +20,7 @@ from urllib.parse import unquote
 from .acquisition import Snapshot, external_tool, safe_path
 from .advisories import observations
 from .analysis import evidence
-from .config import Config, PinnedBinary, private_state
+from .config import Config, PinnedBinary, ScannerName, private_state
 from .models import Category, Check, Finding, Report
 from .secret_context import classify
 
@@ -39,7 +39,7 @@ def official_config(config: Config) -> Config:
 
 @dataclass(frozen=True)
 class Adapter:
-    name: str
+    name: ScannerName
     args: tuple[str, ...]
     category: Category
     format: str
@@ -436,8 +436,19 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             str(policy),
         ]
 
+        receipts: dict[str, dict[str, object]] = {}
+        r.metadata["scanner_attempts"] = receipts
+
         async def run(a: Adapter) -> None:
             name = "repoaudit-" + uuid.uuid4().hex
+            timeout = c.scanner_timeouts.get(a.name, c.timeout)
+            receipt: dict[str, object] = {
+                "timeout_seconds": timeout,
+                "attempt": 1,
+                "container": name,
+                "parallelism": c.scanner_parallelism,
+            }
+            receipts[a.name] = receipt
             img = c.scanner_images[a.name]
             start = time.monotonic()
             code = None
@@ -534,7 +545,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     img,
                     *args,
                 ]
-                code, out = await capture(cmd, c.timeout)
+                code, out = await capture(cmd, timeout)
                 if (
                     a.format == "osv"
                     and code == 128
@@ -756,9 +767,15 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 )
             finally:
                 try:
-                    await capture([*docker, "rm", "-f", name], 10)
-                except (OSError, TimeoutError, ValueError):
-                    pass
+                    cleanup, _ = await capture([*docker, "rm", "-f", name], 10)
+                    receipt["cleanup_exit_code"] = cleanup
+                except (OSError, TimeoutError, ValueError) as exc:
+                    receipt["cleanup_error"] = type(exc).__name__
+                check = next(
+                    (item for item in reversed(r.checks) if item.name == a.name), None
+                )
+                if check is not None:
+                    receipt["check"] = check.model_dump()
 
         semaphore = asyncio.Semaphore(c.scanner_parallelism)
 
