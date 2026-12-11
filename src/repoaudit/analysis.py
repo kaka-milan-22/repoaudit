@@ -247,6 +247,13 @@ def analyze(
         # Cache offsets are hints. Missing or invalid entries cannot suppress a rule.
         previous = dict(cache.get(digest, [])) if cache is not None else {}
         for rule, pattern in rules:
+            if rule.id == "RA-LIFECYCLE":
+                from .lifecycle import hook_offset
+
+                location = hook_offset(value)
+                if location is not None:
+                    hits.append((rule, location))
+                continue
             cached_offset = previous.get(rule.id)
             match = (
                 pattern.match(value, cached_offset)
@@ -402,6 +409,7 @@ def analyze(
     if level != "quick":
         analyze_flows(s, trees, r, level == "deep")
     if level == "deep":
+        from .lifecycle import inspect_lifecycle
         from .shell_flow import inspect_upload
         from .taint import Engine
 
@@ -409,4 +417,5 @@ def analyze(
         for name, source in s.files.items():
             if name.endswith((".sh", ".bash")):
                 inspect_upload(name, source, r)
+        inspect_lifecycle(s, r)
     return r

@@ -284,6 +284,7 @@ def import_codeql(
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                 raise Invalid("regular file required")
             raw = stream.read(MAX_BYTES + 1)
+        receipt["sha256"] = hashlib.sha256(raw).hexdigest()
         if len(raw) > MAX_BYTES:
             raise Invalid("file size limit")
         receipt["sha256"] = hashlib.sha256(raw).hexdigest()

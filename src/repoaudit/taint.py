@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import base64
 import binascii
+import copy
+import re
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
@@ -66,6 +68,8 @@ class Engine:
         self.go_roots: dict[str, str] = {}
         self.go_exports: dict[tuple[str, str, str], list[Function]] = defaultdict(list)
         self.methods: dict[tuple[str, str, str], list[Function]] = defaultdict(list)
+        self.guards: tuple[Evidence, ...] = ()
+        self.store_sites: set[tuple[str, int, str]] = set()
         self.dynamic_depth = 0
         self.sink_sites: set[tuple[str, int, str]] = set()
         self.dispatch: list[dict[str, object]] = []
@@ -115,10 +119,28 @@ class Engine:
         self.sources[(f.file, e.line)] = ev
         return Value(trace=(ev,), kind=kind)
 
+    def store_access(self, f: Function, e: Expr, operation: str) -> None:
+        site = (f.file, e.line, operation)
+        if site not in self.store_sites and len(self.store_sites) < 1024:
+            self.store_sites.add(site)
+            self.r.capabilities.append(
+                Finding(
+                    id="RA-STORE-ACCESS",
+                    title=operation,
+                    category="Privacy",
+                    severity="INFO",
+                    confidence="HIGH",
+                    evidence=self.ev(f, e.line, operation),
+                    recommendation="Check the caller and any subsequent use of the returned data.",
+                )
+            )
+
     def emit(self, f: Function, e: Expr, v: Value, op: str, host: str) -> None:
         self.sink_sites.add((f.file, e.line, op))
         if not v.trace:
             return
+        if self.guards:
+            v = replace(v, trace=(*v.trace, *self.guards))
         if self.dynamic_depth:
             v = replace(v, partial=True)
         src = v.trace[0]
@@ -215,7 +237,7 @@ class Engine:
             and time.monotonic() > self.deadline
         ):
             raise TimeoutError
-        if e.op == "literal":
+        if e.op in {"literal", "bool"}:
             return Value(literal=e.name)
         if e.op == "name":
             if e.name in env:
@@ -247,10 +269,16 @@ class Engine:
                     if obj.symbol == "process.env"
                     else "Browser cookies",
                 )
+            if obj.symbol == "browser.cookie" and e.name == "value":
+                return self.step(obj, f, e.line, "cookie value")
             return obj.fields.get(e.name, Value(symbol=sym))
         if e.op == "index" and len(args) >= 2:
             if args[0].symbol in {"process.env", "os.environ"}:
                 return self.source(f, e, "Environment variable")
+            if args[0].symbol == "browser.record" and args[1].literal.isdecimal():
+                return self.step(args[0], f, e.line, "credential record field")
+            if args[0].symbol == "agent.identities" and args[1].literal.isdecimal():
+                return Value(symbol="agent.identity")
             return args[0].fields.get(args[1].literal, Value())
         if e.op == "pair":
             return Value(fields={e.name: args[0]})
@@ -258,6 +286,24 @@ class Engine:
             return Value(
                 symbol=e.name, fields={k: v for a in args for k, v in a.fields.items()}
             )
+        if e.op == "await" and args:
+            if args[0].symbol in {
+                "pending.cookie",
+                "pending.cookies",
+                "pending.keychain",
+            }:
+                kind = (
+                    "Keychain password"
+                    if args[0].symbol == "pending.keychain"
+                    else "Browser cookies"
+                )
+                return replace(
+                    self.source(f, e, kind),
+                    symbol="browser.cookie"
+                    if args[0].symbol == "pending.cookie"
+                    else "",
+                )
+            return args[0]
         if e.op == "logging":
             self.emit(f, e, combine(args), "logging", "application logger")
             return Value()
@@ -330,11 +376,93 @@ class Engine:
             == "net/http"
         ):
             return self.source(f, e, "HTTP request field")
+        if f.file.endswith(".py") and not local:
+            if sym in {"paramiko.Agent", "paramiko.agent.Agent"}:
+                return Value(symbol="ssh.agent")
+            if sym == "ssh.agent.get_keys":
+                self.store_access(f, e, "Enumerate SSH agent public identities")
+                return Value(symbol="agent.identities")
+            if sym == "agent.identity.sign_ssh_data":
+                return self.source(f, e, "SSH agent signature")
+            if sym == "subprocess.check_output" and len(e.children) > 1:
+                argv = e.children[1]
+                words = [x.name if x.op == "literal" else None for x in argv.children]
+                if (
+                    argv.op == "combine"
+                    and argv.name in {"list", "tuple"}
+                    and len(words) >= 2
+                    and words[0] in {"security", "/usr/bin/security"}
+                    and words[1] in {"find-generic-password", "find-internet-password"}
+                ):
+                    self.store_access(f, e, "Query macOS Keychain")
+                    options = iter(words[2:])
+                    for option in options:
+                        if option == "-w":
+                            break
+                        if (
+                            option
+                            not in {
+                                "-a",
+                                "-s",
+                                "-l",
+                                "-D",
+                                "-j",
+                                "-c",
+                                "-C",
+                                "-r",
+                                "-p",
+                                "-P",
+                                "-t",
+                                "-d",
+                            }
+                            or next(options, None) is None
+                        ):
+                            break
+                    else:
+                        option = None
+                    if option == "-w":
+                        return self.source(f, e, "Keychain password")
+            if sym == "sqlite3.connect" and arg.literal:
+                leaf = PurePosixPath(arg.literal).name.lower()
+                if leaf in {"cookies", "cookies.sqlite", "login data"}:
+                    self.store_access(f, e, "Open browser credential database")
+                    return Value(symbol="browser.database")
+            if sym == "browser.database.cursor":
+                return Value(symbol="browser.database")
+            if sym == "browser.database.execute" and re.fullmatch(
+                r"\s*select\s+(?:value|encrypted_value|password_value)\s+from\s+(?:cookies|moz_cookies|logins)\s*;?\s*",
+                arg.literal,
+                re.IGNORECASE,
+            ):
+                return Value(symbol="browser.rows")
+            if sym in {"browser.rows.fetchone", "browser.rows.fetchall"}:
+                return replace(
+                    self.source(f, e, "Browser credential record"),
+                    symbol="browser.record",
+                )
+            if sym == "keyring.backends.macOS.Keyring":
+                return Value(symbol="macos.keyring")
+            if sym == "macos.keyring.get_password":
+                return self.source(f, e, "Keychain password")
+        if (
+            sym
+            in {
+                "chrome.cookies.get",
+                "browser.cookies.get",
+                "chrome.cookies.getAll",
+                "browser.cookies.getAll",
+            }
+            and len(values) == 1
+        ):
+            return Value(
+                symbol="pending.cookie" if sym.endswith(".get") else "pending.cookies"
+            )
+        if sym == "keytar.getPassword":
+            return Value(symbol="pending.keychain")
         if sym in {
             "navigator.clipboard.readText",
             "localStorage.getItem",
             "chrome.storage.local.get",
-            "chrome.cookies.getAll",
             "sessionStorage.getItem",
             "keyring.get_password",
             "keyring.Entry.get_password",
@@ -414,6 +542,15 @@ class Engine:
                 return Value()
         if sym == "decoded.bytes.decode" and not values:
             return Value(literal=recv.literal)
+        if sym in {
+            "logging.debug",
+            "logging.info",
+            "logging.warning",
+            "logging.error",
+            "logging.critical",
+        }:
+            self.emit(f, e, combine(values), "logging", "application logger")
+            return Value()
         if sym == "keyring::Entry::new":
             return Value(symbol="keyring.Entry")
         if sym in {
@@ -444,6 +581,7 @@ class Engine:
         if sym in {"require"} and arg.literal in {
             "fs",
             "node:fs",
+            "keytar",
             "axios",
             "dns",
             "node:dns",
@@ -634,7 +772,59 @@ class Engine:
             else Value(symbol=f.types[i] if i < len(f.types) else "")
             for i, p in enumerate(f.params)
         }
-        for ir in self.ir(f.file, f.start, f.end):
+        branch_budget = [16]
+        return self.execute(
+            self.ir(f.file, f.start, f.end), f, env, (*stack, key), {}, branch_budget
+        )
+
+    def execute(
+        self,
+        body: list[Expr],
+        f: Function,
+        env: dict[str, Value],
+        stack: tuple[tuple[str, int], ...],
+        facts: dict[str, bool],
+        budget: list[int],
+    ) -> Value:
+        for position, ir in enumerate(body):
+            if ir.op == "branch":
+                known = {"#true": True, "#false": False}.get(
+                    ir.name, facts.get(ir.name)
+                )
+                results: list[Value] = []
+                guards = self.guards
+                for truth, branch in zip((True, False), ir.children, strict=True):
+                    if known is not None and known != truth:
+                        continue
+                    if budget[0] <= 0 or len(guards) >= 16:
+                        self.limits["branch budget"] += 1
+                        return replace(combine(results), partial=True)
+                    budget[0] -= 1
+                    self.guards = (
+                        *guards,
+                        self.ev(f, ir.line, "conditional branch " + str(truth)),
+                    )
+                    try:
+                        result = self.execute(
+                            [*branch.children, *body[position + 1 :]],
+                            f,
+                            copy.deepcopy(env),
+                            stack,
+                            {**facts, ir.name: truth},
+                            budget,
+                        )
+                        results.append(
+                            self.step(
+                                result, f, ir.line, "conditional return " + str(truth)
+                            )
+                        )
+                    finally:
+                        self.guards = guards
+                if len(results) == 1:
+                    return results[0]
+                v = combine(results)
+                return replace(v, partial=True) if v.trace else Value()
+
             if ir.op == "barrier":
                 self.limits["complex control flow"] += 1
                 if len(self.boundaries) < 100:
@@ -643,9 +833,10 @@ class Engine:
                     )
                 return Value()
             if ir.op == "kill":
+                facts.pop(ir.name, None)
                 env[ir.name] = Value()
             elif ir.op in {"assign", "return"}:
-                val = self.evaluate(ir.children[0], f, env, (*stack, key))
+                val = self.evaluate(ir.children[0], f, env, stack)
                 if ir.op == "return":
                     return val
                 if "." in ir.name:
@@ -654,9 +845,12 @@ class Engine:
                     old.fields[member] = val
                     env[obj] = old
                 else:
+                    facts.pop(ir.name, None)
+                    if ir.children[0].op == "bool":
+                        facts[ir.name] = ir.children[0].name == "true"
                     env[ir.name] = val
             else:
-                self.evaluate(ir, f, env, (*stack, key))
+                self.evaluate(ir, f, env, stack)
         return Value()
 
     def analyze(self) -> None:

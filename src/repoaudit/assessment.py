@@ -77,6 +77,16 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
             "unresolved_tainted_or_ambiguous_call_sites",
         )
     )
+    lifecycle = r.metadata.get("npm_lifecycle")
+    if (
+        r.metadata.get("npm_lifecycle_truncated")
+        or isinstance(lifecycle, list)
+        and any(
+            isinstance(row, dict) and row.get("status") in {"FILE_ABSENT", "UNRESOLVED"}
+            for row in lifecycle
+        )
+    ):
+        resolution_gaps = True
     failed = any(c.incomplete_execution for c in r.checks if c.name != "semantic")
     if not inspected:
         coverage = "FAILED" if failed else "INCOMPLETE"
