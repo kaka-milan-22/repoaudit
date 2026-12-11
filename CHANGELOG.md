@@ -1,6 +1,8 @@
 # Release notes
 
-## v0.2.10 (unreleased)
+## v0.2.10
+
+RepoAudit enters maintenance mode with this release. Maintenance covers bug fixes, security fixes, dependency updates and compatibility fixes.
 
 Official scanners default to one worker. The trusted configuration supports bounded per-adapter timeouts. Reports retain sanitized execution and cleanup receipts. Native Linux acceptance exercises TypeScript AST extraction and SARIF import on pinned axios and esbuild revisions.
 

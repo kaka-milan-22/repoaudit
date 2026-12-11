@@ -2,25 +2,21 @@
   <img src="docs/assets/repoaudit.svg" width="96" height="96" alt="RepoAudit">
 </p>
 
-<h1 align="center">RepoAudit — 在运行开源项目之前，先审计源码</h1>
+<h1 align="center">RepoAudit — Repository Security Auditor</h1>
 
-<p align="center">追踪敏感数据从哪一行代码读入，又被传到哪里。<br>在指定 Commit 上核查可疑行为与 Supply Chain 风险，每条 Finding 都能回到源码。</p>
+<p align="center">对固定 Commit 进行 SAST、SCA 和 Secret Scanning，在 CI 中报告证据与覆盖缺口，辅助开发者修复问题。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.9">下载 v0.2.9</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.10">下载 v0.2.10</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-## 为什么使用 RepoAudit？
+## Maintenance Mode
 
-RepoAudit 的定位是 **AI 时代的软件信任门禁（Software Trust Gate）**：在陌生代码获得本机、凭据或基础设施访问权限之前，先审计源码。
+RepoAudit v0.2.10 进入维护期，新功能开发已冻结。后续仅接受 Bug Fix、Security Fix、Dependency Update 和兼容性修复。
 
-它帮助你回答三个问题：
-
-- 这个项目是否可能读取并外传我的敏感数据？
-- 有没有潜在后门或可疑行为的证据？
-- 安装或运行之前，还有哪些风险和覆盖缺口需要处理？
+RepoAudit 是 Repository Security Auditor。对自有项目，它提供 SAST、SCA、Secret Scanning 和 CI Integration，帮助开发者根据文件、行号和依赖版本完成 Remediation。对第三方代码，它提供人工复核所需的线索。独立实验表明，现有分析无法可靠识别未知恶意软件；干净或不完整的报告都不足以自动批准生产部署。恶意代码检测研究独立于产品发布。[研究记录与决策](docs/research/malware-detection.md)
 
 ### 实际使用场景
 
@@ -60,7 +56,7 @@ RepoAudit 不构建、不安装、不测试、不启动目标项目。静态扫�
 用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.9/repoaudit-0.2.9-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.10/repoaudit-0.2.10-py3-none-any.whl
 repoaudit --version
 ```
 

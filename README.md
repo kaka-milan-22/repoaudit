@@ -2,25 +2,21 @@
   <img src="docs/assets/repoaudit.svg" width="96" height="96" alt="RepoAudit">
 </p>
 
-<h1 align="center">RepoAudit — Inspect a repository before you run it</h1>
+<h1 align="center">RepoAudit — Repository Security Auditor</h1>
 
-<p align="center">Trace sensitive data from a source line to its destination.<br>Review the evidence for suspicious behavior and software supply chain risks at a specific commit.</p>
+<p align="center">Run SAST, SCA and Secret Scanning against a pinned revision. Use the evidence and coverage gaps in CI to review and remediate findings.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.9">Download v0.2.9</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.10">Download v0.2.10</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
 <p align="center"><strong>English</strong> · <a href="README_CN.md">简体中文</a></p>
 
-## Why RepoAudit?
+## Maintenance mode
 
-RepoAudit is a **software trust gate for the AI era**: inspect unfamiliar code before granting it access to your workstation, credentials or infrastructure.
+RepoAudit v0.2.10 is in maintenance mode. Feature development is frozen. Changes are limited to bug fixes, security fixes, dependency updates and compatibility fixes.
 
-It helps answer three questions:
-
-- Could this repository read and exfiltrate my sensitive data?
-- Is there evidence of a potential backdoor or suspicious behavior?
-- What risks and coverage gaps should I resolve before installing or running it?
+RepoAudit is a Repository Security Auditor. For your own projects, SAST, SCA and Secret Scanning provide file, line and dependency evidence for CI integration and remediation. For unfamiliar repositories, the findings support manual investigation. Independent benchmarks found that the available evidence cannot reliably identify unknown malware or support automatic production approval. Malware detection research continues independently of product releases. [Research record and decision](docs/research/malware-detection.md)
 
 ### Practical use cases
 
@@ -60,7 +56,7 @@ The report recommends isolated evaluation. Static analysis cannot establish that
 Install the release wheel with uv, then check the installed version.
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.9/repoaudit-0.2.9-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.10/repoaudit-0.2.10-py3-none-any.whl
 repoaudit --version
 ```
 
