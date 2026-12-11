@@ -6,7 +6,7 @@
 
 <p align="center">追踪敏感数据从哪一行代码读入，又被传到哪里。<br>在指定 Commit 上核查可疑行为与 Supply Chain 风险，每条 Finding 都能回到源码。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.7">下载 v0.2.7</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.8">下载 v0.2.8</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
@@ -30,7 +30,7 @@
 用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.7/repoaudit-0.2.7-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.8/repoaudit-0.2.8-py3-none-any.whl
 repoaudit --version
 ```
 
