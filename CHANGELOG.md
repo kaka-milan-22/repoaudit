@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+Expanded credential path, import, callback and HTTP/DNS/process tracking. Deep scans recognize single-command literal Shell uploads. Generic adapters reject malformed empty results, Trivy reports overdue refreshes, and CI can select coverage-first exit codes with `--strict-exit`. Restricted archive decompression and tool selection on local targets. [Measured outcomes and limitations](docs/static-audit/report.md)
+
 ## v0.2.8
 
 Import CodeQL SARIF with ordered evidence paths in JSON and HTML, or run a prepared JS/TS CodeQL bundle offline. Reports merge matching CodeQL and RepoAudit DOM writes when the source operation can be identified precisely, retaining both scanners’ evidence and severity. [Usage and frozen-fixture acceptance](docs/v0.2.8/release-notes.md)

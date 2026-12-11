@@ -1,0 +1,197 @@
+{
+  "scope": "development synthetic cases",
+  "overall": {
+    "TP": 10,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "F1": 1.0
+  },
+  "per_rule": {
+    "RA-CREDENTIAL-ERROR": {
+      "TP": 4,
+      "FP": 0,
+      "TN": 3,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    "RA-DOM-CONTEXT": {
+      "TP": 3,
+      "FP": 0,
+      "TN": 4,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    "RA-TMP-SHARED": {
+      "TP": 3,
+      "FP": 0,
+      "TN": 5,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    }
+  },
+  "cases": [
+    {
+      "label": "browser location to fragment",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "browser location to event attribute",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "insertAdjacentHTML",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "static markup",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "safe DOM operations",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "sanitized DOM boundary",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "static conditional",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "bare transport error",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "wrapped error",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "logged error",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "exposed HTTP response",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "fixed category",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "status only",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "header authentication",
+      "rule": "RA-CREDENTIAL-ERROR",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "predictable shell directory",
+      "rule": "RA-TMP-SHARED",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "shared file overwrite",
+      "rule": "RA-TMP-SHARED",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "nonexclusive Go directory",
+      "rule": "RA-TMP-SHARED",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "safe shell directory",
+      "rule": "RA-TMP-SHARED",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "read only",
+      "rule": "RA-TMP-SHARED",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "private temporary directory",
+      "rule": "RA-TMP-SHARED",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "exclusive creation",
+      "rule": "RA-TMP-SHARED",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "safe Go directory",
+      "rule": "RA-TMP-SHARED",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    }
+  ]
+}

@@ -165,3 +165,7 @@ uv export --locked --no-dev --format cyclonedx1.5 --output-file dist/sbom.cdx.js
 ```
 
 Tests use synthetic data and reserved domains. Offline real scanner integration is opt-in. The [benchmark](docs/benchmark.md) describes its ground truth. See the [self review](docs/v0.2/self-audit.md), [threat model](docs/threat-model.md) and [Navop comparison](docs/v0.2/navop-review.md). Next priorities are branch-sensitive summaries, additional transport bindings and reproducible-build evidence. MIT licensed.
+
+### Static scan outcome for CI
+
+Use `repoaudit scan ./project --level deep --offline --no-ai --official-scanners --strict-exit --format json` with prepared scanner images and databases. The additive JSON field `scan_outcome` prioritizes incomplete coverage even when the report contains findings. With `--strict-exit`, PASS exits 0, FINDINGS_DETECTED exits 1, INCOMPLETE exits 2 and ERROR exits 3. CLI usage errors still exit 2. Existing clients retain their exit behavior without the flag. Inspect `findings`, `checks`, `assessment` and `dependency_assessment` alongside the outcome. A PASS applies only to the recorded static scope. [Audit results and reproducible commands](docs/static-audit/report.md)

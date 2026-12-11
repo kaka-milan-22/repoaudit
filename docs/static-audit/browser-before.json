@@ -1,0 +1,209 @@
+{
+  "metrics": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 16,
+    "FN": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "F1": 1.0
+  },
+  "cases": [
+    {
+      "label": "V01",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V02",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V03",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V04",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V05",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V06",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V07",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V08",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V09",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V10",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V11",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V12",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V13",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V14",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V15",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V16",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V17",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V18",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V19",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V20",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V21",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V22",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V23",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "evidence_valid": true
+    },
+    {
+      "label": "V24",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V25",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V26",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V27",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    },
+    {
+      "label": "V28",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "evidence_valid": null
+    }
+  ]
+}

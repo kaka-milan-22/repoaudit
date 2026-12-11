@@ -1,0 +1,125 @@
+{
+  "scope": "independent upstream rule annotations",
+  "overall": {
+    "TP": 1,
+    "FP": 0,
+    "TN": 10,
+    "FN": 1,
+    "precision": 1.0,
+    "recall": 0.5,
+    "F1": 0.6666666666666666
+  },
+  "per_rule": {
+    "RA-DOM-CONTEXT": {
+      "TP": 1,
+      "FP": 0,
+      "TN": 10,
+      "FN": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "F1": 0.6666666666666666
+    }
+  },
+  "cases": [
+    {
+      "label": "dom-based-xss.js:2",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": true,
+      "file_finding_lines": [
+        2
+      ],
+      "file_capability_lines": []
+    },
+    {
+      "label": "dom-based-xss.js:5",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [
+        2
+      ],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:6",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:11",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": true,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:16",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:24",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:30",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:37",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:42",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:48",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:54",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    },
+    {
+      "label": "react-dangerouslysetinnerhtml.tsx:59",
+      "rule": "RA-DOM-CONTEXT",
+      "expected": false,
+      "detected": false,
+      "file_finding_lines": [],
+      "file_capability_lines": []
+    }
+  ]
+}
