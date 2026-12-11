@@ -339,28 +339,61 @@ def render(r: Report, fmt: str) -> str:
                 )
             ],
         )
-        imported = [
-            (
-                f.id,
-                str(row["rule_id"]),
-                str(row["version"]),
-                str(row["level"]),
-                f"{f.evidence.file}:{f.evidence.line}",
-                codeql_path_text(flows),
-                ", ".join(gaps) or "—",
-            )
-            for f in r.findings
-            for row in f.scanner_evidence
-            if row.get("scanner") == "CodeQL"
-            and isinstance(flows := row.get("codeFlows"), list)
-            and isinstance(gaps := row.get("evidence_gaps"), list)
-        ]
+        imported = []
+        for f in r.findings:
+            for row in f.scanner_evidence:
+                where = f"{f.evidence.file}:{f.evidence.line}"
+                scanner = row.get("scanner")
+                if scanner == "CodeQL" and isinstance(
+                    flows := row.get("codeFlows"), list
+                ):
+                    level = " · ".join(
+                        f"{k}={row[k]}"
+                        for k in ("level", "problem_severity", "security_severity")
+                        if row.get(k) is not None
+                    )
+                    location = row.get("location")
+                    if (
+                        isinstance(location, dict)
+                        and location.get("start_column") is not None
+                    ):
+                        where += f":{location['start_column']}"
+                        if location.get("end_column") is not None:
+                            where += f"–{location['end_line']}:{location['end_column']}"
+                    ordered = codeql_path_text(flows)
+                    gaps = row.get("evidence_gaps")
+                    gap_text = ", ".join(gaps) if isinstance(gaps, list) else ""
+                    scanner_version = row["version"]
+                elif scanner == "RepoAudit" and isinstance(
+                    path := row.get("ordered_evidence"), list
+                ):
+                    level = str(row["level"])
+                    ordered = " → ".join(
+                        f"{p['indicator']} {p['file']}:{p['line']}" for p in path
+                    )
+                    gap_text = ""
+                    scanner_version = r.configuration.get("engine", "Unknown")
+                else:
+                    continue
+                imported.append(
+                    (
+                        f.id,
+                        str(scanner),
+                        str(row["rule_id"]),
+                        str(scanner_version),
+                        level,
+                        where,
+                        ordered,
+                        gap_text or "—",
+                    )
+                )
         codeql_table = (
             (
                 "<h2>Imported CodeQL evidence</h2>"
                 + table(
                     (
                         "Finding",
+                        "Scanner",
                         "Rule",
                         "Version",
                         "Level",

@@ -25,3 +25,28 @@ Audit containers use `--pull=never`, a read-only root, a read-only source projec
 | Scorecard 5.7.0 | ghcr.io/ossf/scorecard | Local Pinned-Dependencies check |
 
 The real regression uses a fixture with a Python manifest, an inert eval example and a workflow reference. It checks output contracts and cited locations. The default unit suite uses mocks for failure modes. Digest, platform, DB timestamps and actual Navop results are available in [scanner results](v0.2/scanner-results.json). Semgrep PASS applies to its configured rule only. Gitleaks can flag formatting strings or examples. Dependency observations establish a match against the reported package/version. Production reachability requires separate evidence.
+
+## Local CodeQL for JavaScript and TypeScript
+
+`repoaudit scan ./project --offline --codeql` runs the local CodeQL bundle.
+Place its executable on PATH. RepoAudit checks the bundled
+`codeql/javascript-queries@2.5.2` manifest and selects
+`codeql-suites/javascript-code-scanning.qls` with the default threat model.
+It copies acquired JS/TS sources into a private temporary directory, extracts
+with `--build-mode=none`, and analyzes with downloads disabled. The projection
+excludes project manifests, dependencies and build configuration. The scanner
+timeout in config.toml applies to each command. The CodeQL check records the
+CLI version and distinguishes missing tools, failed stages, timeout and empty
+results. Source extraction can differ from scanning a full checkout.
+
+`repoaudit scan ./project --offline --codeql-sarif ./results.sarif` imports an
+existing report. Select one CodeQL mode per scan. Use `--format json` or
+`--format html` with `--output PATH` for either mode.
+
+Both modes correlate a CodeQL `js/xss` finding with an evidenced
+`RA-DOM-CONTEXT` HTML fragment write when the snapshot path and line digest
+match and the reported columns exactly span the sole simple innerHTML or
+outerHTML assignment operand. Ambiguous operations and distinct CodeQL paths
+remain separate. Each merged finding carries both observations and their ordered
+paths. JSON records raw SARIF counts under `metadata.codeql_sarif` and display
+counts under `metadata.cross_scanner_dedup`.

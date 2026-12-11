@@ -1,0 +1,181 @@
+"""Run the local CodeQL bundle on a source-only projection of the snapshot."""
+
+import json
+import os
+import shutil
+import signal
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
+from typing import BinaryIO
+
+import yaml
+
+from .acquisition import Snapshot, safe_path
+from .codeql_sarif import import_codeql
+from .models import Check, Report
+
+PACK = "codeql/javascript-queries"
+PACK_VERSION = "2.5.2"
+SUITE = "codeql-suites/javascript-code-scanning.qls"
+EXTENSIONS = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
+
+
+def tool_path() -> str:
+    return os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
+
+
+def command(args: list[str], root: Path, timeout: int, output: BinaryIO | int) -> int:
+    # Use absolute search directories only. Never resolve tools against the projection.
+    with subprocess.Popen(
+        args,
+        cwd=root,
+        env={"PATH": tool_path(), "HOME": str(root), "TMPDIR": str(root)},
+        stdin=subprocess.DEVNULL,
+        stdout=output,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    ) as proc:
+        try:
+            return proc.wait(timeout=timeout)
+        finally:
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGKILL)
+
+
+def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
+    cli = shutil.which("codeql", path=tool_path())
+    check = Check(
+        name="CodeQL",
+        status="FAILED",
+        detail=f"{PACK}@{PACK_VERSION} · {SUITE} · threat model default",
+    )
+    report.checks.append(check)
+    report.metadata["codeql_execution"] = {
+        "query_pack": PACK,
+        "pack_version": PACK_VERSION,
+        "suite": SUITE,
+        "threat_model": "default",
+        "build_mode": "none",
+    }
+    start = monotonic()
+    stage = "CLI"
+    try:
+        if not cli:
+            check.status = "NOT_AVAILABLE"
+            check.failure_kind = "CLI_MISSING"
+            return
+        binary = Path(cli).resolve()
+        with TemporaryDirectory(prefix="repoaudit-codeql-") as tmp:
+            root = Path(tmp).resolve()
+            with (root / "version.json").open("w+b") as output:
+                check.exit_code = command(
+                    [str(binary), "version", "--format=json"], root, timeout, output
+                )
+                if check.exit_code:
+                    check.failure_kind = "CLI_FAILED"
+                    return
+                output.seek(0)
+                version = json.loads(output.read(65536))["version"]
+                if (
+                    not isinstance(version, str)
+                    or not version.isprintable()
+                    or len(version) > 128
+                ):
+                    raise ValueError("invalid version")
+                check.version = version
+            check.detail += f" · CLI {version}"
+            stage = "QUERY_PACK"
+            pack = binary.parent / "qlpacks" / PACK / PACK_VERSION
+            suite = pack / SUITE
+            manifest = pack / "qlpack.yml"
+            if not suite.is_file() or not manifest.is_file():
+                check.status = "NOT_AVAILABLE"
+                check.failure_kind = "QUERY_PACK_MISSING"
+                return
+            descriptor = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+            if not isinstance(descriptor, dict) or (
+                descriptor.get("name"),
+                descriptor.get("version"),
+            ) != (PACK, PACK_VERSION):
+                check.status = "NOT_AVAILABLE"
+                check.failure_kind = "QUERY_PACK_MISMATCH"
+                return
+            stage = "DATABASE_CREATE"
+            source = root / "source"
+            source.mkdir()
+            for name, content in snapshot.files.items():
+                rel = Path(name)
+                if (
+                    safe_path(name)
+                    and rel.suffix.lower() in EXTENSIONS
+                    and not {"node_modules", "bower_components"}.intersection(
+                        p.casefold() for p in rel.parts[:-1]
+                    )
+                ):
+                    dest = source / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with dest.open("x", encoding="utf-8", newline="") as file:
+                        file.write(content)
+            db = str(root / "db")
+            sarif = root / "results.sarif"
+            check.exit_code = command(
+                [
+                    str(binary),
+                    "database",
+                    "create",
+                    db,
+                    "--language=javascript-typescript",
+                    "--build-mode=none",
+                    f"--source-root={source}",
+                    "--threads=2",
+                ],
+                root,
+                timeout,
+                subprocess.DEVNULL,
+            )
+            if check.exit_code:
+                check.failure_kind = "DATABASE_CREATE_FAILED"
+                return
+            stage = "ANALYSIS"
+            check.exit_code = command(
+                [
+                    str(binary),
+                    "database",
+                    "analyze",
+                    db,
+                    str(suite),
+                    "--format=sarifv2.1.0",
+                    f"--output={sarif}",
+                    "--no-download",
+                    "--threat-model=default",
+                    "--threads=2",
+                ],
+                root,
+                timeout,
+                subprocess.DEVNULL,
+            )
+            if check.exit_code:
+                check.failure_kind = "ANALYSIS_FAILED"
+                return
+            receipt = import_codeql(sarif, snapshot, report)
+            if receipt["status"] not in {"IMPORTED", "EMPTY"} or any(
+                run["execution"] == "REPORTED_FAILURE" for run in receipt["runs"]
+            ):
+                check.failure_kind = "INVALID_RESULT"
+                return
+            check.status = "FINDINGS" if receipt["records"] else "PASS"
+            check.execution_status = (
+                "SUCCESS" if receipt["records"] else "SUCCESS_EMPTY"
+            )
+    except (subprocess.TimeoutExpired, TimeoutError):
+        check.failure_kind = "TIMEOUT"
+        check.exit_code = None
+    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError):
+        check.failure_kind = stage + "_FAILED"
+    finally:
+        if check.failure_kind:
+            check.execution_status = stage
+
+        check.duration_seconds = round(monotonic() - start, 3)

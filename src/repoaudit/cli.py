@@ -143,6 +143,9 @@ def scan(
     preview_ai: bool = typer.Option(
         False, help="Preview redacted evidence locally without contacting a model."
     ),
+    codeql: bool = typer.Option(
+        False, "--codeql", help="Run the local CodeQL JS/TS bundle on snapshot source."
+    ),
     codeql_sarif: Annotated[
         Path | None,
         typer.Option(
@@ -155,6 +158,8 @@ def scan(
     output: Path | None = None,
 ) -> None:
     """Inspect source without installing or running the target."""
+    if codeql and codeql_sarif is not None:
+        raise typer.BadParameter("--codeql and --codeql-sarif cannot be used together.")
     if ai and no_ai:
         raise typer.BadParameter("--ai and --no-ai cannot be used together.")
     if model is not None and not ai:
@@ -209,6 +214,7 @@ def scan(
                     preview_ai,
                     (lambda stage: typer.echo(stage, err=True)) if progress else None,
                     codeql_sarif=codeql_sarif,
+                    codeql=codeql,
                 )
             )
         if progress:

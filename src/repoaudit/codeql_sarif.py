@@ -258,7 +258,7 @@ def execution(run: dict[str, Any]) -> str:
     return "UNKNOWN"
 
 
-def import_codeql(path: Path, snapshot: Snapshot, report: Report) -> None:
+def import_codeql(path: Path, snapshot: Snapshot, report: Report) -> dict[str, Any]:
     """Only the supplied report is opened. All source lookups use Snapshot.files."""
     receipt: dict[str, Any] = {
         "status": "FAILED",
@@ -407,3 +407,4 @@ def import_codeql(path: Path, snapshot: Snapshot, report: Report) -> None:
             detail=f"{receipt['status']}: {receipt['imported']} of {receipt['records']} records imported. Execution status is producer-reported.",
         )
     )
+    return receipt

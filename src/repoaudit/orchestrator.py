@@ -5,6 +5,8 @@ from pathlib import Path
 from .acquisition import acquire
 from .advisories import correlate, exposure
 from .analysis import analyze
+from .codeql_merge import merge_codeql
+from .codeql_runner import run_codeql
 from .codeql_sarif import import_codeql
 from .config import Config
 from .coverage import finalize, separate_capabilities
@@ -25,7 +27,10 @@ async def audit(
     preview_ai: bool = False,
     progress: Callable[[str], None] | None = None,
     codeql_sarif: Path | None = None,
+    codeql: bool = False,
 ) -> Report:
+    if codeql and codeql_sarif is not None:
+        raise ValueError("--codeql and --codeql-sarif cannot be used together.")
     s = acquire(target, ref, offline, progress)
     settings = {
         "level": level,
@@ -54,6 +59,10 @@ async def audit(
     r.findings = list({key(f): f for f in r.findings}.values())
     if codeql_sarif is not None:
         import_codeql(codeql_sarif, s, r)
+    elif codeql:
+        run_codeql(s, r, c.timeout)
+    if "codeql_sarif" in r.metadata:
+        merge_codeql(s, r)
     r.findings.sort(key=lambda f: (f.evidence.file, f.evidence.line, f.id))
     r.checks.sort(key=lambda c: c.name)
     r.limitations = [
@@ -90,7 +99,11 @@ async def audit(
     elif (
         gaps
         or not r.inventory["rule_files"]
-        or any(c.status == "FAILED" for c in r.checks if c.name != "semantic")
+        or any(
+            c.status == "FAILED" or (c.name == "CodeQL" and c.status == "NOT_AVAILABLE")
+            for c in r.checks
+            if c.name != "semantic"
+        )
     ):
         r.status = "INCOMPLETE"
     else:
