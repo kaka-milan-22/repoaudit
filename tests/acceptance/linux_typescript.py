@@ -3,9 +3,9 @@
 import csv
 import io
 import json
-import re
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
