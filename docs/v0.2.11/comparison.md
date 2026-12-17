@@ -1,5 +1,7 @@
 # v0.2.11 · AnB v5.0.0 local comparison
 
+For the subsequent user-run scan with official scanners and a live model, see [observed results and proposed improvements](follow-up.md). The preview figures below describe the original local comparison.
+
 The [public source archive](https://github.com/kaka-milan-22/AnB/tree/2327133a79893505b28db882ae372524f556aed8) was extracted into a fresh directory without Git metadata. Both versions reviewed the same synthetic text revision `cfb33d751f8c4a96bf34196e638d2fb5e5a52318`. No target code ran. Times below are single wall-clock observations on this Mac with JSON output outside the snapshot. Cache state and system load can affect them.
 
 | Deep scan | v0.2.10 | v0.2.11 |
