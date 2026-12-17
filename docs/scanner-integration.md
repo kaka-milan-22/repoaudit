@@ -50,3 +50,19 @@ outerHTML assignment operand. Ambiguous operations and distinct CodeQL paths
 remain separate. Each merged finding carries both observations and their ordered
 paths. JSON records raw SARIF counts under `metadata.codeql_sarif` and display
 counts under `metadata.cross_scanner_dedup`.
+
+## Doctor in v0.2.11
+
+Compare `repoaudit doctor` with `repoaudit doctor --official-scanners`. The first evaluates trusted configuration. The second applies the catalog for this invocation, retaining disabled entries and executable overrides. Host PATH reports discovery only. The scanner executable found there is never launched. Enabled means selected by configuration for standard/deep scans. AVAILABLE means the exact digest-pinned Linux image was inspected locally and required files were found. Catalog versions come from the lock. Doctor flags a past Trivy NextUpdate alongside AVAILABLE. It does not execute scanners, test emulation or independently establish database freshness.
+
+| Status | Next check |
+| --- | --- |
+| NOT_CONFIGURED | Select the official catalog or configure a digest pin |
+| DISABLED / NOT_REQUESTED | Check disabled_scanners and scan level |
+| NOT_INSTALLED | Check the Docker CLI or configured override path |
+| IMAGE_NOT_FOUND | Prepare the exact digest in a separate trusted step |
+| VERSION_MISMATCH / UNSUPPORTED_PLATFORM | Check override SHA256, Linux ELF and Linux image OS |
+| DATABASE_MISSING | Check Trivy db and metadata or OSV manifest and five archives |
+| EXECUTION_FAILED | Check daemon socket access, private state and inspection errors |
+
+The scan keeps legacy NOT_AVAILABLE and SKIPPED statuses with activation detail in `execution_status`. Once attempted, inspect `failure_reason`, `suggested_remediation` and `metadata.scanner_attempts`. Neither doctor nor scan performs preparation.

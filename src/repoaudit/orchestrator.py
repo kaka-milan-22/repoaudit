@@ -28,13 +28,23 @@ async def audit(
     progress: Callable[[str], None] | None = None,
     codeql_sarif: Path | None = None,
     codeql: bool = False,
+    independent: bool = False,
 ) -> Report:
     if codeql and codeql_sarif is not None:
         raise ValueError("--codeql and --codeql-sarif cannot be used together.")
-    s = acquire(target, ref, offline, progress, c.text_budget_mib << 20)
+    s = acquire(target, ref, offline or preview_ai, progress, c.text_budget_mib << 20)
     try:
         return await audit_snapshot(
-            s, level, offline, no_ai, c, preview_ai, progress, codeql_sarif, codeql
+            s,
+            level,
+            offline,
+            no_ai,
+            c,
+            preview_ai,
+            progress,
+            codeql_sarif,
+            codeql,
+            independent,
         )
     finally:
         if isinstance(s.files, DiskText):
@@ -51,12 +61,14 @@ async def audit_snapshot(
     progress: Callable[[str], None] | None,
     codeql_sarif: Path | None,
     codeql: bool,
+    independent: bool = False,
 ) -> Report:
     settings = {
         "level": level,
         "offline": offline,
         "no_ai": no_ai,
         "preview_ai": preview_ai,
+        "independent": independent,
         "engine": version("repoaudit"),
         **c.model_dump(),
     }
@@ -81,7 +93,9 @@ async def audit_snapshot(
     separate_capabilities(r)
     if progress:
         progress("Validating evidence and preparing report")
-    await review(s, r, c, level != "quick" and not no_ai and not offline, preview_ai)
+    await review(
+        s, r, c, level != "quick" and not no_ai and not offline, preview_ai, independent
+    )
     r.findings = list({key(f): f for f in r.findings}.values())
     if codeql_sarif is not None:
         import_codeql(codeql_sarif, s, r)

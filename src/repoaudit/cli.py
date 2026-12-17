@@ -144,6 +144,11 @@ def scan(
     offline: bool = typer.Option(
         False, help="Scan local source without network access. Incompatible with --ai."
     ),
+    independent: bool = typer.Option(
+        False,
+        "--independent",
+        help="Add bounded security property checks to --ai or local --preview-ai.",
+    ),
     preview_ai: bool = typer.Option(
         False, help="Preview redacted evidence locally without contacting a model."
     ),
@@ -174,6 +179,10 @@ def scan(
     """Inspect source without installing or running the target."""
     if codeql and codeql_sarif is not None:
         raise typer.BadParameter("--codeql and --codeql-sarif cannot be used together.")
+    if independent and not (ai or preview_ai):
+        raise typer.BadParameter("--independent requires --ai or local --preview-ai.")
+    if independent and level == ScanLevel.quick:
+        raise typer.BadParameter("--independent requires --level standard or deep.")
     if ai and no_ai:
         raise typer.BadParameter("--ai and --no-ai cannot be used together.")
     if model is not None and not ai:
@@ -213,7 +222,7 @@ def scan(
                     "Set OPENAI_API_KEY in the environment for the official OpenAI provider."
                 )
             typer.echo(
-                f"Authorized semantic endpoint {c.endpoint}. Up to {c.candidates} redacted evidence packets (up to 12 citations per candidate).",
+                f"Authorized semantic endpoint {c.endpoint}. Up to {c.candidates} tasks, {c.max_requests} attempts including expansions (up to 12 citations per packet).",
                 err=True,
             )
         with deadline():
@@ -229,6 +238,7 @@ def scan(
                     (lambda stage: typer.echo(stage, err=True)) if progress else None,
                     codeql_sarif=codeql_sarif,
                     codeql=codeql,
+                    independent=independent,
                 )
             )
         if progress:
@@ -240,7 +250,21 @@ def scan(
         if format == Format.terminal:
             terminal(r)
             if preview_ai:
-                typer.echo(json.dumps(r.semantic_reviews, indent=2))
+                for task in r.semantic_reviews:
+                    if "preview" in task:
+                        typer.echo(
+                            json.dumps(
+                                {
+                                    "endpoint": task["endpoint"],
+                                    "preview": json.loads(task["preview"]),
+                                },
+                                indent=2,
+                            )
+                        )
+                if expansions := r.metadata.get("ai_preview_expansions"):
+                    typer.echo(
+                        json.dumps({"conditional_expansions": expansions}, indent=2)
+                    )
         elif not output:
             typer.echo(render(r, format.value))
         storage.record(r)
@@ -311,79 +335,33 @@ def doctor(official_scanners: bool = False) -> None:
         c = load()
     except (OSError, ValueError):
         raise typer.BadParameter("invalid private configuration") from None
+    from .acquisition import external_tool
+    from .scanners import preflight
+
     console = Console(markup=False, highlight=False)
-    console.print("Docker CLI:", shutil.which("docker") or "NOT_AVAILABLE")
+    docker = external_tool(shutil.which("docker"), str(Path.cwd()))
+    console.print("Docker CLI:", docker or "NOT_INSTALLED")
     if official_scanners:
-        import tempfile
-
-        from .scanners import CATALOG, ERR, capture
-
         c = official_config(c)
 
-        async def present(name: str, config: str) -> str:
-            image = CATALOG[name]["image"]
-            try:
-                code, _ = await capture(
-                    [
-                        shutil.which("docker") or "docker",
-                        "--config",
-                        config,
-                        "--host=unix:///var/run/docker.sock",
-                        "image",
-                        "inspect",
-                        "--format",
-                        "{{.Id}}",
-                        image,
-                    ],
-                    6,
-                )
-            except (OSError, TimeoutError, ValueError):
-                code = 1
-            if code:
-                reason = ERR.get()[0] or (
-                    "DOCKER_SOCKET_UNAVAILABLE"
-                    if not Path("/var/run/docker.sock").exists()
-                    else "IMAGE_NOT_AVAILABLE"
-                )
-                return f"{name} {reason} {image}"
-            return f"{name} {CATALOG[name]['version']} {'PRESENT' if code == 0 else 'NOT_AVAILABLE'} {image}"
-
-        async def inventory() -> list[str]:
-            with tempfile.TemporaryDirectory() as config:
-                return list(
-                    await asyncio.gather(*(present(a.name, config) for a in ADAPTERS))
-                )
-
-        db = private_state() / "databases"
-        for product, locations in {
-            "trivy": [
-                db / CATALOG["trivy"]["database"].split(":")[-1] / "db" / n
-                for n in ("trivy.db", "metadata.json")
-            ],
-            "osv-scanner": [
-                db / "osv" / "manifest.json",
-                *[
-                    db / "osv" / "osv-scalibr" / eco / "all.zip"
-                    for eco in ("Go", "crates.io", "npm", "PyPI", "GitHub Actions")
-                ],
-            ],
-        }.items():
-            ok = all(p.resolve() == p and p.is_file() for p in locations)
-            console.print(
-                product,
-                "offline database PRESENT"
-                if ok
-                else "DATABASE_UNAVAILABLE: prepare the offline database",
-            )
-        console.print(
-            "Scorecard uses offline local file checks. Hosted repository metadata requires separate network acquisition."
+    async def inspect_all() -> list[tuple[str, str]]:
+        return list(
+            await asyncio.gather(*(preflight(c, a.name, docker) for a in ADAPTERS))
         )
-        for item in asyncio.run(inventory()):
-            console.print(item)
-    for a in ADAPTERS:
-        console.print(
-            f"{a.name}: host={shutil.which(a.name) or 'NOT_AVAILABLE'} image={c.scanner_images.get(a.name, 'not configured')}"
+
+    typer.echo(
+        "Scanner      Host PATH   Configured Enabled Status                Reason / action"
+    )
+    for a, (status, reason) in zip(ADAPTERS, asyncio.run(inspect_all()), strict=True):
+        host = "Yes" if shutil.which(a.name) else "No"
+        configured = a.name in c.scanner_images
+        enabled = configured and a.name not in c.disabled_scanners
+        typer.echo(
+            f"{a.name:<13}{host:<12}{'Yes' if configured else 'No':<11}{'Yes' if enabled else 'No':<8}{status:<22}{reason}"
         )
+    typer.echo(
+        "Host PATH is informational only. AVAILABLE covers local prerequisites. Database freshness and execution are separate checks."
+    )
     console.print(
         f"Semantic provider={c.provider}, authorized={c.allow_send}, endpoint={c.endpoint or 'none'}"
     )

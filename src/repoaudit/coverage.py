@@ -1,6 +1,7 @@
 """Coverage denominators describe the unit actually counted in this audit."""
 
 import re
+from collections import Counter
 from pathlib import PurePosixPath
 
 from .models import Coverage, Evidence, Finding, Report
@@ -85,6 +86,54 @@ def separate_capabilities(r: Report) -> None:
     r.findings = [f for f in r.findings if not capability(f)]
 
 
+def rule_scope(
+    path: PurePosixPath, source: str, extensions: set[str]
+) -> tuple[str, str]:
+    name = path.name.lower()
+    if path.suffix.lower() in extensions:
+        return "ANALYZED", "supported extension"
+    if source.startswith("#!"):
+        return "ANALYZED", "shebang"
+    if name in {
+        "dockerfile",
+        "containerfile",
+        "makefile",
+        "go.mod",
+        "go.sum",
+        ".zshrc",
+        ".bashrc",
+        ".profile",
+    } or name.startswith(("dockerfile.", "containerfile.")):
+        return "ANALYZED", "build, shell or dependency input"
+    if name.endswith(".in") and path.with_suffix("").suffix.lower() in extensions:
+        return "ANALYZED", "source template"
+    if path.suffix.lower() in {".md", ".rst"} or name in {"license", ".gitignore"}:
+        return "NOT_APPLICABLE", "documentation or repository metadata"
+    if path.suffix.lower() == ".txt" and all(
+        not line.strip() or line.lstrip().startswith("#")
+        for line in source.splitlines()
+    ):
+        return "NOT_APPLICABLE", "empty or comment-only text"
+    return "UNSUPPORTED", "unrecognized file type"
+
+
+def inventory_status(name: str, reason: str) -> str:
+    if reason == "excluded":
+        return "EXCLUDED"
+    if reason in {"oversize", "text budget exceeded"}:
+        return "BUDGET_EXHAUSTED"
+    if reason.startswith("binary"):
+        return (
+            "NOT_APPLICABLE"
+            if PurePosixPath(name).suffix.lower()
+            in {".gif", ".png", ".jpg", ".jpeg", ".webp"}
+            else "UNSUPPORTED"
+        )
+    if "error" in reason or "failed" in reason:
+        return "FAILED"
+    return "SKIPPED"
+
+
 def finalize(r: Report) -> None:
     if not r.capabilities:
         separate_capabilities(r)
@@ -145,13 +194,14 @@ def finalize(r: Report) -> None:
         inv["text_files"],
         "Skipped entries may represent entire directories.",
     )
+    unvisited = 0
     if isinstance(gap, dict):
         inventory = r.coverage["inventory"]
         remaining = gap.get("remaining_entries")
         inventory.status = "PARTIAL"
         if isinstance(remaining, int):
             inventory.total = inv["text_files"] + inv["skipped"] + remaining
-            inventory.skipped += remaining
+            unvisited = remaining
         else:
             inventory.total = None
     count(
@@ -161,6 +211,39 @@ def finalize(r: Report) -> None:
         inv["rule_files"],
         "First match per applicable rule per file.",
     )
+    omitted = {
+        file: {"status": inventory_status(file, reason), "reason": reason}
+        for file, reason in r.skipped_files.items()
+    }
+    r.metadata["inventory_omissions"] = omitted
+    for dimension, rows in (
+        ("inventory", omitted),
+        ("static_rules", r.metadata.get("static_rule_files")),
+    ):
+        if not isinstance(rows, dict):
+            continue
+        counts = Counter(row["status"] for row in rows.values())
+        dimension_coverage = r.coverage[dimension]
+        dimension_coverage.not_applicable = counts["NOT_APPLICABLE"]
+        dimension_coverage.unsupported = counts["UNSUPPORTED"]
+        dimension_coverage.excluded = counts["EXCLUDED"]
+        dimension_coverage.budget_exhausted = counts["BUDGET_EXHAUSTED"] + (
+            unvisited if dimension == "inventory" else 0
+        )
+        dimension_coverage.failed = counts["FAILED"]
+        dimension_coverage.skipped = counts["SKIPPED"]
+        dimension_coverage.raw_coverage = dimension_coverage.percentage
+        if dimension_coverage.total is not None:
+            dimension_coverage.eligible = (
+                dimension_coverage.total - dimension_coverage.not_applicable
+            )
+            dimension_coverage.applicable_coverage = (
+                round(
+                    100 * dimension_coverage.analyzed / dimension_coverage.eligible, 1
+                )
+                if dimension_coverage.eligible
+                else None
+            )
     count(
         "language_parser",
         "eligible source files",

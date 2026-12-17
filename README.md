@@ -6,15 +6,17 @@
 
 <p align="center">Run SAST, SCA and Secret Scanning against a pinned revision. Use the evidence and coverage gaps in CI to review and remediate findings.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.10">Download v0.2.10</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.1/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.11">Download v0.2.11</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.11/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
 <p align="center"><strong>English</strong> · <a href="README_CN.md">简体中文</a></p>
 
-## Maintenance mode
+## What's new in v0.2.11
 
-RepoAudit v0.2.10 is in maintenance mode. Feature development is frozen. Changes are limited to bug fixes, security fixes, dependency updates and compatibility fixes.
+Static Rules now cover 166 of 199 text files in the [AnB comparison](docs/v0.2.11/comparison.md), up from 153. Reports explain the remaining 33 files. Run `repoaudit doctor --official-scanners` to check local image pins and offline database availability.
+
+AI remains off by default. Use `repoaudit scan . --level deep --preview-ai --independent` to inspect redacted finding evidence, security property tasks and estimated token use locally. Sending requires explicit `--ai` and an authorized provider. The comparison measures coverage and preview content only.
 
 RepoAudit is a Repository Security Auditor. For your own projects, SAST, SCA and Secret Scanning provide file, line and dependency evidence for CI integration and remediation. For unfamiliar repositories, the findings support manual investigation. Independent benchmarks found that the available evidence cannot reliably identify unknown malware or support automatic production approval. Malware detection research continues independently of product releases. [Research record and decision](docs/research/malware-detection.md)
 
@@ -56,7 +58,7 @@ The report recommends isolated evaluation. Static analysis cannot establish that
 Install the release wheel with uv, then check the installed version.
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.10/repoaudit-0.2.10-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.11/repoaudit-0.2.11-py3-none-any.whl
 repoaudit --version
 ```
 
@@ -114,17 +116,23 @@ Missing configuration is NOT_AVAILABLE. Errors, unusable results and timeouts ar
 
 **Experimental AI Review is opt-in and intended for human review.** On seven independent snippets, all seven citations validated and four semantic classifications matched the labels. [Evaluation and cost](docs/hardening/semantic-results.json)
 
-The 0.2.5 source supports both OpenAI Chat Completions and Responses. Preview the redacted packet before enabling remote processing. Reports separate API execution, citation validation and effective classification. [Provider configuration](docs/semantic-review.md) · [Pinned audit and measured usage](docs/v0.2.5/validation.md)
+RepoAudit supports both OpenAI Chat Completions and Responses. Preview the redacted packet before enabling remote processing. Reports separate API execution, citation validation and effective classification. [Provider configuration](docs/semantic-review.md) · [Pinned audit and measured usage](docs/v0.2.5/validation.md)
 
 Run `repoaudit config init` once and edit the printed config file. For official OpenAI set `provider = "openai"`, `endpoint = "https://api.openai.com/v1/chat/completions"`, your model and budget, and `allow_send = true`. Supply the API key through the `OPENAI_API_KEY` environment variable.
 
 ```sh
 repoaudit scan TARGET                         # Static, including with a configured provider
+repoaudit scan . --preview-ai --level deep --independent
+repoaudit scan . --ai --level deep --independent --model gpt-6.2-sol
 repoaudit scan TARGET --ai                    # Use the configured model and limits
 repoaudit scan TARGET --ai --model MODEL      # Use another model at the same endpoint
 ```
 
 `--no-ai` explicitly selects the default static scan. `--ai` requires standard or deep mode and conflicts with `--no-ai` and `--offline`. With a USD cap, configure the alternate model's rates under `[model_pricing."MODEL"]` using `input_usd_per_million` and `output_usd_per_million`. All requests, including retries, share the configured limits.
+
+Finding Review can add one bounded evidence packet after an inconclusive classification. Optional `--independent` fills remaining candidate slots with security property checks even when there are no findings. It requires `--ai` for execution. Local `--preview-ai --independent` shows the plan without authorization or network access. All attempts share one budget. Independent results stay outside findings.
+
+Compare `repoaudit doctor` and `repoaudit doctor --official-scanners` for host discovery, configured pins and available offline prerequisites. A host executable alone never enables a scanner. Static Rules retain the full text denominator alongside eligible files and reasons. Function visits do not measure resolved flows. [Coverage semantics](docs/data-flow.md)
 
 Create the config and set the provider, full API endpoint, model and consent. OpenAI-compatible and Ollama use the chat completions interface. Anthropic uses the Messages interface. A sample local configuration follows.
 
@@ -140,7 +148,7 @@ concurrency = 2
 token_budget = 16000
 ```
 
-Use OPENAI_API_KEY or ANTHROPIC_API_KEY for the corresponding official host. Custom services use REPOAUDIT_PROVIDER_KEY. HTTPS is required except for loopback HTTP. Review the destination and exact candidate payloads with `repoaudit scan TARGET --preview-ai --format json`. The preview sends no provider requests. Each packet contains the primary snippet and up to twelve bounded citations, including available purpose, candidate declaration and data-flow evidence. Provider settings support context_window, max_input_tokens, max_tokens, max_requests, candidates, concurrency, retries, requests_per_minute, timeout and token_budget. Set cost_budget_usd with input_usd_per_million and output_usd_per_million for a price-dependent reservation ceiling. Set response_cache_seconds to enable reuse. Preview shows candidate packets; admission limits can reduce actual sends. The budget conservatively reserves input bytes plus output tokens. Secret redaction cannot guarantee detection of every sensitive value. Use `--offline` for local-only operation, including disabling local model calls.
+Use OPENAI_API_KEY or ANTHROPIC_API_KEY for the corresponding official host. Custom services use REPOAUDIT_PROVIDER_KEY. HTTPS is required except for loopback HTTP. Review the destination and exact candidate payloads with `repoaudit scan . --preview-ai --format json`. The preview sends no provider requests. Each packet contains the primary snippet and up to twelve bounded citations, including available purpose, candidate declaration and data-flow evidence. Provider settings support context_window, max_input_tokens, max_tokens, max_requests, candidates, concurrency, retries, requests_per_minute, timeout and token_budget. Set cost_budget_usd with input_usd_per_million and output_usd_per_million for a price-dependent reservation ceiling. Set response_cache_seconds to enable reuse. Preview shows candidate packets; admission limits can reduce actual sends. The budget conservatively reserves input bytes plus output tokens. Secret redaction cannot guarantee detection of every sensitive value. Use `--offline` for local-only operation, including disabling local model calls.
 
 The provider has no tools. Project content and scanner output are untrusted. Annotations must match the cited redacted line exactly, pass a strict JSON schema and choose an allowed assessment. An invalid response becomes an Unverified Hypothesis. An annotation cannot delete findings, add commands or change severity. A matching citation establishes provenance only.
 
@@ -170,7 +178,7 @@ Deep scans now retain branch evidence for bounded identifier/boolean conditions 
 
 v0.2.9 also passed native CodeQL validation in Ubuntu 22.04 amd64 userspace on OrbStack with bubblewrap 0.6.1. Linux requires usable user namespaces. [Linux execution receipt](docs/v0.2.9/linux-codeql.json)
 
-### v0.2.10 resource policy (development branch)
+### Resource limits and coverage
 
 Configure the trusted local configuration with `text_budget_mib` (1–512, default 128), `flow_seconds` (1–180, default 75), `flow_expressions` (1,000–8,000,000, default 2,000,000) and `scanner_parallelism` (1–6, default 1). Accepted text spills to an anonymous file above 8 MiB. A file that does not fit the remaining text budget appears in `skipped_files`; smaller subsequent files remain eligible. The inventory, per-file, archive and Git object limits still apply. Oversized or invalid archives can be rejected before a snapshot exists.
 

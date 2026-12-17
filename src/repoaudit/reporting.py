@@ -138,6 +138,8 @@ def semantic_section(r: Report) -> dict[str, object]:
         "check": next((c.status for c in r.checks if c.name == "semantic"), "UNKNOWN"),
         "usage": r.metadata.get("llm_usage"),
         "annotations": r.semantic_reviews,
+        "independent": r.metadata.get("independent_audit"),
+        "preview": r.metadata.get("ai_preview"),
     }
 
 
@@ -146,7 +148,53 @@ def review_text(r: Report) -> str:
     lines = [AI_NOTE, "Check: " + str(section["check"])]
     usage = section["usage"]
     if isinstance(usage, dict):
+        lines.extend(
+            [
+                "AI Finding Review",
+                f"Candidates {usage.get('candidate_count')} · Reviewed {usage.get('validated_annotations')} · Classified {usage.get('classified_annotations')} · Insufficient Evidence {usage.get('insufficient_evidence')}",
+            ]
+        )
+        audit = section["independent"]
+        if isinstance(audit, dict):
+            lines.append("Independent AI Audit")
+            for key, value in audit.items():
+                if isinstance(value, int):
+                    lines.append(key.replace("_", " ").title() + " " + str(value))
+            for name, status in audit.get("property_status", {}).items():
+                if status == ["NOT_ANALYZED"]:
+                    lines.append(name + " · NOT_ANALYZED")
+            for row in audit["results"]:
+                lines.append(
+                    f"{terminal_text(row['file'])}:{row['line']} · {row['security_property']} · {row['classification']} · {row['validation_status']}"
+                )
+                for key in (
+                    "evidence",
+                    "explanation",
+                    "model_reported_confidence",
+                    "limitations",
+                    "recommendation",
+                ):
+                    lines.append(
+                        key.replace("_", " ").title() + " " + row.get(key, "Unknown")
+                    )
+        else:
+            lines.append("Independent AI Audit · NOT_REQUESTED")
+        if section["preview"]:
+            lines.append("Local AI Preview\n" + display_section(section["preview"]))
+        tokens = usage.get("token_breakdown") or {}
+        lines.extend(
+            [
+                "AI Usage",
+                f"Actual Model {', '.join(usage.get('models_returned', [])) or 'Unknown'}",
+                f"Input Tokens {tokens.get('input', 'Unknown')} · Output Tokens {tokens.get('output', 'Unknown')} · Total Tokens {usage.get('provider_reported_tokens') if usage.get('provider_reported_tokens') is not None else 'Unknown'}",
+                f"Budget Remaining {usage.get('remaining_admission_budget')} admission tokens",
+                f"AI Execution {usage.get('execution_status')} · AI Analysis {usage.get('analysis_status')} · Overall Audit Status {r.scan_outcome}",
+            ]
+        )
         for field in (
+            "cost_budget_remaining_usd",
+            "rejected_responses",
+            "context_expansions",
             "provider",
             "requested_model",
             "models_returned",
@@ -243,6 +291,46 @@ def codeql_path_text(flows: list[dict[str, Any]]) -> str:
     return " | ".join(paths) or "Incomplete evidence: no codeFlow"
 
 
+def coverage_text(r: Report) -> str:
+    lines = []
+    for name, metric in r.coverage.items():
+        if name not in {
+            "inventory",
+            "static_rules",
+            "language_parser",
+            "sensitive_data_flow",
+        }:
+            continue
+        lines.append(
+            f"{name} {metric.analyzed}/{metric.total} {metric.unit} · {metric.status} · {metric.limitation}"
+        )
+        if metric.raw_coverage is not None:
+            lines.append(
+                f"Eligible {metric.eligible} · Not Applicable {metric.not_applicable} · Unsupported {metric.unsupported} · Excluded {metric.excluded} · Skipped {metric.skipped} · Failed {metric.failed} · Budget Exhausted {metric.budget_exhausted}"
+            )
+            lines.append(
+                f"Raw Coverage {metric.raw_coverage}% · Applicable Coverage "
+                + (
+                    f"{metric.applicable_coverage}%"
+                    if metric.applicable_coverage is not None
+                    else "Unknown"
+                )
+            )
+    for key in ("inventory_omissions", "static_rule_files"):
+        rows = r.metadata.get(key)
+        if isinstance(rows, dict):
+            reasons = Counter(
+                row["reason"] for row in rows.values() if row["status"] != "ANALYZED"
+            )
+            if reasons:
+                lines.append(
+                    key
+                    + " · "
+                    + ", ".join(f"{reason} ({n})" for reason, n in reasons.items())
+                )
+    return "\n".join(lines)
+
+
 def render(r: Report, fmt: str) -> str:
     r = sanitized(r)
     obj = r.model_dump(mode="json")
@@ -277,7 +365,7 @@ def render(r: Report, fmt: str) -> str:
             for f in r.findings
         )
         return (
-            f"# RepoAudit\n\n{decision}\n\n{exposure_note}\n\nLegacy overall: {r.status}\n\n## Exposure breakdown\n\n    {exposure_text.replace(chr(10), chr(10) + '    ')}\n\n## Experimental AI Semantic Review\n\n    {ai_text.replace(chr(10), chr(10) + '    ')}\n\n## Check coverage\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
+            f"# RepoAudit\n\n{decision}\n\n{exposure_note}\n\nLegacy overall: {r.status}\n\n## Exposure breakdown\n\n    {exposure_text.replace(chr(10), chr(10) + '    ')}\n\n## Experimental AI Semantic Review\n\n    {ai_text.replace(chr(10), chr(10) + '    ')}\n\n## Check coverage\n\n    {coverage_text(r).replace(chr(10), chr(10) + '    ')}\n\n{summary}\n\n## Findings\n\n{rows}\n\n## Full evidence record\n\n"
             + "\n".join("    " + line for line in data.split("\n"))
         )
     if fmt == "html":
@@ -501,6 +589,9 @@ def render(r: Report, fmt: str) -> str:
             + flows
             + codeql_table
             + "<h2>Check coverage</h2>"
+            + "<pre>"
+            + html.escape(coverage_text(r))
+            + "</pre>"
             + coverage
             + "<h2>Coverage by dimension</h2>"
             + dimensions
@@ -577,9 +668,13 @@ def terminal(r: Report) -> None:
     console.print("Dependency advisory check", str(r.dependency_assessment["status"]))
     if any(f.advisories for f in r.findings):
         console.print(EXPOSURE_NOTE + "\n" + display_section(breakdown(r)))
-    console.print(
-        Text("Experimental AI Semantic Review\n" + terminal_text(review_text(r)))
-    )
+    for section in (
+        "Experimental AI Semantic Review\n" + review_text(r),
+        coverage_text(r),
+    ):
+        console.print(
+            Text("\n".join(terminal_text(line) for line in section.split("\n")))
+        )
     console.print(str(r.inventory), str(stats(r)))
     for c in r.checks:
         console.print(terminal_text(f"{c.name}: {c.status} {check_detail(c)}"))

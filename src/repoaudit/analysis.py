@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from .acquisition import Snapshot
 from .boundary_rules import inspect_file
-from .coverage import endpoint_class, rank
+from .coverage import endpoint_class, rank, rule_scope
 from .flow import analyze_flows
 from .models import Category, Check, Evidence, Finding, Level, Report, Severity
 
@@ -51,6 +51,12 @@ EXT = {
     ".rs",
     ".sh",
     ".bash",
+    ".zsh",
+    ".swift",
+    ".m",
+    ".mm",
+    ".html",
+    ".htm",
     ".ps1",
     ".c",
     ".cc",
@@ -176,6 +182,8 @@ def analyze(
     }
     failures = 0
     rule_files = 0
+    scope: dict[str, dict[str, str]] = {}
+    r.metadata["static_rule_files"] = scope
     ast_nodes = 0
     trees: dict[str, ast.Module] = {}
     changes["binaries"].update(
@@ -224,7 +232,9 @@ def analyze(
         path = PurePosixPath(name)
         if level != "quick":
             inspect_file(name, value, r)
-        if path.suffix.lower() not in EXT and not value.startswith("#!"):
+        status, reason = rule_scope(path, value, EXT)
+        scope[name] = {"status": status, "reason": reason}
+        if status != "ANALYZED":
             continue
         rule_files += 1
         if level != "quick":
@@ -411,7 +421,12 @@ def analyze(
     r.checks.append(
         Check(
             name="rules",
-            status="FINDINGS" if counts or r.findings else "PASS",
+            status="FINDINGS"
+            if counts or r.findings
+            else "PASS"
+            if rule_files
+            else "SKIPPED",
+            detail=f"{rule_files}/{len(s.files)} text files. See metadata.static_rule_files.",
             version=RULE_VERSION,
         )
     )

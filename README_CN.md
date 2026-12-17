@@ -6,15 +6,17 @@
 
 <p align="center">对固定 Commit 进行 SAST、SCA 和 Secret Scanning，在 CI 中报告证据与覆盖缺口，辅助开发者修复问题。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.10">下载 v0.2.10</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.1/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.11">下载 v0.2.11</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.11/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-## Maintenance Mode
+## v0.2.11 更新
 
-RepoAudit v0.2.10 进入维护期，新功能开发已冻结。后续仅接受 Bug Fix、Security Fix、Dependency Update 和兼容性修复。
+[AnB 实测](docs/v0.2.11/comparison.md) 中，Static Rules 覆盖从 153/199 提升到 166/199，报告逐项说明其余 33 个文件的原因。运行 `repoaudit doctor --official-scanners` 可检查本地 Image Digest 和离线数据库状态。
+
+AI 默认关闭。用 `repoaudit scan . --level deep --preview-ai --independent` 在本地查看脱敏证据、安全属性任务和 Token 估算。实际发送需显式启用 `--ai` 并授权 Provider。本次对照只验证了 Coverage 和 Preview 内容。
 
 RepoAudit 是 Repository Security Auditor。对自有项目，它提供 SAST、SCA、Secret Scanning 和 CI Integration，帮助开发者根据文件、行号和依赖版本完成 Remediation。对第三方代码，它提供人工复核所需的线索。独立实验表明，现有分析无法可靠识别未知恶意软件；干净或不完整的报告都不足以自动批准生产部署。恶意代码检测研究独立于产品发布。[研究记录与决策](docs/research/malware-detection.md)
 
@@ -56,7 +58,7 @@ RepoAudit 不构建、不安装、不测试、不启动目标项目。静态扫�
 用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.10/repoaudit-0.2.10-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.11/repoaudit-0.2.11-py3-none-any.whl
 repoaudit --version
 ```
 
@@ -102,17 +104,23 @@ HIGH 或 CRITICAL 触发 HIGH_RISK，MEDIUM 触发 REVIEW_REQUIRED。缺少有�
 
 **Experimental AI Review 默认关闭，仅供人工复核。** 七个独立样例均通过引用校验，其中四个语义分类与标注一致。[评估结果与费用](docs/hardening/semantic-results.json)
 
-v0.2.5 源码支持 OpenAI Chat Completions 和 Responses。使用 `--preview-ai` 可先在本地检查脱敏后的 Evidence。报告分别显示 API 执行、Citation Validation 和有效分类率。[Provider 配置示例](docs/semantic-review.md) · [固定 Commit 复审与 Token 实测](docs/v0.2.5/validation.md)
+RepoAudit 支持 OpenAI Chat Completions 和 Responses。使用 `--preview-ai` 可先在本地检查脱敏后的 Evidence。报告分别显示 API 执行、Citation Validation 和有效分类率。[Provider 配置示例](docs/semantic-review.md) · [固定 Commit 复审与 Token 实测](docs/v0.2.5/validation.md)
 
 首次运行 `repoaudit config init`，编辑输出路径中的配置文件。使用官方 OpenAI 时设置 `provider = "openai"`、`endpoint = "https://api.openai.com/v1/chat/completions"`、默认 Model、Budget 和 `allow_send = true`。API Key 通过环境变量 `OPENAI_API_KEY` 提供。
 
 ```sh
 repoaudit scan TARGET                     # 纯静态扫描，包括已配置 Provider 的情况
+repoaudit scan . --preview-ai --level deep --independent
+repoaudit scan . --ai --level deep --independent --model gpt-6.2-sol
 repoaudit scan TARGET --ai                # 使用已配置的 Model 和 Budget
 repoaudit scan TARGET --ai --model MODEL  # 仅覆盖本次扫描的 Model
 ```
 
 `--no-ai` 保留为显式静态模式。`--ai` 支持 standard 和 deep，与 `--no-ai`、`--offline` 互斥。启用 USD 上限时，切换 Model 需要先在 `[model_pricing."MODEL"]` 下为该模型配置 `input_usd_per_million`、`output_usd_per_million`。重试与首次请求共用 Budget。
+
+Finding Review 在证据不足且有新证据时最多补充一次 Context。`--independent` 用剩余 Candidate 名额检查安全属性，零 Finding 也能运行。实际发送必须显式启用 `--ai`，本地预览可单用 `--preview-ai --independent`。所有请求共享 Budget，独立结果不改变静态风险判断。
+
+对比 `repoaudit doctor` 与 `repoaudit doctor --official-scanners` 可区分 PATH 发现、配置及隔离执行条件。仅安装同名 Binary 不会启用 Scanner。Static Rules 保留完整文本分母，另列 Eligible 和未分析原因。函数访问量不能证明所有 Flow 已解析。[Coverage 口径](docs/data-flow.md)
 
 配置与 SQLite 默认在 `~/.repoaudit/`，可通过 REPOAUDIT_HOME 选择可信目录。配置文件支持 provider、endpoint、model、allow_send、timeout、max_tokens、candidates、concurrency、token_budget、disabled_scanners 和 scanner_images。OpenAI、Anthropic、OpenAI-compatible 和 Ollama 协议均有 Adapter。endpoint 填完整 API 路径，Key 经 OPENAI_API_KEY 或 ANTHROPIC_API_KEY 提供。自定义 endpoint 使用 REPOAUDIT_PROVIDER_KEY；Ollama 限制为 loopback。
 
@@ -123,7 +131,7 @@ model = "your-installed-model"
 allow_send = true
 ```
 
-运行 `repoaudit scan TARGET --preview-ai --format json` 可以在发送前查看实际候选片段及 Endpoint。每条包含脱敏的主片段、最多 12 条引用，以及可取得的项目用途、函数声明、Source-to-Sink 和授权边界。context_window、max_input_tokens、max_tokens、max_requests、requests_per_minute 和 retries 控制预算与重试，cost_budget_usd 需要同时指定模型单价。response_cache_seconds 默认关闭。Secret Redaction 无法保证识别所有敏感信息。offline 只接受本地目标，并禁用全部 LLM 调用。LLM 没有工具调用权限，返回结果必须满足 Pydantic Schema 并匹配实际发出的证据行。失败结果记录为 Unverified Hypothesis，模型无法修改确定性 Finding 和风险状态。
+运行 `repoaudit scan . --preview-ai --format json` 可以在发送前查看实际候选片段及 Endpoint。每条包含脱敏的主片段、最多 12 条引用，以及可取得的项目用途、函数声明、Source-to-Sink 和授权边界。context_window、max_input_tokens、max_tokens、max_requests、requests_per_minute 和 retries 控制预算与重试，cost_budget_usd 需要同时指定模型单价。response_cache_seconds 默认关闭。Secret Redaction 无法保证识别所有敏感信息。offline 只接受本地目标，并禁用全部 LLM 调用。LLM 没有工具调用权限，返回结果必须满足 Pydantic Schema 并匹配实际发出的证据行。失败结果记录为 Unverified Hypothesis，模型无法修改确定性 Finding 和风险状态。
 
 ## 当前边界与开发计划
 
@@ -139,7 +147,7 @@ Deep Scan 可追踪受限的布尔条件分支，并在 `metadata.npm_lifecycle`
 
 v0.2.9 已在 OrbStack 的 Ubuntu 22.04 amd64 用户空间通过原生 CodeQL 验证，使用 bubblewrap 0.6.1，要求可用的 user namespace。[Linux 执行记录](docs/v0.2.9/linux-codeql.json)
 
-### v0.2.10 工程分支
+### 资源限制与 Coverage
 
 本机可信配置新增 `text_budget_mib`（默认 128，范围 1–512）、`flow_seconds`（默认 75，范围 1–180）、`flow_expressions`（默认 200 万，范围 1,000–800 万）和 `scanner_parallelism`（默认 1，范围 1–6）。已接纳文本超过 8 MiB 时进入匿名临时文件，超过剩余预算的文件记入 `skipped_files`，后续小文件仍可接纳。JSON 新增 `checks[].outcome`、`finding_class`、`evidence_scope`。恶意行为结论见 `assessment.malicious_behavior`。下游应同时读取 `coverage`、`metadata.ir_entry_gaps` 和 `metadata.ir_index_gaps`，运行时可达性需要单独证据。
 

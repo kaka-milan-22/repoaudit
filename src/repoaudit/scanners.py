@@ -12,6 +12,7 @@ import uuid
 from collections.abc import Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from urllib.parse import unquote
 from .acquisition import Snapshot, external_tool, safe_path
 from .advisories import observations
 from .analysis import evidence
+from .assessment import database_overdue
 from .config import Config, PinnedBinary, ScannerName, private_state
 from .models import Category, Check, Finding, Report
 from .secret_context import classify
@@ -372,20 +374,16 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
     docker_cli = external_tool(shutil.which("docker"), s.repository)
     active = []
     for a in ADAPTERS:
-        if not enabled or a.name in c.disabled_scanners:
+        status, reason = activation(c, a.name, enabled, docker_cli)
+        if status != "ENABLED":
             r.checks.append(
                 Check(
                     name=a.name,
-                    status="SKIPPED",
-                    detail="disabled by level or configuration",
-                )
-            )
-        elif not c.scanner_images.get(a.name) or not docker_cli:
-            r.checks.append(
-                Check(
-                    name=a.name,
-                    status="NOT_AVAILABLE",
-                    detail="requires locally available trusted scanner image and Docker",
+                    status="SKIPPED"
+                    if status in {"DISABLED", "NOT_REQUESTED"}
+                    else "NOT_AVAILABLE",
+                    execution_status=status,
+                    detail=reason,
                 )
             )
         else:
@@ -462,6 +460,9 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 options = []
                 args = list(a.args)
                 if img == CATALOG[a.name]["image"]:
+                    if not database_ready(a.name):
+                        reason = "DATABASE_UNAVAILABLE"
+                        raise ValueError("incomplete offline database")
                     if a.name == "osv-scanner":
                         db = private_state() / "databases" / "osv"
                         manifest = db / "manifest.json"
@@ -482,12 +483,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     if a.name == "semgrep" and a.name not in c.scanner_binaries:
                         options += ["--entrypoint", "semgrep"]
                     if a.name == "trivy":
-                        database = (
-                            private_state()
-                            / "databases"
-                            / CATALOG["trivy"]["database"].split(":")[-1]
-                            / "db"
-                        )
+                        database = trivy_db()
                         if (
                             not database.is_dir()
                             or database.resolve() != database
@@ -784,3 +780,116 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 await run(adapter)
 
         await asyncio.gather(*(limited(a) for a in active))
+
+
+def activation(
+    c: Config, name: str, enabled: bool, docker: str | None
+) -> tuple[str, str]:
+    if name in c.disabled_scanners:
+        return "DISABLED", "Review disabled_scanners in trusted config."
+    if not enabled:
+        return "NOT_REQUESTED", "Use standard or deep for isolated scans."
+    if name not in c.scanner_images:
+        return (
+            "NOT_CONFIGURED",
+            "Use --official-scanners or configure a digest-pinned image.",
+        )
+    if not docker:
+        return "NOT_INSTALLED", "Provide a trusted Docker CLI outside the target."
+    return "ENABLED", ""
+
+
+def trivy_db() -> Path:
+    return (
+        private_state()
+        / "databases"
+        / CATALOG["trivy"]["database"].split(":")[-1]
+        / "db"
+    )
+
+
+def database_ready(name: str) -> bool:
+    if name not in {"osv-scanner", "trivy"}:
+        return True
+    db = private_state() / "databases"
+    if name == "trivy":
+        root = trivy_db()
+        paths = [root / "trivy.db", root / "metadata.json"]
+    else:
+        root = db / "osv"
+        paths = [
+            root / "manifest.json",
+            *[
+                root / "osv-scalibr" / eco / "all.zip"
+                for eco in ("Go", "crates.io", "npm", "PyPI", "GitHub Actions")
+            ],
+        ]
+    return all(p.resolve() == p and p.is_file() and p.stat().st_size for p in paths)
+
+
+async def preflight(c: Config, name: str, docker: str | None) -> tuple[str, str]:
+    status, reason = activation(c, name, True, docker)
+    if status != "ENABLED" or not docker:
+        return status, reason
+    image = c.scanner_images[name]
+    official = image == CATALOG[name]["image"]
+    with tempfile.TemporaryDirectory() as directory:
+        try:
+            code, raw = await capture(
+                [
+                    docker,
+                    "--config",
+                    directory,
+                    "--host=unix:///var/run/docker.sock",
+                    "image",
+                    "inspect",
+                    "--format",
+                    "{{.Os}} {{.Id}}",
+                    image,
+                ],
+                6,
+            )
+            if code:
+                failure = ERR.get()[0]
+                if failure == "IMAGE_NOT_AVAILABLE":
+                    return (
+                        "IMAGE_NOT_FOUND",
+                        "Prepare the exact pinned image separately.",
+                    )
+                return "EXECUTION_FAILED", (
+                    failure or "Inspect failed"
+                ) + ". Check Docker socket and permissions."
+            if not raw.startswith(b"linux "):
+                return "UNSUPPORTED_PLATFORM", "A Linux image is required."
+            if not re.fullmatch(rb"linux sha256:[0-9a-f]{64}", raw.strip()):
+                return "EXECUTION_FAILED", "Invalid image inspection response."
+            if name in c.scanner_binaries:
+                try:
+                    stage_binary(c.scanner_binaries[name], Path(directory) / "scanner")
+                except FileNotFoundError:
+                    return "NOT_INSTALLED", "Provide the configured executable."
+                except ValueError as exc:
+                    if "Linux binary" in str(exc):
+                        return "UNSUPPORTED_PLATFORM", "Use a Linux ELF binary."
+                    if "digest mismatch" in str(exc):
+                        return (
+                            "VERSION_MISMATCH",
+                            "Verify configured executable SHA256.",
+                        )
+                    return "EXECUTION_FAILED", "Review executable ownership and path."
+            if official and not database_ready(name):
+                return "DATABASE_MISSING", "Prepare the offline database separately."
+            label = CATALOG[name]["version"] if official else "custom digest"
+            reason = label + " image present"
+            if name in c.scanner_binaries:
+                reason += " with verified ELF override"
+            if official and name == "trivy":
+                with (trivy_db() / "metadata.json").open("rb") as stream:
+                    meta = json.loads(stream.read(65536))
+                if not isinstance(meta, dict) or not meta.get("UpdatedAt"):
+                    return "EXECUTION_FAILED", "Check Trivy metadata."
+                if database_overdue(meta.get("NextUpdate"), datetime.now(UTC)):
+                    reason += " · DATABASE_UPDATE_OVERDUE. Refresh separately."
+            return "AVAILABLE", reason
+        except (OSError, TimeoutError, ValueError):
+            return "EXECUTION_FAILED", "Check local Docker access and private state."

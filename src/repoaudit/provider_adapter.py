@@ -14,6 +14,8 @@ def request(
     p: dict[str, object],
     SYSTEM: str,
     schema_factory: Callable[[], dict[str, Any]],
+    *,
+    preview: bool = False,
 ) -> tuple[dict[str, str], dict[str, object]]:
     headers = {}
     messages = [{"role": "user", "content": json.dumps(p)}]
@@ -28,7 +30,7 @@ def request(
         # Limit identifiers to the packet. The validator still checks the returned
         # primary quote, source digest and the full citation list independently.
         provided = p.get("evidence")
-        if isinstance(provided, dict):
+        if isinstance(provided, dict) and "$defs" in schema:
             base = schema["$defs"]["Observation"]
             fields = base["properties"]
 
@@ -68,15 +70,16 @@ def request(
             },
         }
     if c.provider == "anthropic":
-        headers = {
-            "x-api-key": os.environ.get(
-                "ANTHROPIC_API_KEY"
-                if urlsplit(c.endpoint).hostname == "api.anthropic.com"
-                else "REPOAUDIT_PROVIDER_KEY",
-                "",
-            ),
-            "anthropic-version": "2023-06-01",
-        }
+        if not preview:
+            headers = {
+                "x-api-key": os.environ.get(
+                    "ANTHROPIC_API_KEY"
+                    if urlsplit(c.endpoint).hostname == "api.anthropic.com"
+                    else "REPOAUDIT_PROVIDER_KEY",
+                    "",
+                ),
+                "anthropic-version": "2023-06-01",
+            }
         body["system"] = SYSTEM
     else:
         messages.insert(0, {"role": "system", "content": SYSTEM})
@@ -86,7 +89,7 @@ def request(
             and urlsplit(c.endpoint).hostname == "api.openai.com"
             else "REPOAUDIT_PROVIDER_KEY"
         )
-        if c.provider != "ollama" and os.environ.get(key_name):
+        if not preview and c.provider != "ollama" and os.environ.get(key_name):
             headers["Authorization"] = "Bearer " + os.environ[key_name]
 
     if c.provider == "openai" and (

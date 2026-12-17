@@ -1,5 +1,9 @@
 # Release notes
 
+## v0.2.11
+
+Finding Review adds redacted shell and IR evidence with one optional context expansion. Explicit `--independent` samples security controls under the same provider and budget. Local preview reports request sizing, selection and redacted packets. Static Rules recognize additional source and build inputs and record per-file dispositions alongside raw coverage. Doctor distinguishes host discovery, activation and isolated prerequisites. [Pinned AnB comparison](docs/v0.2.11/comparison.md)
+
 ## v0.2.10
 
 RepoAudit enters maintenance mode with this release. Maintenance covers bug fixes, security fixes, dependency updates and compatibility fixes.

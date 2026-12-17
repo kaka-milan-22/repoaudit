@@ -172,6 +172,12 @@ class Coverage(BaseModel):
     skipped: int = 0
     failed: int = 0
     unsupported: int | None = None
+    eligible: int | None = None
+    not_applicable: int | None = None
+    excluded: int | None = None
+    budget_exhausted: int | None = None
+    raw_coverage: float | None = None
+    applicable_coverage: float | None = None
     limitation: str
 
     @computed_field  # type: ignore[prop-decorator]

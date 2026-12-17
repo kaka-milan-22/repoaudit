@@ -145,6 +145,10 @@ class Snapshot:
     deadline: float = field(default_factory=lambda: time.monotonic() + 180)
 
     text_budget: int = MAX_TEXT
+    # Local IR links only. Never serialize the full index in a report or prompt.
+    review_links: dict[tuple[str, int], list[tuple[str, int, str]]] = field(
+        default_factory=dict
+    )
 
     def tick(self) -> None:
         self.count += 1

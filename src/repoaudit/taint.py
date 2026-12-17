@@ -948,6 +948,15 @@ class Engine:
                     target = self.resolve(fn, unit.aliases.get(name, name))
                     if target:
                         reverse[(target.file, target.start)].append(fn)
+                        for origin, related, role in (
+                            (fn, target, "callee"),
+                            (target, fn, "caller"),
+                        ):
+                            links = self.s.review_links.setdefault(
+                                (origin.file, origin.line), []
+                            )
+                            if len(links) < 6:
+                                links.append((related.file, related.line, role))
         # Reverse-call slice from sensitive operations; forward interpretation checks
         # actual arguments and sinks before emitting a verified path.
         for _ in range(7):

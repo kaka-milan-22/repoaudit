@@ -10,6 +10,21 @@ if TYPE_CHECKING:
     from .models import Report
 
 
+def database_overdue(deadline: object, timestamp: datetime) -> bool:
+    overdue = False
+    if isinstance(deadline, str):
+        try:
+            due = datetime.fromisoformat(deadline)
+            overdue = (
+                due.tzinfo is not None
+                and timestamp.tzinfo is not None
+                and due < timestamp
+            )
+        except ValueError:
+            pass
+    return overdue
+
+
 def dependency_assessment(r: Report) -> dict[str, object]:
     checks = {c.name: c.status for c in r.checks if c.name in {"osv-scanner", "trivy"}}
     completed = sum(v in {"PASS", "FINDINGS"} for v in checks.values())
@@ -25,17 +40,7 @@ def dependency_assessment(r: Report) -> dict[str, object]:
     ]
     db = r.metadata.get("trivy_database")
     deadline = db.get("next_update") if isinstance(db, dict) else None
-    overdue = False
-    if isinstance(deadline, str):
-        try:
-            due = datetime.fromisoformat(deadline)
-            overdue = (
-                due.tzinfo is not None
-                and r.timestamp.tzinfo is not None
-                and due < r.timestamp
-            )
-        except ValueError:
-            pass
+    overdue = database_overdue(deadline, r.timestamp)
     status = (
         ("ADVISORIES_REPORTED" if known else "ADVISORY_SEVERITY_UNKNOWN")
         if groups
