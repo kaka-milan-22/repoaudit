@@ -1,0 +1,20 @@
+{
+  "cases": 1954,
+  "commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+  "files": 316,
+  "reasons": {
+    "AMBIGUOUS_CWE_OR_ID": 3,
+    "NO_ANNOTATIONS": 1,
+    "NO_UNIQUE_COMPANION": 30,
+    "TODO": 6
+  },
+  "ref": "semgrep/semgrep-rules",
+  "repoaudit": "74a90e7d78675d8d66745d68cc31d8cd83a9c8e9",
+  "sha": {
+    "holdout-exclusions.jsonl": "ab9207398b3bed6078b75d28e369362eb781afcf085ade00e4152cb881f8e9c1",
+    "holdout-files.jsonl": "acc03d87bbb1edd3f748030b0519267378f66d5d3d352ead5ac8dffe4b94ce00",
+    "holdout-languages.txt": "372c504238c1bf1eb83f0dd816c50d1fd3848a33611bae58b18ed7bd143b0988",
+    "holdout.jsonl": "ff999416f24a958aa3307ca81a5695b4fc00d7b2ac78a0d2178731573eef73fc"
+  },
+  "universe": 348
+}

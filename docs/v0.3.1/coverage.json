@@ -1,0 +1,121 @@
+{
+  "states": {
+    "development": {
+      "0.2.11": {
+        "ANALYZED": 3830
+      },
+      "0.3.0": {
+        "ANALYZED": 3830
+      },
+      "0.3.1": {
+        "ANALYZED": 3830
+      },
+      "Flow": {
+        "ANALYZED": 3830
+      },
+      "NoFlow": {
+        "ANALYZED": 3830
+      },
+      "Rules": {
+        "ANALYZED": 3830
+      },
+      "Semgrep": {
+        "ANALYZED": 3830
+      }
+    },
+    "holdout": {
+      "0.3.0": {
+        "ANALYZED": 1954
+      },
+      "0.3.1": {
+        "ANALYZED": 1954
+      },
+      "Flow": {
+        "ANALYZED": 1954
+      },
+      "NoFlow": {
+        "ANALYZED": 1954
+      },
+      "Rules": {
+        "ANALYZED": 1954
+      },
+      "Semgrep": {
+        "ANALYZED": 1954
+      }
+    }
+  },
+  "paired": {
+    "development": {
+      "go": {
+        "N": 1350,
+        "verdict": {
+          "TP": 143,
+          "TN": 659,
+          "FP": 16,
+          "FN": 532
+        },
+        "structural": {},
+        "no_anchor_positive": 417
+      },
+      "python": {
+        "N": 1230,
+        "verdict": {
+          "TP": 88,
+          "FN": 364,
+          "TN": 756,
+          "FP": 22
+        },
+        "structural": {},
+        "no_anchor_positive": 331
+      },
+      "rust": {
+        "N": 1250,
+        "verdict": {
+          "TN": 625,
+          "FN": 573,
+          "TP": 52
+        },
+        "structural": {
+          "ANALYZED": 131,
+          "PARTIAL": 1119
+        },
+        "no_anchor_positive": 487
+      }
+    },
+    "holdout": {
+      "go": {
+        "N": 334,
+        "verdict": {
+          "TP": 25,
+          "TN": 132,
+          "FP": 8,
+          "FN": 169
+        },
+        "structural": {},
+        "no_anchor_positive": 0
+      },
+      "python": {
+        "N": 1594,
+        "verdict": {
+          "FN": 869,
+          "TN": 589,
+          "TP": 121,
+          "FP": 15
+        },
+        "structural": {},
+        "no_anchor_positive": 0
+      },
+      "rust": {
+        "N": 26,
+        "verdict": {
+          "FN": 20,
+          "TN": 6
+        },
+        "structural": {
+          "ANALYZED": 26
+        },
+        "no_anchor_positive": 0
+      }
+    }
+  }
+}

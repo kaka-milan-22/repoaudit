@@ -1,5 +1,7 @@
 # Semgrep 上下文校准
 
+这是 RepoAudit v0.3.1 本地编写的分类逻辑，使用已有的 Python AST 和 Go Tree-sitter。冻结模块 SHA256 为 `309c277087b5cc8a4d3bf4b986480bc8dda0594992df48a7b09da269832ba8af`。请同时查看[格式化规则的已知限制](validation.md)。
+
 [apply_context](../../src/repoaudit/context_filter.py) 在外部 scanner 完成后、合并证据前调用一次。它将能在同一 sink 证明输入受限的 Semgrep Finding 从 `findings` 移到 `capabilities`，保留原始 evidence、scanner_evidence、CWE、严重性、置信度和建议。唯一更新的 Finding 字段是 `classification_basis`，在原始风险名称后追加下表的依据。由该字段派生的 fingerprint 会随分类改变。复核原始命中应使用 rule ID、路径、行、列和摘要。
 
 只接受下表列出的完整 rule ID，支持 `semgrep/` 和 `semgrep/policy.` 前缀。使用同一快照的源文本核对 SHA256 行摘要和调用起点，将一基 Unicode 列换算为 AST 的零基 UTF-8 字节偏移。同一行的多个调用分别判定。缺失位置、摘要不一致、已验证的 Finding、其他 scanner 或无法证明约束的命中全部保留。校准不运行目标代码，不查询网络，不改变 pinned pack、原始回执、scanner checks 或 coverage。最终 JSON 的 pack 信息在 `metadata.rule_set_provenance.semgrep`，本模块摘要在 `metadata.context_filter_sha256`。
