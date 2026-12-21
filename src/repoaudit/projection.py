@@ -128,6 +128,8 @@ class FileCoverage:
         self.unmapped = 0
         self.diagnostics: list[dict[str, object]] = []
         self.omitted_diagnostics = 0
+        self.parse_regions: list[dict[str, int]] = []
+        self.omitted_regions = 0
 
     def _mark(self, path: str, status: str, reason: str) -> None:
         name = path.removeprefix("/scan/").removeprefix("./")
@@ -182,6 +184,35 @@ class FileCoverage:
                         and isinstance(details[1][0], dict)
                     ):
                         row["region_count"] = len(details[1])
+                        spans = details[1]
+                        self.omitted_regions += len(spans)
+                        if index is not None:
+                            for region in spans[: 512 - len(self.parse_regions)]:
+                                if (
+                                    not isinstance(region, dict)
+                                    or region.get("path", path) != path
+                                ):
+                                    continue
+                                coords = {
+                                    end + "_" + key: region[end].get(key)
+                                    for end in ("start", "end")
+                                    if isinstance(region.get(end), dict)
+                                    for key in ("line", "col")
+                                }
+                                if len(coords) != 4 or not all(
+                                    type(v) is int and 0 < v <= 2**31 - 1
+                                    for v in coords.values()
+                                ):
+                                    continue
+                                if (coords["end_line"], coords["end_col"]) < (
+                                    coords["start_line"],
+                                    coords["start_col"],
+                                ):
+                                    continue
+                                self.parse_regions.append(
+                                    {"file_index": index, **coords}
+                                )
+                                self.omitted_regions -= 1
                         first = details[1][0]
                         if first.get("path", path) == path:
                             span = first
@@ -267,6 +298,8 @@ class FileCoverage:
                 for (state, note), indices in sorted(groups.items())
             ],
             "diagnostics": self.diagnostics if self.confirmed else [],
+            "parse_regions": self.parse_regions if self.confirmed else [],
+            "omitted_or_invalid_regions": self.omitted_regions,
             "omitted_diagnostics": self.omitted_diagnostics,
             "unmapped_observations": self.unmapped,
             "limitation": _LIMITS[check.name],

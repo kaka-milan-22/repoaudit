@@ -602,6 +602,27 @@ def render(r: Report, fmt: str) -> str:
             + "</pre></details></html>"
         )
     if fmt == "sarif":
+        invocations = []
+        coverage = obj["metadata"].get("scanner_coverage", {})
+        if isinstance(coverage, dict) and isinstance(coverage.get("semgrep"), dict):
+            semgrep = coverage["semgrep"]
+            state = semgrep.get("analysis_status")
+            if state in {"SCAN_FAILED", "PARTIAL_ANALYSIS", "TIMEOUT"}:
+                invocations.append(
+                    {
+                        "executionSuccessful": False,
+                        "toolExecutionNotifications": [
+                            {
+                                "level": "warning"
+                                if state == "PARTIAL_ANALYSIS"
+                                else "error",
+                                "message": {
+                                    "text": f"Semgrep {state}. See properties.metadata.scanner_coverage.semgrep for parser regions and coverage."
+                                },
+                            }
+                        ],
+                    }
+                )
         results = [
             {
                 "ruleId": f.id,
@@ -688,6 +709,7 @@ def render(r: Report, fmt: str) -> str:
                                 "version": version("repoaudit"),
                             }
                         },
+                        **({"invocations": invocations} if invocations else {}),
                         "columnKind": "unicodeCodePoints",
                         "results": results,
                         "properties": obj,

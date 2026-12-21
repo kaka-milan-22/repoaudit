@@ -28,6 +28,7 @@ from .models import Category, Check, Finding, Report
 from .projection import FileCoverage, Projection
 from .secret_context import classify
 from .semgrep_policy import policy_bytes, provenance, rule_info
+from .semgrep_recovery import supplemental
 
 CATALOG: dict[str, dict[str, str]] = json.loads(
     files("repoaudit").joinpath("scanner-lock.json").read_bytes()
@@ -694,6 +695,28 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 positions = locations(
                     a, obj, rows, projection, img, raw_digest, catalog_binary
                 )
+                file_coverage.observe(a.name, obj, {p[0] for p in positions})
+                if (
+                    a.name == "semgrep"
+                    and catalog_binary
+                    and file_coverage.parse_regions
+                ):
+                    extra: dict[str, object] = {}
+                    receipt["supplemental"] = extra
+                    recovered = await supplemental(
+                        capture=capture,
+                        cmd=cmd,
+                        docker=docker,
+                        source=source,
+                        files=s.files,
+                        paths=list(projection.index),
+                        regions=file_coverage.parse_regions,
+                        receipt=extra,
+                        deadline=start + timeout,
+                        version=CATALOG["semgrep"]["version"],
+                    )
+                    for location, supplemental_record in recovered.items():
+                        positions.setdefault(location, [supplemental_record])
                 findings = []
                 current_path = ""
                 lines: list[str] = []
@@ -751,6 +774,10 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         signal.weaknesses = list(info.cwe)
                         signal.classification_basis = info.risk
                         signal.recommendation = info.recommendation
+                        if supplemental_records := positions[path, line, rule, column]:
+                            signal.scanner_evidence = supplemental_records
+                            signal.verification = "PARTIAL_PATH"
+                            signal.analysis_limit = "Isolated subexpression only. The primary parser reported incomplete syntax coverage."
                     if a.format == "gitleaks":
                         signal = findings[-1]
                         signal.scanner_evidence = positions[path, line, rule, column]
@@ -771,7 +798,6 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     }
                     individual = scorecard_checks(obj)
                     policy_findings = any(x["status"] == "FINDINGS" for x in individual)
-                file_coverage.observe(a.name, obj, {p[0] for p in positions})
                 if a.format == "semgrep" and not semgrep_errors:
                     semgrep_errors = sum(
                         status in {"FAILED", "TIMEOUT"}

@@ -269,6 +269,17 @@ def scan(
             typer.echo(render(r, format.value))
         storage.record(r)
         if strict_exit:
+            coverage = r.metadata.get("scanner_coverage")
+            semgrep = coverage.get("semgrep", {}) if isinstance(coverage, dict) else {}
+            if semgrep.get("analysis_status") in {
+                "SCAN_FAILED",
+                "PARTIAL_ANALYSIS",
+                "TIMEOUT",
+            }:
+                typer.echo(
+                    f"Semgrep {semgrep['analysis_status']} · parse regions {len(semgrep.get('parse_regions', []))} · see metadata.scanner_coverage.semgrep",
+                    err=True,
+                )
             raise typer.Exit(
                 {"PASS": 0, "FINDINGS_DETECTED": 1, "INCOMPLETE": 2, "ERROR": 3}[
                     r.scan_outcome
