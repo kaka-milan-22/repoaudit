@@ -143,11 +143,14 @@ def test_bounded_scanner_timeouts():
     from pydantic import ValidationError
 
     assert Config().scanner_parallelism == 1
-    assert Config().scanner_timeouts == {"gitleaks": 180}
+    assert Config().scanner_timeouts == {"gitleaks": 180, "scorecard": 90}
     assert (
         Config(scanner_parallelism=6, scanner_timeouts={"syft": 1}).scanner_parallelism
         == 6
     )
+    manual = Config(scanner_timeouts={"scorecard": 12})
+    assert manual.scanner_timeouts == {"scorecard": 12}
+    assert Config().scanner_timeouts["scorecard"] == 90
     for invalid in ({"other": 30}, {"syft": 181}, {"syft": 0}, {"syft": True}):
         with pytest.raises(ValidationError):
             Config(scanner_timeouts=invalid)

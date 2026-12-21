@@ -92,7 +92,10 @@ class Config(PricingMetadata):
     flow_seconds: int = Field(default=75, ge=1, le=180)
     flow_expressions: int = Field(default=2_000_000, ge=1000, le=8_000_000)
     text_budget_mib: int = Field(default=128, ge=1, le=512)
-    scanner_timeouts: dict[ScannerName, ScannerSeconds] = {"gitleaks": 180}
+    scanner_timeouts: dict[ScannerName, ScannerSeconds] = {
+        "gitleaks": 180,
+        "scorecard": 90,
+    }
     scanner_parallelism: int = Field(default=1, ge=1, le=6)
     scanner_images: dict[str, str] = {}
     scanner_binaries: dict[str, PinnedBinary] = {}
