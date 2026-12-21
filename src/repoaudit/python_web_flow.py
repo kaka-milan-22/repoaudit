@@ -13,7 +13,7 @@ from string import Formatter
 from .flow import source_column
 from .models import Check, Evidence, Finding, Flow, Report
 
-RULE_VERSION = "0.3.1-python-web-2"
+RULE_VERSION = "0.3.1-python-web-3"
 MAX_STEPS = 32_000
 MAX_FIELDS = 64
 MAX_LOCALS = 512
@@ -138,6 +138,9 @@ class Value:
     fields: dict[Key, "Value"] = field(default_factory=dict)
     function: Function | None = None
     resolved: bool = False
+    imported: bool = False
+    constructed: bool = False
+    delimiters: frozenset[tuple[str, str]] = frozenset()
 
 
 EMPTY = Value()
@@ -146,6 +149,75 @@ EMPTY = Value()
 ANY_ENTRY = ("mapping", "*")
 ABSENT = Value(ref="absent")
 type Scope = dict[str, Value]
+
+_EXTERNAL_RESULT = "Unresolved method result from imported constructor or factory"
+
+
+def literal_constraints(
+    condition: ast.expr, truth: bool = False, depth: int = 0
+) -> list[tuple[str, str, str]]:
+    """Facts implied on the surviving side of a terminating guard.
+
+    Only conjunctions of required predicates are useful. An alternative
+    predicate, mutation or unsupported expression cannot certify containment.
+    """
+    if depth >= 8:
+        return []
+    if isinstance(condition, ast.UnaryOp) and isinstance(condition.op, ast.Not):
+        return literal_constraints(condition.operand, not truth, depth + 1)
+    if isinstance(condition, ast.BoolOp) and isinstance(condition.op, ast.And) == truth:
+        facts: list[tuple[str, str, str]] = []
+        for term in condition.values:
+            required = literal_constraints(term, truth, depth + 1)
+            if not required or len(facts) + len(required) > MAX_FIELDS:
+                return []
+            facts.extend(required)
+        return facts
+    if (
+        truth
+        and isinstance(condition, ast.Call)
+        and isinstance(condition.func, ast.Attribute)
+        and condition.func.attr in {"startswith", "endswith"}
+        and isinstance(condition.func.value, ast.Name)
+        and not condition.keywords
+        and len(condition.args) == 1
+        and isinstance(condition.args[0], ast.Constant)
+        and isinstance(condition.args[0].value, str)
+        and condition.args[0].value in ("'", '"')
+    ):
+        return [(condition.func.value.id, condition.args[0].value, condition.func.attr)]
+    if (
+        isinstance(condition, ast.Compare)
+        and len(condition.ops) == 1
+        and isinstance(condition.ops[0], ast.NotIn if truth else ast.In)
+        and isinstance(condition.left, ast.Constant)
+        and isinstance(condition.left.value, str)
+        and condition.left.value in ("'", '"')
+        and isinstance(value := condition.comparators[0], ast.Subscript)
+        and isinstance(value.value, ast.Name)
+        and isinstance(s := value.slice, ast.Slice)
+        and s.step is None
+        and isinstance(s.lower, ast.Constant)
+        and s.lower.value == 1
+        and isinstance(s.upper, ast.UnaryOp)
+        and isinstance(s.upper.op, ast.USub)
+        and isinstance(s.upper.operand, ast.Constant)
+        and s.upper.operand.value == 1
+    ):
+        return [(value.value.id, condition.left.value, "excluded_inside")]
+    return []
+
+
+def literal_only(value: Value) -> bool:
+    # A matching delimiter at both ends with none inside leaves a single
+    # string-literal token or invalid syntax. No quote can close it early.
+    return any(
+        all(
+            (q, fact) in value.delimiters
+            for fact in ("startswith", "endswith", "excluded_inside")
+        )
+        for q in ("'", '"')
+    )
 
 
 def constant(x: object) -> Value:
@@ -369,9 +441,13 @@ class Analyzer:
                 a,
                 partial=a.partial or b.partial,
                 prefix=a.prefix if a.prefix == b.prefix else "",
+                delimiters=a.delimiters & b.delimiters,
             )
         if a.trace or b.trace:
-            return a if a.trace else b
+            traced = a if a.trace else b
+            return (
+                replace(traced, delimiters=frozenset()) if traced.delimiters else traced
+            )
         return Value(ref=a.ref) if a.ref == b.ref else EMPTY
 
     def update(self, obj: Value, fields: dict[Key, Value]) -> None:
@@ -401,6 +477,8 @@ class Analyzer:
         return default if entry is ABSENT else entry
 
     def assign(self, n: ast.expr, v: Value) -> None:
+        if v.delimiters:
+            v = replace(v, delimiters=frozenset())
         if self.uncertain and v.trace:
             v = replace(v, partial=True)
         if isinstance(n, ast.Name):
@@ -456,7 +534,11 @@ class Analyzer:
                 "hostname",
             }:
                 return obj
-            return Value(ref=obj.ref + "." + n.attr) if obj.ref else EMPTY
+            return (
+                Value(ref=obj.ref + "." + n.attr, imported=obj.imported)
+                if obj.ref
+                else EMPTY
+            )
         if isinstance(n, ast.Subscript):
             obj = self.expr(n.value)
             if isinstance(n.slice, ast.Slice):
@@ -748,9 +830,14 @@ class Analyzer:
             "eval",
             "builtins.eval",
         }:
-            self.emit(
-                "EVAL" if q.endswith("eval") else "CODE", n, kw.get("source", val)
-            )
+            program = kw.get("source", val)
+            if not (
+                n.args
+                and isinstance(n.args[0], ast.Name)
+                and "source" not in kw
+                and literal_only(program)
+            ):
+                self.emit("EVAL" if q.endswith("eval") else "CODE", n, program)
         elif (
             q in _HTTP
             or q == "urllib.request.urlopen"
@@ -781,6 +868,7 @@ class Analyzer:
         if q in _TRANSFORMS:
             return replace(
                 val,
+                delimiters=frozenset(),
                 ref="url_parts"
                 if q in {"urllib.parse.urlparse", "urllib.parse.urlsplit"}
                 else "",
@@ -811,6 +899,24 @@ class Analyzer:
                 ref="mapping" if q == "dict" else "namespace",
                 fields={key: item for key, item in kw.items()},
             )
+        if (obj.imported or fn.imported) and not n.args and not n.keywords:
+            return Value(constructed=True)
+        if (
+            obj.constructed
+            and attr
+            and len(args) == 1
+            and not n.keywords
+            and val.trace
+            and not any(ev.indicator == _EXTERNAL_RESULT for ev in val.trace)
+        ):
+            # The callee is unavailable. Model at most one uncertain return
+            # edge and require a subsequent, independently recognized sink.
+            if len(val.trace) >= MAX_TRACE:
+                raise Limit("trace")
+            return Value(
+                trace=(*val.trace, self.ev(n, _EXTERNAL_RESULT)),
+                partial=True,
+            )
         return Value()
 
     def invoke(
@@ -828,6 +934,8 @@ class Analyzer:
             value = (
                 args[i] if i < len(params) and i < len(args) else kw.get(arg.arg, EMPTY)
             )
+            if value.delimiters:
+                value = replace(value, delimiters=frozenset())
             if (
                 root
                 and arg.arg == "request"
@@ -881,6 +989,13 @@ class Analyzer:
         # Evidence of filtering does not prove full validation. Keep findings
         # on all but bounded constant choices or established containment.
         test = n.test
+        for name, delimiter, fact in literal_constraints(test):
+            self.tick()
+            current = self.env.get(name, EMPTY)
+            if current.trace:
+                self.env[name] = replace(
+                    current, delimiters=current.delimiters | {(delimiter, fact)}
+                )
         for part in ast.walk(test):
             self.tick()
             if not (
@@ -946,7 +1061,8 @@ class Analyzer:
                     )
                     key = alias.asname or alias.name.partition(".")[0]
                     self.env[key] = Value(
-                        ref=prefix + (alias.name if alias.asname else key)
+                        ref=prefix + (alias.name if alias.asname else key),
+                        imported=True,
                     )
             elif isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 self.env[s.name] = Value(function=s)
