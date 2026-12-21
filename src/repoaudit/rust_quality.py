@@ -11,7 +11,7 @@ from tree_sitter import Node
 from .language_ir import child, parser, txt
 from .models import Evidence, Finding, Flow, Report
 
-RULE_VERSION = "0.3.1-rust-request-2"
+RULE_VERSION = "0.3.1-rust-request-3"
 MAX_BYTES = 256 * 1024
 MAX_NODES = 25000
 MAX_FILE = 64
@@ -76,6 +76,16 @@ RULES = {
         "Request value controls an HTTP destination",
         "Allowlist destinations and revalidate resolved addresses and redirects.",
     ),
+    "ENV": (
+        200,
+        "Process environment reaches an HTTP response",
+        "Send an explicit allowlist of public fields. Keep process configuration private.",
+    ),
+    "ERROR": (
+        209,
+        "Internal diagnostic detail reaches an HTTP error response",
+        "Return an opaque incident identifier and keep internal diagnostics in protected logs.",
+    ),
     "TLS": (
         295,
         "TLS builder accepts invalid server certificates",
@@ -99,6 +109,10 @@ class _Value:
     request: bool = False
     html: bool = False
     fixed_origin: bool = False
+    angle_filtered: bool = False
+    parsed: bool = False
+    detail: tuple[Evidence, ...] = ()
+    disclosure: str = ""
     fields: dict[str, _Value] = field(default_factory=dict)
 
 
@@ -118,6 +132,8 @@ def _operand(n: Node) -> Node | None:
 
 def _method(call: Node) -> tuple[Node | None, str]:
     fn = child(call, "function")
+    if fn and fn.type == "generic_function":
+        fn = child(fn, "function")
     if not fn or fn.type != "field_expression":
         return None, ""
     return child(fn, "value"), txt(child(fn, "field"))
@@ -130,15 +146,56 @@ def _literal(item: Node) -> str | None:
 
 
 def _returned(n: Node) -> bool:
-    """An inferred HTML response must leave the handler, not just be built."""
+    """An inferred response must leave the handler, not just be built."""
     parent = n.parent
     if parent and parent.type == "return_expression":
         return True
-    if not parent or parent.type != "block":
+    if not parent:
         return False
-    return (
-        next((x for x in reversed(parent.named_children) if not x.is_extra), None) == n
-    )
+    if parent.type == "expression_statement":
+        return parent.children[-1].type != ";" and _returned(parent)
+    if parent.type == "match_expression" and n.type != "match_block":
+        return False
+    if parent.type in {"match_arm", "match_block", "match_expression"}:
+        return _returned(parent)
+    if parent.type != "block" or not parent.parent:
+        return False
+    last = next((x for x in reversed(parent.named_children) if not x.is_extra), None)
+    return n == last and (parent.parent.type == "function_item" or _returned(parent))
+
+
+def _returns(stmt: Node) -> bool:
+    if stmt.type == "expression_statement":
+        return (expr := _operand(stmt)) is not None and expr.type == "return_expression"
+    return stmt.type == "return_expression"
+
+
+def _guard(cond: Node) -> tuple[str, str] | None:
+    """Only model side-effect-free tests that reject a subset of possible values."""
+    if cond.type == "binary_expression":
+        lhs, rhs = child(cond, "left"), child(cond, "right")
+        op = txt(child(cond, "operator"))
+        if not lhs or not rhs:
+            return None
+        if op == "||":
+            a, b = _guard(lhs), _guard(rhs)
+            return a if a == b else None
+        if op == "==" and lhs.type == "identifier" and _literal(rhs) is not None:
+            return txt(lhs), "literal"
+        if op in {">", ">="} and re.fullmatch(r"[1-9][0-9]{1,8}", txt(rhs)):
+            obj, method = _method(lhs)
+            if obj and obj.type == "identifier" and method == "len" and not _args(lhs):
+                return txt(obj), "length"
+    if cond.type == "call_expression":
+        obj, method = _method(cond)
+        if (
+            obj
+            and obj.type == "identifier"
+            and method == "contains"
+            and [x.type for x in _args(cond)] == ["char_literal"]
+        ):
+            return txt(obj), "character"
+    return None
 
 
 class _Inspect:
@@ -147,7 +204,12 @@ class _Inspect:
         self.lines = data.split(b"\n")
         self.digests: dict[int, str] = {}
         self.aliases: dict[str, str] = {}
+        self.local_modules: set[str] = set()
         self.bindings: dict[str, _Value] = {}
+        self.renderers: dict[str, tuple[str, Node]] = {}
+        self.expansion = 0
+        self.shell_only: set[tuple[int, int | None]] = set()
+        self.allow_renderers = False
         self.count = 0
         self.gaps = 0
 
@@ -165,16 +227,36 @@ class _Inspect:
         )
 
     def via(self, value: _Value, n: Node, label: str) -> _Value:
-        if not value.path:
+        if not (value.path or value.detail):
             return value
-        if len(value.path) >= 16:
+        if max(len(value.path), len(value.detail)) >= 16:
             self.gaps += 1
             return EMPTY
-        return replace(value, path=(*value.path, self.evidence(n, label)))
+        step = self.evidence(n, label)
+        return replace(
+            value,
+            path=(*value.path, step) if value.path else (),
+            detail=(*value.detail, step) if value.detail else (),
+        )
 
-    def emit(self, rule: str, call: Node, value: _Value | None = None) -> None:
-        if value is not None and not value.path:
-            return
+    def emit(
+        self,
+        rule: str,
+        call: Node,
+        value: _Value | None = None,
+        *,
+        shell_text: bool = False,
+    ) -> None:
+        steps: list[Evidence] = []
+        if value is not None:
+            steps = list(value.detail if rule == value.disclosure else value.path)
+            if not steps:
+                return
+            if (steps[0].line, steps[0].column) in self.shell_only and not shell_text:
+                return
+            if value.angle_filtered and rule == "HTML":
+                self.gaps += 1
+                return
         total = self.report.metadata.get("rust_quality_findings", 0)
         if self.count >= MAX_FILE or not isinstance(total, int) or total >= MAX_TOTAL:
             raise _Limit("finding budget")
@@ -182,15 +264,23 @@ class _Inspect:
         self.report.metadata["rust_quality_findings"] = total + 1
         cwe, title, recommendation = RULES[rule]
         sink = self.evidence(call, title)
-        steps = list(value.path) if value else []
+        basis = "RUST_API_" + rule
         if steps:
+            diagnostic = rule in {"ENV", "ERROR"}
+            basis = (
+                "RUST_" + rule + "_TO_RESPONSE"
+                if diagnostic
+                else "RUST_REQUEST_TO_" + rule
+            )
             self.report.flows.append(
                 Flow(
                     source=steps[0],
                     supporting_evidence=steps[1:],
                     transformations=[e.indicator for e in steps[1:]],
                     sink=sink,
-                    data_type="HTTP request input",
+                    data_type=steps[0].indicator
+                    if diagnostic
+                    else "HTTP request input",
                     status="verified",
                     confidence="MEDIUM",
                     destination=title,
@@ -209,8 +299,7 @@ class _Inspect:
                 weaknesses=[f"CWE-{cwe}"],
                 verification="STATIC_PATH_VERIFIED" if steps else "HEURISTIC_MATCH",
                 detection_method="STATIC_DATA_FLOW" if steps else "STRUCTURAL_ANALYSIS",
-                classification_basis=("RUST_REQUEST_TO_" if steps else "RUST_API_")
-                + rule,
+                classification_basis=basis,
                 analysis_limit="File-local Rust syntax only. Types, external validation, response content type and runtime reachability are unconfirmed.",
             )
         )
@@ -234,7 +323,10 @@ class _Inspect:
         if not fn or fn.type not in {"identifier", "scoped_identifier"}:
             return ""
         first, sep, rest = txt(fn).partition("::")
-        return self.aliases.get(first, first) + sep + rest
+        qualified = self.aliases.get(first, first) + sep + rest
+        if qualified.partition("::")[0] in self.local_modules:
+            return ""
+        return qualified
 
     def structure(self, call: Node) -> None:
         api = self.api(call)
@@ -308,6 +400,7 @@ class _Inspect:
         # Escaped braces are literal. Explicit indices don't advance the cursor.
         template = template.replace("{{", "").replace("}}", "")
         supplied = iter(positional)
+        result = EMPTY
         for placeholder in re.finditer(
             r"\{([a-zA-Z_]\w*|[0-9]+)?(?::[^{}]*)?\}", template
         ):
@@ -319,16 +412,50 @@ class _Inspect:
                 val = positional[idx] if idx < len(positional) else EMPTY
             else:
                 val = named.get(key, self.bindings.get(key, EMPTY))
-            if val.path:
-                result = self.via(val, n, "Rust format interpolation")
-                return replace(
+            if val.detail and not result.detail:
+                detail = self.via(val, n, "Diagnostic interpolation")
+                result = replace(
+                    result, detail=detail.detail, disclosure=detail.disclosure
+                )
+            if val.path and not result.path:
+                # Removing '<' and '>' alone does not escape attribute quotes.
+                prefix = template[: placeholder.start()]
+                quoted = re.search(r"""<[A-Za-z][^<>]*=\s*\\?["']$""", prefix)
+                if val.angle_filtered and not quoted:
+                    self.gaps += 1
+                    continue
+                result = replace(
                     result,
+                    path=self.via(val, n, "Rust format interpolation").path,
                     html=bool(re.search(r"<[A-Za-z][^<>]*>", template)),
                     fixed_origin=bool(
                         re.match(r"(?i)https?://[A-Za-z0-9.-]+(?::\d+)?[/?#]", template)
                     ),
                 )
-        return EMPTY
+        # A formatted query is not evidence of SQL execution. If forwarded in
+        # an error response, the query itself is the disclosed internal detail.
+        if (
+            result.path
+            and not result.detail
+            and re.match(r"(?is)^\s*SELECT\b.{1,512}\bFROM\s+[A-Za-z_]\w*\b", template)
+        ):
+            return replace(
+                result, detail=(self.evidence(n, "SQL query text"),), disclosure="ERROR"
+            )
+        return result
+
+    def renderer(self, call: Node, name: str, value: _Value) -> _Value:
+        # Only inline one-expression format! helpers, with an isolated scope.
+        param, expr = self.renderers[name]
+        self.expansion += expr.end_byte - expr.start_byte
+        if self.expansion > MAX_BYTES:
+            raise _Limit("format helper budget")
+        outer = self.bindings
+        try:
+            self.bindings = {param: self.via(value, call, "Local format argument")}
+            return self.via(self.formatted(expr), call, "Local format return")
+        finally:
+            self.bindings = outer
 
     def command(self, call: Node, n: Node) -> None:
         groups: list[list[Node]] = []
@@ -370,10 +497,22 @@ class _Inspect:
             return
         actual = _literal(args[0]) or ""
         if (actual if flag == "-c" else actual.lower()) == flag:
-            self.emit("COMMAND", call, self.expr(args[1]))
+            self.emit("COMMAND", call, self.expr(args[1]), shell_text=True)
 
     def call(self, n: Node) -> _Value:
         receiver, method = _method(n)
+        if (
+            receiver
+            and method == "call"
+            and not _args(n)
+            and self.api(receiver) in {"ureq::get", "ureq::head", "ureq::delete"}
+        ):
+            url = _args(receiver)
+            if len(url) == 1:
+                target = self.expr(url[0])
+                if not target.fixed_origin:
+                    self.emit("SSRF", n, target)
+            return EMPTY
         if receiver and method in {"output", "spawn", "status"}:
             self.command(n, receiver)
             return EMPTY
@@ -400,6 +539,29 @@ class _Inspect:
         first = args[0] if args else EMPTY
         if base.request and method in REQUEST_METHODS:
             return self.request(n)
+        if base.path and method == "parse" and not raw:
+            self.gaps += 1  # the success value and its type remain unmodeled
+            return _Value(parsed=True)
+        if (
+            base.path
+            and method == "replace"
+            and len(raw) == 2
+            and txt(raw[0]) in {"'<'", "'>'"}
+            and _literal(raw[1]) == ""
+        ):
+            return replace(
+                self.via(base, n, "Angle bracket removal"), angle_filtered=True
+            )
+        if (
+            receiver
+            and method == "collect"
+            and not raw
+            and self.api(receiver) in {"std::env::vars", "std::env::vars_os"}
+        ):
+            return _Value(
+                detail=(self.evidence(n, "Process environment inventory"),),
+                disclosure="ENV",
+            )
         if method in {
             "to_string",
             "as_str",
@@ -415,6 +577,38 @@ class _Inspect:
         if method == "join":
             return self.via(base if base.path else first, n, "Path join")
         api = self.api(n)
+        if (
+            self.allow_renderers
+            and api in self.renderers
+            and api not in self.bindings
+            and len(args) == 1
+        ):
+            return self.renderer(n, api, first)
+        if (
+            api
+            in {
+                "std::backtrace::Backtrace::capture",
+                "std::backtrace::Backtrace::force_capture",
+            }
+            and not args
+        ):
+            return _Value(
+                detail=(self.evidence(n, "Rust backtrace"),), disclosure="ERROR"
+            )
+        if first.detail and _returned(n):
+            error = api.endswith("Response::error") or (
+                method == "body"
+                and receiver
+                and self.api(receiver).endswith("HttpResponse::InternalServerError")
+            )
+            success = api.endswith(("Response::ok", "Response::html")) or (
+                method == "body"
+                and receiver
+                and self.api(receiver).endswith("HttpResponse::Ok")
+            )
+            if error or (first.disclosure == "ENV" and success):
+                self.emit(first.disclosure, n, first)
+                return EMPTY
         if api in {"std::path::Path::new", "std::path::PathBuf::from", "String::from"}:
             return first
         if any(
@@ -450,7 +644,7 @@ class _Inspect:
             )
         ):
             self.emit("HTML", n, first)
-        elif base.path or any(x.path for x in args):
+        elif base.path or base.detail or any(x.path or x.detail for x in args):
             self.gaps += 1
         return EMPTY
 
@@ -494,8 +688,52 @@ class _Inspect:
                 self.bindings[txt(target)] = self.via(value, n, "Local binding")
             else:
                 self.stop()
-        elif n.type in {"match_expression", "if_expression"}:
-            self.expr(child(n, "value", "condition"))
+        elif n.type == "if_expression":
+            condition, yes = child(n, "condition"), child(n, "consequence")
+            tail = (
+                next((x for x in reversed(yes.named_children) if not x.is_extra), None)
+                if yes
+                else None
+            )
+            check = (
+                _guard(condition) if condition and not child(n, "alternative") else None
+            )
+            if check and tail and _returns(tail):
+                key, kind = check
+                value = self.bindings.get(key, EMPTY)
+                if value.path:
+                    # The branch that exits is deliberately not explored. A
+                    # character filter is followed only for shell command text.
+                    self.gaps += 1
+                    if kind == "character":
+                        source = value.path[0]
+                        self.shell_only.add((source.line, source.column))
+                    self.bindings[key] = self.via(
+                        value, n, "Early return after " + kind + " test"
+                    )
+                    return EMPTY
+            self.expr(condition)
+            self.stop()
+        elif n.type == "match_expression":
+            subject = self.expr(child(n, "value"))
+            body = child(n, "body")
+            if subject.parsed and body and _returned(n):
+                # On parse failure the original input survives unchanged. Do
+                # not give the parsed value or the error object request taint.
+                for arm in body.named_children:
+                    pat, expr = child(arm, "pattern"), child(arm, "value")
+                    if not pat or not expr or child(pat, "condition"):
+                        break
+                    match = re.fullmatch(r"Err\s*\(\s*(\w+)\s*\)", txt(pat))
+                    if match:
+                        self.bindings.pop(match[1], None)
+                        if expr.type == "block":
+                            self.statements(expr)
+                        else:
+                            self.expr(expr)
+                        break
+                    if not re.fullmatch(r"Ok\s*\(\s*\w+\s*\)", txt(pat)):
+                        break
             self.stop()
         elif n.type in {
             "block",
@@ -517,10 +755,22 @@ class _Inspect:
         if not params or not body:
             return
         self.bindings = {}
+        self.shell_only.clear()
+        self.allow_renderers = bool(
+            n.parent
+            and n.parent.type == "source_file"
+            and not any(stmt.type == "use_declaration" for stmt in body.named_children)
+        )
         response = txt(child(n, "return_type"))
         for p in params.named_children:
             target = child(p, "pattern")
             ty = txt(child(p, "type"))
+            if (
+                not target
+                or target.type != "identifier"
+                or txt(target) in self.renderers
+            ):
+                self.allow_renderers = False
             if (
                 target
                 and target.type == "identifier"
@@ -535,18 +785,28 @@ class _Inspect:
                 self.bindings[txt(target)] = _Value(request=True)
         if not self.bindings:
             return
+        self.statements(body)
+
+    def statements(self, body: Node) -> None:
         for stmt in body.named_children:
             self.expr(stmt)
-            if (
-                not self.bindings
-                or stmt.type == "return_expression"
-                or (
-                    stmt.type == "expression_statement"
-                    and (op := _operand(stmt))
-                    and op.type == "return_expression"
-                )
-            ):
+            if not self.bindings or _returns(stmt):
                 break
+
+    def index_renderer(self, fn: Node) -> None:
+        params, body = child(fn, "parameters"), child(fn, "body")
+        if not params or not body or params.named_child_count != 1:
+            return
+        param = child(params.named_children[0], "pattern")
+        if not param or param.type != "identifier":
+            return
+        statements = [x for x in body.named_children if not x.is_extra]
+        if (
+            len(statements) == 1
+            and statements[0].type == "macro_invocation"
+            and txt(child(statements[0], "macro")) in {"format", "std::format"}
+        ):
+            self.renderers[txt(child(fn, "name"))] = (txt(param), statements[0])
 
     def analyze(self, root: Node, flow: bool, rules: bool) -> None:
         stack = [(root, 0)]
@@ -566,6 +826,8 @@ class _Inspect:
                 raise _Limit("syntax budget")
             if n.type == "function_item" and flow:
                 functions.append(n)
+            if n.type == "mod_item" and n.parent == root:
+                self.local_modules.add(txt(child(n, "name")))
             if (
                 n.type == "use_declaration"
                 and n.parent == root
@@ -577,6 +839,15 @@ class _Inspect:
             stack.extend((x, depth + 1) for x in reversed(n.named_children))
         for call in calls:
             self.structure(call)
+        # Reject ambiguous function names, including nested definitions.
+        seen: set[str] = set(self.aliases)
+        for fn in functions:
+            name = txt(child(fn, "name"))
+            if name in seen:
+                self.renderers.pop(name, None)
+            elif fn.parent == root:
+                self.index_renderer(fn)
+            seen.add(name)
         for fn in functions:
             self.function(fn)
 
