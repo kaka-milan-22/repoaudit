@@ -315,7 +315,7 @@ class Inspector:
                                     self.public_secrets.setdefault(name, set()).add(
                                         label
                                     )
-            if self.flow and node.type == "var_declaration":
+            if node.type == "var_declaration":
                 declarations.append(node)
         for name in custom_encoders:
             self.public_secrets.pop(name, None)
@@ -479,6 +479,9 @@ class Inspector:
                     value = actuals[i] if i < len(actuals) else EMPTY
                 env[spelling(ident)] = value
                 i += 1
+        for result_param in children(field(fn, "result")):
+            for ident in result_param.children_by_field_name("name"):
+                env[spelling(ident)] = EMPTY
         result = self.block(field(fn, "body"), env, 0)
         self.stack.pop()
         return result or EMPTY

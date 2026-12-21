@@ -49,3 +49,12 @@ def test_legacy_constructor_nested_receiver_no_general_cipher_warning():
     assert len(check(src)) == len(check(src, flow=False)) == 1
     assert not check(src.replace("NewOFB", "NewCTR"))
     assert not check(src.replace('import "crypto/cipher"', 'import . "crypto/cipher"'))
+
+
+@pytest.mark.parametrize("flow", [False, True])
+def test_global_initializer_and_named_result_shadow(flow):
+    prefix = 'package sample\nimport lib "crypto/des"\n'
+    assert len(check(prefix + "var v, err = lib.NewCipher(k)", flow=flow)) == 1
+    assert not check(
+        prefix + "func f()(lib Mock){ _ = lib.NewCipher(k); return }", flow=flow
+    )
