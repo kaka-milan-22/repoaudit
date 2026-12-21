@@ -699,3 +699,25 @@ def test_frozen_development(
 def test_sql_binding_at_last_use(body: str, expected: str | None) -> None:
     src = _go(body).replace(GO, GO + "type Request struct { Q string }\n")
     _check(src, SQL, "db.Query", expected)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        'dest:=os.Getenv("SERVICE"); if dest=="" {return}; http.Get(dest)',
+        'base:=os.Getenv("SERVICE"); p,_:=url.Parse(base); q:=p.Query(); q.Set("key",raw); p.RawQuery=q.Encode(); http.Get(p.String())',
+        "p,_:=url.Parse(raw); ips,_:=net.LookupIP(p.Hostname()); for _,ip:=range ips { if ip.IsPrivate(){return} }; http.Get(raw)",
+        "p,_:=url.Parse(raw); if !valid(p.Hostname()){return}; http.Get(p.String())",
+        'p,_:=url.Parse(raw); if p.Scheme!="https"{return}; http.Get(raw)',
+        'p,_:=url.Parse(raw); if p.Host!="" || p.Scheme!="" {return}; http.Get("https://a.invalid"+p.Path)',
+        'p,_:=url.Parse(raw); if p.Hostname()!="a.invalid" && ok {return}; http.Get(raw)',
+        'p,_:=url.Parse(raw); if ok { if p.Hostname()!="a.invalid" {return} }; http.Get(raw)',
+        'p,_:=url.Parse(raw); if p.Hostname()!="a.invalid" {return}; q,_:=url.Parse(other); http.Get(q.String())',
+        'p,_:=url.Parse(raw); if p.Hostname()!="a.invalid" {return}; http.Get(transform(p.String()))',
+        "if !approved(raw) {return}; http.Get(raw)",
+        "t,err:=parse(other); if err!=nil || !t.Valid {return}; http.Get(t.Target)",
+    ],
+)
+def test_final_destination_must_be_proven_on_every_path(body: str) -> None:
+    src = _go(body).replace("import (", 'import ("os"; ')
+    _check(src, HTTP, "http.Get", None)
