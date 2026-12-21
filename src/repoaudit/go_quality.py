@@ -14,7 +14,7 @@ from .boundary_rules import field, nodes
 from .language_ir import parser
 from .models import Category, Evidence, Finding, Flow, Report
 
-RULE_VERSION = "go-request-3"
+RULE_VERSION = "go-request-4"
 MAX_BYTES = 256 * 1024
 MAX_VISITS = 50_000
 MAX_FINDINGS = 64
@@ -66,12 +66,30 @@ RULES: dict[str, tuple[int, Category, str, str]] = {
         "Internal application data reaches an HTTP response",
         "Return only public response fields and opaque error IDs. Keep diagnostic details server-side.",
     ),
+    "LEGACY-API": (
+        327,
+        "Cryptography",
+        "Go call selects a legacy encryption API",
+        "Check compatibility requirements and migrate new writes to a supported authenticated encryption API.",
+    ),
     "TLS": (
         295,
         "Cryptography",
         "TLS peer verification disabled via a local boolean",
         "Use normal certificate and hostname verification. Verify any custom trust logic separately.",
     ),
+}
+# Go package documentation (see docs/v0.3.1/recheck/legacy-api.md).
+# Require the imported package, exact constructor and argument count.
+LEGACY_API = {
+    "crypto/des.NewCipher": 1,
+    "crypto/des.NewTripleDESCipher": 1,
+    "crypto/rc4.NewCipher": 1,
+    "golang.org/x/crypto/blowfish.NewCipher": 1,
+    "golang.org/x/crypto/blowfish.NewSaltedCipher": 2,
+    "crypto/cipher.NewCFBEncrypter": 2,
+    "crypto/cipher.NewOFB": 2,
+    "crypto/rsa.EncryptPKCS1v15": 3,
 }
 PATH_CALLS = {
     "os.Open",
@@ -237,6 +255,7 @@ class Inspector:
         self.lines = source.split("\n")
         self.seen: set[tuple[str, int, int, int | None]] = set()
         self.imports: dict[str, str] = {}
+        self.import_nodes: dict[str, Node] = {}
         self.functions: dict[str, Node] = {}
         self.globals: State = {}
         self.fields: dict[str, set[str]] = {}
@@ -260,6 +279,10 @@ class Inspector:
                         or re.sub(r"/v\d+$", "", path).rsplit("/", 1)[-1]
                     )
                     if alias and alias not in {"_", "."}:
+                        if alias in self.imports:
+                            self.import_nodes.pop(alias, None)
+                        else:
+                            self.import_nodes[alias] = item
                         self.imports[alias] = path
             if node.type in {"function_declaration", "method_declaration"}:
                 functions.append(node)
@@ -363,7 +386,7 @@ class Inspector:
             not v.trace
             or (
                 v.kind != "input"
-                and rule != "TLS"
+                and rule not in {"TLS", "LEGACY-API"}
                 and not (v.kind == "internal" and rule == "DISCLOSURE")
             )
             or (rule == "PATH" and v.path_guard)
@@ -389,7 +412,10 @@ class Inspector:
         verification = "STRUCTURAL_MATCH"
         prefix = "RA-STRUCT-GO-"
         limit = "Only a local configuration assignment was observed. Runtime use and certificate checks in custom callbacks remain UNKNOWN."
-        if rule != "TLS":
+        if rule == "LEGACY-API":
+            title += " (" + v.literal + ")"
+            limit = "Direct imported API call only. Runtime use, legacy protocol requirements and compensating controls are unknown."
+        elif rule != "TLS":
             prefix = "RA-WEB-GO-"
             limit = "Bounded Go value propagation. Guards, runtime types, reachability and exploitability require review."
             flow = Flow(
@@ -789,11 +815,35 @@ class Inspector:
         if k == "func_literal" and self.flow:
             return Value("closure", constructor=n)
         if k == "call_expression":
+            if self.rules:
+                target = field(n, "function")
+                if target and target.type == "selector_expression":
+                    package = spelling(field(target, "operand"))
+                    decl = self.import_nodes.get(package)
+                    if decl is not None and package not in env:
+                        api = (
+                            self.imports[package]
+                            + "."
+                            + spelling(field(target, "field"))
+                        )
+                        if LEGACY_API.get(api) == len(children(field(n, "arguments"))):
+                            self.emit(
+                                "LEGACY-API",
+                                n,
+                                Value(
+                                    "api",
+                                    (self.evidence(decl, "Go import binding"),),
+                                    literal=api,
+                                ),
+                            )
             if not self.flow and spelling(field(n, "function")) not in {
                 "delete",
                 "clear",
                 "make",
             }:
+                selector = field(n, "function")
+                if selector and selector.type == "selector_expression":
+                    self.expr(field(selector, "operand"), env, depth + 1)
                 args = children(field(n, "arguments"))
                 for arg in args:
                     self.expr(arg, env, depth + 1)
