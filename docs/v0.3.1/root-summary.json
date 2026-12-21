@@ -1,0 +1,238 @@
+{
+  "RULE_MISSING": {
+    "n": 1469,
+    "percent": 86.769,
+    "FN": 1469,
+    "FP": 0,
+    "languages": {
+      "python": 341,
+      "go": 528,
+      "rust": 600
+    },
+    "cwe": {
+      "643": 51,
+      "330": 149,
+      "328": 96,
+      "614": 74,
+      "601": 63,
+      "501": 43,
+      "94": 35,
+      "79": 81,
+      "611": 8,
+      "90": 66,
+      "22": 53,
+      "327": 49,
+      "502": 50,
+      "117": 50,
+      "943": 50,
+      "798": 50,
+      "287": 50,
+      "862": 25,
+      "352": 50,
+      "362": 50,
+      "434": 50,
+      "20": 50,
+      "200": 38,
+      "532": 4,
+      "78": 25,
+      "918": 25,
+      "190": 25,
+      "285": 25,
+      "1333": 25,
+      "119": 25,
+      "89": 25,
+      "209": 8,
+      "347": 1
+    },
+    "missing_anchor": 1200
+  },
+  "RULE_INCORRECT": {
+    "n": 13,
+    "percent": 0.768,
+    "FN": 0,
+    "FP": 13,
+    "languages": {
+      "python": 1,
+      "go": 12
+    },
+    "cwe": {
+      "502": 1,
+      "89": 3,
+      "918": 7,
+      "295": 2
+    },
+    "missing_anchor": 0
+  },
+  "SOURCE_NOT_RECOGNIZED": {
+    "n": 1,
+    "percent": 0.059,
+    "FN": 1,
+    "FP": 0,
+    "languages": {
+      "go": 1
+    },
+    "cwe": {
+      "918": 1
+    },
+    "missing_anchor": 0
+  },
+  "SINK_NOT_RECOGNIZED": {
+    "n": 102,
+    "percent": 6.025,
+    "FN": 102,
+    "FP": 0,
+    "languages": {
+      "python": 48,
+      "go": 31,
+      "rust": 23
+    },
+    "cwe": {
+      "22": 35,
+      "78": 33,
+      "295": 30,
+      "89": 3,
+      "918": 1
+    },
+    "missing_anchor": 30
+  },
+  "PROPAGATION_FAILURE": {
+    "n": 54,
+    "percent": 3.19,
+    "FN": 38,
+    "FP": 16,
+    "languages": {
+      "python": 43,
+      "go": 11
+    },
+    "cwe": {
+      "22": 30,
+      "89": 12,
+      "502": 9,
+      "78": 1,
+      "295": 2
+    },
+    "missing_anchor": 2
+  },
+  "CROSS_FUNCTION_FAILURE": {
+    "n": 8,
+    "percent": 0.473,
+    "FN": 8,
+    "FP": 0,
+    "languages": {
+      "go": 8
+    },
+    "cwe": {
+      "89": 4,
+      "918": 4
+    },
+    "missing_anchor": 0
+  },
+  "CROSS_FILE_FAILURE": {
+    "n": 10,
+    "percent": 0.591,
+    "FN": 8,
+    "FP": 2,
+    "languages": {
+      "python": 2,
+      "go": 8
+    },
+    "cwe": {
+      "502": 2,
+      "89": 6,
+      "78": 1,
+      "22": 1
+    },
+    "missing_anchor": 1
+  },
+  "SANITIZER_NOT_RECOGNIZED": {
+    "n": 22,
+    "percent": 1.299,
+    "FN": 0,
+    "FP": 22,
+    "languages": {
+      "go": 22
+    },
+    "cwe": {
+      "89": 8,
+      "78": 1,
+      "918": 12,
+      "22": 1
+    },
+    "missing_anchor": 0
+  },
+  "PARSER_FAILURE": {
+    "n": 0,
+    "percent": 0.0,
+    "FN": 0,
+    "FP": 0,
+    "languages": {},
+    "cwe": {},
+    "missing_anchor": 0
+  },
+  "LANGUAGE_UNSUPPORTED": {
+    "n": 0,
+    "percent": 0.0,
+    "FN": 0,
+    "FP": 0,
+    "languages": {},
+    "cwe": {},
+    "missing_anchor": 0
+  },
+  "SCANNER_TIMEOUT": {
+    "n": 0,
+    "percent": 0.0,
+    "FN": 0,
+    "FP": 0,
+    "languages": {},
+    "cwe": {},
+    "missing_anchor": 0
+  },
+  "COVERAGE_EXCLUDED": {
+    "n": 0,
+    "percent": 0.0,
+    "FN": 0,
+    "FP": 0,
+    "languages": {},
+    "cwe": {},
+    "missing_anchor": 0
+  },
+  "CWE_MAPPING_MISMATCH": {
+    "n": 10,
+    "percent": 0.591,
+    "FN": 10,
+    "FP": 0,
+    "languages": {
+      "python": 10
+    },
+    "cwe": {
+      "94": 10
+    },
+    "missing_anchor": 0
+  },
+  "LOCATION_MISMATCH": {
+    "n": 2,
+    "percent": 0.118,
+    "FN": 2,
+    "FP": 0,
+    "languages": {
+      "rust": 2
+    },
+    "cwe": {
+      "295": 2
+    },
+    "missing_anchor": 2
+  },
+  "BENCHMARK_LABEL_AMBIGUOUS": {
+    "n": 2,
+    "percent": 0.118,
+    "FN": 0,
+    "FP": 2,
+    "languages": {
+      "go": 2
+    },
+    "cwe": {
+      "918": 2
+    },
+    "missing_anchor": 0
+  }
+}
