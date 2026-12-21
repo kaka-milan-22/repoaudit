@@ -14,7 +14,7 @@ from .boundary_rules import field, nodes
 from .language_ir import parser
 from .models import Category, Evidence, Finding, Flow, Report
 
-RULE_VERSION = "go-request-2"
+RULE_VERSION = "go-request-3"
 MAX_BYTES = 256 * 1024
 MAX_VISITS = 50_000
 MAX_FINDINGS = 64
@@ -53,6 +53,18 @@ RULES: dict[str, tuple[int, Category, str, str]] = {
         "Scanner Finding",
         "Request data reaches an HTML response",
         "Use context-aware HTML escaping and avoid treating input as trusted markup.",
+    ),
+    "GOB": (
+        502,
+        "Scanner Finding",
+        "HTTP input reaches Gob decoding into a dynamic interface",
+        "Use a bounded schema and explicit destination types. Do not accept untrusted Gob streams.",
+    ),
+    "DISCLOSURE": (
+        200,
+        "Privacy",
+        "Internal application data reaches an HTTP response",
+        "Return only public response fields and opaque error IDs. Keep diagnostic details server-side.",
     ),
     "TLS": (
         295,
@@ -128,10 +140,82 @@ class Value:
     constructor: Node | None = None
     members: tuple[tuple[str, Value], ...] = ()
     path_guard: bool = False
+    partial: bool = False
 
 
 EMPTY = Value()
 State = dict[str, Value]
+
+
+def format_operands(values: list[Value]) -> list[Value]:
+    """Track explicit Go fmt indexes. Width and precision consume arguments."""
+    if not values or values[0].kind != "literal" or "[" not in values[0].literal:
+        return values
+    fmt = values[0].literal
+    chosen = [values[0]]
+    pos = 0
+    index = 1
+    indexed = False
+    while (pos := fmt.find("%", pos)) >= 0:
+        pos += 1
+        if fmt.startswith("%", pos):
+            pos += 1
+            continue
+        while pos < len(fmt) and fmt[pos] in "+- #0":
+            pos += 1
+        for precision in (False, True):
+            if precision:
+                if not fmt.startswith(".", pos):
+                    break
+                pos += 1
+            if fmt.startswith("[", pos):
+                match = re.match(r"\[(\d{1,6})\]", fmt[pos:])
+                if not match:
+                    return values[:1]
+                index, indexed = int(match[1]), True
+                pos += len(match[0])
+            if fmt.startswith("*", pos):
+                index += 1
+                pos += 1
+            else:
+                while pos < len(fmt) and fmt[pos].isdigit():
+                    pos += 1
+        if fmt.startswith("[", pos):
+            match = re.match(r"\[(\d{1,6})\]", fmt[pos:])
+            if not match:
+                return values[:1]
+            index, indexed = int(match[1]), True
+            pos += len(match[0])
+        if pos < len(fmt) and fmt[pos] not in "T%" and 0 < index < len(values):
+            chosen.append(values[index])
+        pos += 1
+        index += 1
+    # Unindexed formats can still expose surplus values in EXTRA diagnostics.
+    return chosen if indexed else values
+
+
+def matches_slot(kind: str, before: str) -> bool:
+    """Restrict trusted template values to simple compatible contexts."""
+    if before.rfind("<!--") > before.rfind("-->"):
+        return False
+    if kind == "JS":
+        return bool(
+            re.search(
+                r"<script(?:\s[^>]*)?>\s*(?:(?:let|var|const)\s+\w+\s*=\s*)?$", before
+            )
+        )
+    if kind == "CSS":
+        return bool(re.search(r"<style(?:\s[^>]*)?>\s*$", before))
+    if any(
+        before.rfind("<" + tag) > before.rfind("</" + tag)
+        for tag in ("script", "style", "textarea", "title", "xmp", "iframe", "noscript")
+    ):
+        return False
+    if kind == "URL":
+        return before.rfind("<") > before.rfind(">") and bool(
+            re.search(r"""\b(?:href|src|action)\s*=\s*["']$""", before)
+        )
+    return kind == "HTML" and before.rfind(">") >= before.rfind("<")
 
 
 class Inspector:
@@ -154,12 +238,17 @@ class Inspector:
         self.seen: set[tuple[str, int, int, int | None]] = set()
         self.imports: dict[str, str] = {}
         self.functions: dict[str, Node] = {}
+        self.globals: State = {}
+        self.fields: dict[str, set[str]] = {}
+        self.public_secrets: dict[str, set[str]] = {}
         self.stack: list[str] = []
         self.remaining = MAX_VISITS
         self.evidence_bytes = 4 * 1024 * 1024
 
     def inspect(self, program: Node) -> None:
         functions = []
+        declarations = []
+        custom_encoders: set[str] = set()
         for node in children(program):
             if node.type == "import_declaration":
                 for item in nodes(node):
@@ -176,6 +265,54 @@ class Inspector:
                 functions.append(node)
                 if node.type == "function_declaration":
                     self.functions[spelling(field(node, "name"))] = node
+                elif spelling(field(node, "name")) in {"MarshalJSON", "MarshalText"}:
+                    for receiver in children(field(node, "receiver")):
+                        custom_encoders.add(
+                            spelling(field(receiver, "type")).lstrip("*")
+                        )
+            if self.flow and node.type == "type_declaration":
+                for spec in children(node):
+                    name = spelling(field(spec, "name"))
+                    body = field(spec, "type")
+                    if body and body.type == "struct_type":
+                        for item in children(next(iter(children(body)), None)):
+                            for ident in item.children_by_field_name("name"):
+                                label = spelling(ident)
+                                if spelling(field(item, "type")) in {
+                                    "interface{}",
+                                    "any",
+                                }:
+                                    self.fields.setdefault(name, set()).add(label)
+                                if label in {
+                                    "Password",
+                                    "APIKey",
+                                    "AccessToken",
+                                    "PrivateKey",
+                                } and 'json:"-"' not in spelling(field(item, "tag")):
+                                    self.public_secrets.setdefault(name, set()).add(
+                                        label
+                                    )
+            if self.flow and node.type == "var_declaration":
+                declarations.append(node)
+        for name in custom_encoders:
+            self.public_secrets.pop(name, None)
+        # Model only simple template construction and explicit struct data
+        # here. Package initialization is never executed.
+        for decl in declarations:
+            for spec in children(decl):
+                rhs = children(field(spec, "value"))
+                if len(rhs) != 1 or rhs[0].type not in {
+                    "call_expression",
+                    "composite_literal",
+                }:
+                    continue
+                v = self.expr(rhs[0], self.globals, 0)
+                if v.kind in {"html/template", "text/template"} or any(
+                    m.kind == "internal" for _, m in v.members
+                ):
+                    self.globals[spelling(field(spec, "name"))] = v
+                    if len(self.globals) > 128:
+                        raise Limit("GLOBAL_LIMIT")
         for fn in functions:
             self.function(fn, None)
 
@@ -199,7 +336,7 @@ class Inspector:
         )
 
     def via(self, v: Value, n: Node, op: str) -> Value:
-        if not v.trace:
+        if not v.trace or v.kind == "trusted":
             return v
         if len(v.trace) >= 24:
             raise Limit("TRACE_LIMIT")
@@ -210,10 +347,25 @@ class Inspector:
             "input", (self.evidence(n, "HTTP request value"),), destination=True
         )
 
-    def emit(self, rule: str, n: Node, v: Value, partial: bool = False) -> None:
+    def internal(self, n: Node, description: str, *, partial: bool = False) -> Value:
+        return Value("internal", (self.evidence(n, description),), partial=partial)
+
+    def emit(
+        self,
+        rule: str,
+        n: Node,
+        v: Value,
+        partial: bool = False,
+        *,
+        rendered: Node | None = None,
+    ) -> None:
         if (
             not v.trace
-            or (v.kind != "input" and rule != "TLS")
+            or (
+                v.kind != "input"
+                and rule != "TLS"
+                and not (v.kind == "internal" and rule == "DISCLOSURE")
+            )
             or (rule == "PATH" and v.path_guard)
         ):
             return
@@ -224,6 +376,15 @@ class Inspector:
             raise Limit("FINDING_LIMIT")
         self.seen.add(key)
         cwe, category, title, fix = RULES[rule]
+        confirmation: list[dict[str, object]] = []
+        if rendered:
+            title = (
+                "Request data is trusted by a template rendered into an HTML response"
+            )
+            # The trust boundary precedes the render. Keep verification of
+            # subsequent use separate from the source-to-conversion path.
+            point = self.evidence(rendered, "Template executed into HTML response")
+            confirmation.append({"scanner": "RepoAudit", "render": point.model_dump()})
         end = self.evidence(n, title)
         verification = "STRUCTURAL_MATCH"
         prefix = "RA-STRUCT-GO-"
@@ -235,8 +396,10 @@ class Inspector:
                 source=v.trace[0],
                 supporting_evidence=list(v.trace[1:]),
                 sink=end,
-                status="inferred" if partial else "verified",
-                data_type="HTTP request input",
+                status="inferred" if partial or v.partial else "verified",
+                data_type=v.trace[0].indicator
+                if rule == "DISCLOSURE"
+                else "HTTP request input",
                 destination=title,
                 confidence="MEDIUM",
             )
@@ -249,6 +412,7 @@ class Inspector:
                 title=title,
                 evidence=end,
                 supporting_evidence=list(v.trace),
+                scanner_evidence=confirmation,
                 severity="MEDIUM",
                 confidence="MEDIUM",
                 weaknesses=[f"CWE-{cwe}"],
@@ -273,7 +437,7 @@ class Inspector:
         if len(self.stack) >= 5:
             raise Limit("CALL_DEPTH")
         self.stack.append(name)
-        env: State = {}
+        env: State = self.globals.copy()
         for receiver in children(field(fn, "receiver")):
             for ident in receiver.children_by_field_name("name"):
                 env[spelling(ident)] = EMPTY
@@ -326,6 +490,32 @@ class Inspector:
             elif kind in {"expression_statement", "defer_statement", "go_statement"}:
                 for child in children(n):
                     self.expr(child, env, depth + 1)
+            elif self.flow and kind == "send_statement":
+                channel = env.get(spelling(field(n, "channel")), EMPTY)
+                val = self.expr(field(n, "value"), env, depth + 1)
+                if channel.kind == "channel":
+                    # Only one outstanding, same-scope buffered send is modelled.
+                    new = (
+                        EMPTY
+                        if channel.members or val.kind != "input"
+                        else replace(
+                            channel,
+                            members=(
+                                ("front", self.via(val, n, "Buffered channel send")),
+                            ),
+                        )
+                    )
+                    self.replace_aliases(env, channel, new)
+            elif self.flow and kind == "for_statement":
+                clause = next(iter(children(n)), None)
+                if clause and clause.type == "range_clause":
+                    targets = children(field(clause, "left"))
+                    source = self.expr(field(clause, "right"), env, depth + 1)
+                    if len(targets) == 2 and source.kind == "environment":
+                        scope = env.copy()
+                        scope[spelling(targets[1])] = replace(source, kind="internal")
+                        self.block(field(n, "body"), scope, depth + 1)
+                env.update(dict.fromkeys(env, EMPTY))
             elif kind not in {"empty_statement", "type_declaration"}:
                 # Do not carry old bindings across unmodelled control flow.
                 for k in env:
@@ -393,9 +583,18 @@ class Inspector:
                     del env[key]
             else:
                 candidate = paths[0].get(key, EMPTY)
-                env[key] = (
-                    candidate if candidate == paths[-1].get(key, EMPTY) else EMPTY
-                )
+                other = paths[-1].get(key, EMPTY)
+                if candidate == other:
+                    env[key] = candidate
+                elif candidate.kind == other.kind == "input":
+                    env[key] = replace(
+                        candidate,
+                        partial=True,
+                        destination=False,
+                        path_guard=candidate.path_guard or other.path_guard,
+                    )
+                else:
+                    env[key] = EMPTY
         return None
 
     def guards(self, condition: Node, env: State) -> None:
@@ -465,7 +664,7 @@ class Inspector:
         fields = dict(obj.members)
         if not sub:
             fields.clear()
-        elif value.kind in {"true", "input"}:
+        elif value.kind in {"true", "input", "trusted"}:
             fields[sub] = value
         else:
             fields.pop(sub, None)
@@ -485,6 +684,8 @@ class Inspector:
         lhs = children(field(n, "left")) or list(n.children_by_field_name("name"))
         rhs = children(field(n, "right") or field(n, "value"))
         vals = [self.expr(item, env, depth + 1) for item in rhs]
+        if len(lhs) == 2 and len(vals) == 1 and vals[0].kind == "dial":
+            vals = [EMPTY, replace(vals[0], kind="internal")]
         for i, key in enumerate(lhs):
             name = spelling(key)
             if not name or name == "_":
@@ -494,6 +695,8 @@ class Inspector:
                 declared = self.qualified(spelling(field(n, "type")), env)
                 if declared in {"bytes.Buffer", "strings.Builder"}:
                     value = Value("builder")
+                elif self.flow and spelling(field(n, "type")) in {"interface{}", "any"}:
+                    value = Value("dynamic")
                 elif self.flow and REQUEST_TYPES.get(declared) in {
                     "database",
                     "client",
@@ -546,7 +749,7 @@ class Inspector:
                 )
             env[name] = (
                 self.via(value, key, "Local binding")
-                if value.kind == "input"
+                if value.kind in {"input", "internal"}
                 else value
             )
 
@@ -583,6 +786,8 @@ class Inspector:
             return Value("true")
         if k == "identifier":
             return env.get(spelling(n), EMPTY)
+        if k == "func_literal" and self.flow:
+            return Value("closure", constructor=n)
         if k == "call_expression":
             if not self.flow and spelling(field(n, "function")) not in {
                 "delete",
@@ -649,6 +854,8 @@ class Inspector:
                         and a.kind == "literal"
                         and a.literal in {"http://", "https://", "//"},
                     )
+                if a.kind == "internal" or b.kind == "internal":
+                    return a if a.kind == "internal" else b
         elif k == "composite_literal":
             tls = (
                 self.rules
@@ -656,10 +863,25 @@ class Inspector:
                 == "crypto/tls.Config"
             )
             members = []
+            type_name = spelling(field(n, "type"))
             for i, elem in enumerate(children(field(n, "body"))):
                 v = self.expr(field(elem, "value") or elem, env, depth + 1)
                 key = spelling(field(elem, "key"))
-                if not tls and v.kind in {"input", "true"}:
+                if (
+                    self.flow
+                    and key in self.public_secrets.get(type_name, set())
+                    and v.kind == "literal"
+                    and v.literal
+                    and v.literal.strip("*")
+                    and v.literal.casefold()
+                    not in {"redacted", "[redacted]", "<redacted>", "masked"}
+                ):
+                    v = self.internal(
+                        elem,
+                        "Populated credential field in serializable struct",
+                        partial=True,
+                    )
+                if not tls and v.kind in {"input", "true", "trusted", "internal"}:
                     if v.kind == "true" and not v.trace:
                         v = Value(
                             "true", (self.evidence(elem, "Boolean field set to true"),)
@@ -680,12 +902,24 @@ class Inspector:
             literal_type = field(n, "type")
             if literal_type and literal_type.type in {"map_type", "slice_type"}:
                 return Value("shared", members=tuple(members))
-            if members or literal_type and literal_type.type == "struct_type":
-                return Value("composite", members=tuple(members))
+            if (
+                members
+                or type_name in self.fields
+                or literal_type
+                and literal_type.type == "struct_type"
+            ):
+                return Value("composite", literal=type_name, members=tuple(members))
             if self.qualified(spelling(field(n, "type")), env) == "net/http.Client":
                 return Value("client")
         elif k == "unary_expression":
             inner = self.expr(field(n, "operand"), env, depth + 1)
+            if (
+                spelling(field(n, "operator")) == "<-"
+                and inner.kind == "channel"
+                and inner.members
+            ):
+                self.replace_aliases(env, inner, Value("channel"))
+                return self.via(inner.members[0][1], n, "Buffered channel receive")
             if spelling(field(n, "operator")) == "&" and inner.kind in {
                 "client",
                 "composite",
@@ -697,6 +931,229 @@ class Inspector:
                 )
         return EMPTY
 
+    def render(
+        self,
+        n: Node,
+        template: Value,
+        args: list[Node],
+        writer: Value,
+        data: Value,
+        env: State,
+    ) -> None:
+        """Only simple, actually referenced placeholders in literal templates."""
+        target = spelling(args[0])
+        buffer = target[1:] if target.startswith("&") else ""
+        if writer.kind != "html" and env.get(buffer, EMPTY).kind not in {
+            "buffer",
+            "builder",
+        }:
+            return
+        if template.trace and template.constructor and writer.kind == "html":
+            self.emit(
+                "XSS",
+                template.constructor,
+                replace(template, kind="input"),
+                True,
+                rendered=n,
+            )
+            return
+        body = template.literal
+        if (
+            not body
+            or "{{/*" in body
+            or re.search(r"\{\{[-\s]*(?:if|with|block|define|range)\b", body)
+        ):
+            return
+        items = dict(data.members)
+        for match in re.finditer(r"\{\{\s*\.(\w*)\s*\}\}", body):
+            self.tick(0)
+            label = match[1]
+            v = (
+                items.get("." + label, items.get('["' + label + '"]', EMPTY))
+                if label
+                else data
+            )
+            if template.kind == "text/template" and v.kind == "input":
+                if buffer:
+                    env[buffer] = replace(
+                        self.via(v, n, "Unescaped template output to buffer"),
+                        kind="buffer",
+                        destination=False,
+                    )
+                else:
+                    self.emit("XSS", n, v, True)
+                return
+            if (
+                template.kind != "html/template"
+                or writer.kind != "html"
+                or v.kind != "trusted"
+                or not v.constructor
+            ):
+                continue
+            before = body[: match.start()].lower()
+            if matches_slot(v.literal, before):
+                self.emit(
+                    "XSS",
+                    v.constructor,
+                    replace(v, kind="input"),
+                    True,
+                    rendered=n,
+                )
+
+    def disclosure(
+        self,
+        n: Node,
+        env: State,
+        full: str,
+        method: str,
+        base: Value,
+        args: list[Node],
+        values: list[Value],
+    ) -> Value | None:
+        """Internal sources stay separate from untrusted request data."""
+        first = values[0] if values else EMPTY
+        second = values[1] if len(values) > 1 else EMPTY
+        if full in {"runtime/debug.Stack", "os.Hostname", "os.Getwd", "os.Environ"}:
+            data = self.internal(
+                n,
+                "Runtime stack trace"
+                if full == "runtime/debug.Stack"
+                else "Process environment"
+                if full == "os.Environ"
+                else "Internal host metadata",
+            )
+            return replace(data, kind="environment") if full == "os.Environ" else data
+        if full == "runtime.Stack" and args and spelling(args[0]) in env:
+            env[spelling(args[0])] = self.internal(n, "Runtime stack trace")
+        if full in {"net.Dial", "net.DialTimeout"}:
+            return replace(
+                self.internal(n, "Network connection error", partial=True), kind="dial"
+            )
+        if full == "database/sql.Open" and len(args) == 2:
+            if (
+                spelling(args[1]) in env
+                and second.kind == "literal"
+                and re.search(
+                    r"(?i)\b(?:password|pwd)\s*=\s*\S+|:[^\s@/]+@", second.literal
+                )
+            ):
+                env[spelling(args[1])] = self.internal(
+                    n, "Credential-bearing database connection string", partial=True
+                )
+            return Value("database")
+        if base.kind == "row" and method == "Scan":
+            self.invalidate_addresses(args, env)
+            return self.internal(n, "Database row error", partial=base.partial)
+        if base.kind == "internal" and method == "Error":
+            return self.via(base, n, "Diagnostic converted to text")
+        if full in {"fmt.Errorf", "fmt.Sprintf", "fmt.Sprint"}:
+            if (
+                full == "fmt.Sprintf"
+                and len(values) == 1
+                and first.kind == "literal"
+                and "%" not in first.literal
+            ):
+                return first
+            detail = next((v for v in values if v.kind == "internal"), EMPTY)
+            if detail.trace and (
+                full == "fmt.Errorf" or not any(v.kind == "input" for v in values)
+            ):
+                return self.via(detail, n, "Formatted diagnostic")
+        if full == "encoding/json.NewEncoder" and first.kind in {"html", "writer"}:
+            return Value("response_encoder")
+        if base.kind == "response_encoder" and method == "Encode":
+            for _, member in first.members:
+                if member.kind == "internal":
+                    self.emit("DISCLOSURE", n, member)
+        if (
+            base.kind in {"writer", "html"}
+            and method == "Write"
+            and first.kind == "internal"
+        ):
+            self.emit("DISCLOSURE", n, first)
+        if full in {
+            "fmt.Fprintf",
+            "fmt.Fprint",
+            "fmt.Fprintln",
+            "io.WriteString",
+            "net/http.Error",
+        } and first.kind in {"writer", "html"}:
+            detail = next((v for v in values[1:] if v.kind == "internal"), EMPTY)
+            if detail.trace:
+                self.emit("DISCLOSURE", n, detail)
+
+        return None
+
+    def serialization(
+        self,
+        n: Node,
+        env: State,
+        full: str,
+        method: str,
+        base: Value,
+        args: list[Node],
+        first: Value,
+        second: Value,
+    ) -> Value | None:
+        """Preserve the distinction between trusted template and ordinary text."""
+        if full in {"html/template.New", "text/template.New"}:
+            return Value(full.partition(".")[0])
+        if full in {"html/template.Must", "text/template.Must"}:
+            return first
+        if (
+            full
+            in {
+                "html/template.HTML",
+                "html/template.JS",
+                "html/template.URL",
+                "html/template.CSS",
+            }
+            and first.kind == "input"
+        ):
+            return replace(
+                first, kind="trusted", literal=full.partition(".")[2], constructor=n
+            )
+        if base.kind in {"html/template", "text/template"}:
+            if method == "Parse" and first.kind in {"literal", "input"}:
+                return replace(first, kind=base.kind, constructor=n)
+            if method == "Execute" and len(args) == 2:
+                self.render(n, base, args, first, second, env)
+                return EMPTY
+
+        if (
+            full
+            in {
+                "bytes.NewReader",
+                "bytes.NewBuffer",
+                "strings.NewReader",
+                "encoding/base64.StdEncoding.DecodeString",
+                "encoding/base64.RawStdEncoding.DecodeString",
+                "encoding/base64.URLEncoding.DecodeString",
+                "encoding/base64.RawURLEncoding.DecodeString",
+            }
+            and first.kind == "input"
+        ):
+            return self.via(first, n, "Input adapter")
+        if full == "encoding/gob.NewDecoder" and first.kind == "input":
+            return replace(self.via(first, n, "Gob stream decoder"), kind="gob")
+        if (
+            base.kind == "gob"
+            and method == "Decode"
+            and len(args) == 1
+            and spelling(field(args[0], "operator")) == "&"
+        ):
+            operand = field(args[0], "operand")
+            dynamic = env.get(spelling(operand), EMPTY).kind == "dynamic"
+            if operand and operand.type == "selector_expression":
+                obj = env.get(spelling(field(operand, "operand")), EMPTY)
+                dynamic = spelling(field(operand, "field")) in self.fields.get(
+                    obj.literal, set()
+                )
+            if dynamic:
+                self.emit("GOB", n, replace(base, kind="input"))
+
+        return None
+
     def call(self, n: Node, env: State, depth: int) -> Value:
         fn = field(n, "function")
         raw = spelling(fn)
@@ -707,6 +1164,10 @@ class Inspector:
         key = spelling(receiver)
         args = children(field(n, "arguments"))
         values = [self.expr(a, env, depth + 1) for a in args]
+        if full in {"fmt.Sprintf", "fmt.Errorf"}:
+            values = format_operands(values)
+        elif full == "fmt.Fprintf":
+            values = values[:1] + format_operands(values[1:])
 
         def arg(i: int = 0) -> Value:
             return values[i] if i < len(values) else EMPTY
@@ -748,6 +1209,65 @@ class Inspector:
         if not self.flow:
             return EMPTY
 
+        closure = (
+            fn
+            if fn and fn.type == "func_literal"
+            else env.get(raw, EMPTY).constructor
+            if env.get(raw, EMPTY).kind == "closure"
+            else None
+        )
+        if closure and not args and not children(field(closure, "parameters")):
+            # A local capture is read at invocation. Timing of deferred and
+            # concurrent calls is not established by the syntax alone.
+            scope = {
+                name: replace(value, partial=True) if value.trace else value
+                for name, value in env.items()
+            }
+            if raw in scope:
+                scope[raw] = EMPTY
+            before = scope.copy()
+            body = field(closure, "body")
+            result = self.block(body, scope, depth + 1)
+            shadowed: set[str] = set()
+            for group in children(body):
+                for stmt in children(group):
+                    self.tick(depth)
+                    if stmt.type == "short_var_declaration":
+                        shadowed.update(
+                            spelling(item) for item in children(field(stmt, "left"))
+                        )
+                    elif stmt.type in {"var_declaration", "const_declaration"}:
+                        shadowed.update(
+                            spelling(item)
+                            for spec in children(stmt)
+                            for item in spec.children_by_field_name("name")
+                        )
+            for name, previous in before.items():
+                if name not in shadowed and scope.get(name) is not previous:
+                    env[name] = EMPTY
+            return self.via(result or EMPTY, n, "Closure result")
+        if (
+            raw == "make"
+            and raw not in env
+            and raw not in self.functions
+            and len(args) == 2
+            and args[0].type == "channel_type"
+            and re.fullmatch(r"[1-9]\d*", spelling(args[1]))
+        ):
+            return Value("channel")
+        transform = self.serialization(n, env, full, method, base, args, arg(), arg(1))
+        if transform is not None:
+            return transform
+
+        detail = self.disclosure(n, env, full, method, base, args, values)
+        if detail is not None:
+            return detail
+
+        if full == "os.Setenv" and arg().literal == "PATH":
+            env["@path"] = self.via(arg(1), n, "Process executable search path changed")
+        if full == "os.Clearenv" or full == "os.Unsetenv" and arg().literal == "PATH":
+            env.pop("@path", None)
+
         if base.kind == "request":
             if method in {"FormValue", "PostFormValue", "PathValue"}:
                 return self.source(n)
@@ -784,7 +1304,11 @@ class Inspector:
         else:
             self.invalidate_addresses(args, env)
 
-        if raw in self.functions and raw not in env and first().trace:
+        if (
+            raw in self.functions
+            and raw not in env
+            and any(v.kind in {"input", "internal"} for v in values)
+        ):
             actuals = [self.via(v, n, "Local function argument") for v in values]
             return self.function(self.functions[raw], actuals)
         if raw in {"string", "[]byte"} and raw not in env:
@@ -821,7 +1345,11 @@ class Inspector:
             return self.via(
                 replace(value, destination=False), n, "String or path construction"
             )
-        if base.kind in {"builder", "buffer"}:
+        if base.kind in {"builder", "buffer", "diagnostic_buffer"}:
+            if method in {"Write", "WriteString"} and arg().kind == "internal":
+                env[key] = replace(
+                    self.via(arg(), n, "Buffered diagnostic"), kind="diagnostic_buffer"
+                )
             if method == "WriteString" and arg().kind == "input":
                 env[key] = replace(
                     self.via(arg(), n, "Builder append"),
@@ -832,6 +1360,8 @@ class Inspector:
                 env[key] = Value("builder")
             if method == "String" and base.kind == "buffer":
                 return replace(base, kind="input")
+            if method in {"Bytes", "String"} and base.kind == "diagnostic_buffer":
+                return replace(base, kind="internal")
         if full in PATH_CALLS:
             self.emit(
                 "PATH", n, first() if full in {"os.Symlink", "os.Rename"} else arg()
@@ -857,6 +1387,15 @@ class Inspector:
                 selected = arg(idx + 2)
             if selected.kind == "input":
                 return replace(selected, kind="pending", constructor=n)
+            env_path = env.get("@path", EMPTY)
+            if (
+                env_path.kind == "input"
+                and program.kind == "literal"
+                and program.literal
+                and "/" not in program.literal
+                and "\\" not in program.literal
+            ):
+                return replace(env_path, kind="pending", constructor=n, partial=True)
         if (
             base.kind == "pending"
             and base.constructor
@@ -877,6 +1416,8 @@ class Inspector:
             self.emit(
                 "SQL", n, arg(int(method.endswith("Context"))), base.kind != "database"
             )
+            if method in {"QueryRow", "QueryRowContext"}:
+                return Value("row", partial=base.kind != "database")
         if (
             full
             in {
@@ -909,20 +1450,33 @@ class Inspector:
             self.emit("SSRF", n, replace(arg(), kind="input"))
         if base.kind in {"writer", "html"} and method == "Header":
             return Value("headers", literal=key)
-        if (
-            base.kind == "headers"
-            and method in {"Set", "Del"}
-            and arg().literal.lower() == "content-type"
-        ):
+        if base.kind == "headers" and method in {"Get", "Set", "Del"}:
             current = env.get(base.literal, EMPTY)
-            updated = Value(
-                "html"
-                if method == "Set"
-                and arg(1).literal.lower().split(";")[0].strip() == "text/html"
-                else "writer"
-            )
             if current.kind in {"writer", "html"}:
-                self.replace_aliases(env, current, updated)
+                headers = dict(current.members)
+                name = arg().literal.lower()
+                if method == "Get":
+                    return self.via(headers.get(name, EMPTY), n, "Response header read")
+                if not name:
+                    self.replace_aliases(env, current, Value("writer"))
+                    return EMPTY
+                if method == "Set" and arg(1).kind == "input":
+                    headers[name] = self.via(arg(1), n, "Response header set")
+                    if len(headers) > MAX_MEMBERS:
+                        raise Limit("MEMBER_LIMIT")
+                else:
+                    headers.pop(name, None)
+                kind = current.kind
+                if name == "content-type":
+                    kind = (
+                        "html"
+                        if method == "Set"
+                        and arg(1).literal.lower().split(";")[0].strip() == "text/html"
+                        else "writer"
+                    )
+                self.replace_aliases(
+                    env, current, Value(kind, members=tuple(headers.items()))
+                )
         if base.kind == "html" and method == "Write":
             self.emit("XSS", n, arg())
         if (
