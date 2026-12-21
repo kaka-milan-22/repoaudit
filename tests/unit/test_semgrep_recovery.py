@@ -150,3 +150,26 @@ def test_real_decorator_recovery_and_complete_control():
                 r.metadata["scanner_attempts"]["semgrep"]["supplemental"]["status"]
                 == "PARSED_FRAGMENTS"
             )
+
+
+def test_sarif_invocation_reports_partial_analysis():
+    r = analyze(Snapshot("sample", files={"m.ts": TS}), "standard")
+    r.metadata["scanner_coverage"] = {
+        "semgrep": {"analysis_status": "PARTIAL_ANALYSIS", "parse_regions": [REG]}
+    }
+    run = json.loads(render(r, "sarif"))["runs"][0]
+    assert run["invocations"][0]["executionSuccessful"] is False
+    assert run["properties"]["metadata"]["scanner_coverage"]["semgrep"][
+        "parse_regions"
+    ] == [REG]
+    assert (
+        "PARTIAL_ANALYSIS"
+        in run["invocations"][0]["toolExecutionNotifications"][0]["message"]["text"]
+    )
+
+
+@pytest.mark.parametrize("start,end", [("/*", "*/"), ("Content: `", "`,")])
+def test_recovery_does_not_read_go_comments_or_raw_literals_as_calls(start, end):
+    text = GO.replace("Item{", "Item{" + start).replace("\n}", "\n" + end + "\n}")
+    reg = dict(REG, start_line=3, end_line=3, start_col=22, end_col=23)
+    assert not fragments({"m.go": text}, ["m.go"], [reg])[0]

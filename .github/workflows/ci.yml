@@ -68,6 +68,23 @@ jobs:
           jq -e '[.checks[] | select(.name | IN("trivy","osv-scanner","syft","semgrep","gitleaks","scorecard"))] | length == 6 and all(.status == "FINDINGS" or .status == "PASS")' "$RUNNER_TEMP/scanners.json"
           jq -e '.metadata.database_freshness.trivy.status == "WITHIN_UPDATE_WINDOW" and (.metadata.trivy_database.artifact == ("ghcr.io/aquasecurity/trivy-db@sha256:" + "${{ steps.trivy.outputs.digest }}"))' "$RUNNER_TEMP/scanners.json"
           uv run --frozen python -m repoaudit.trivy_refresh --check
+      - name: Summarize offline scanner coverage
+        if: always() && runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          {
+            echo '### Offline scanner coverage'
+            for sample in benign scanners; do
+              report="$RUNNER_TEMP/$sample.json"
+              if [[ -s "$report" ]]; then
+                echo "#### $sample"
+                jq -r '.metadata.scanner_coverage | to_entries[] |
+                  "- \(.key) · \(.value.analysis_status // "UNKNOWN") · raw \(.value.raw_outcome // "UNKNOWN") · parse regions \((.value.parse_regions // []) | length) · omitted or invalid \(.value.omitted_or_invalid_regions // 0)"' "$report"
+              else
+                echo "#### $sample · INCOMPLETE (no report)"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
   linux-typescript:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-22.04

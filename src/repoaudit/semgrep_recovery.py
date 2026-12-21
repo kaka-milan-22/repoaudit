@@ -47,6 +47,15 @@ def fragments(
                 continue
             node = tree.root_node.descendant_for_point_range((row, col), (row, col))
             while node and node.type != ("literal_value" if go else "decorator"):
+                if node.type in {
+                    "comment",
+                    "raw_string_literal",
+                    "interpreted_string_literal",
+                    "string",
+                    "template_string",
+                }:
+                    node = None
+                    break
                 node = node.parent
             if not node or len(original[row]) > 8192:
                 continue
@@ -59,6 +68,14 @@ def fragments(
                 if not field:
                     continue
                 start, end = field.span(1)
+                # Require a real keyed element at the field name even when
+                # a damaged closing delimiter belongs to a sibling ERROR.
+                key_col = len(original[row]) - len(original[row].lstrip())
+                key = node.descendant_for_point_range((row, key_col), (row, key_col))
+                while key and key.type in {"identifier", "literal_element"}:
+                    key = key.parent
+                if not key or key.type != "keyed_element" or key.parent != node:
+                    continue
             else:
                 if (
                     node.start_point.row != row
