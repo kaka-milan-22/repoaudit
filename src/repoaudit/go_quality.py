@@ -815,7 +815,7 @@ class Inspector:
             return Value("true")
         if k == "identifier":
             return env.get(spelling(n), EMPTY)
-        if k == "func_literal" and self.flow:
+        if k == "func_literal":
             return Value("closure", constructor=n)
         if k == "call_expression":
             if self.rules:
@@ -845,6 +845,11 @@ class Inspector:
                 "make",
             }:
                 selector = field(n, "function")
+                if selector and (
+                    selector.type == "func_literal"
+                    or env.get(spelling(selector), EMPTY).kind == "closure"
+                ):
+                    return self.call(n, env, depth)
                 if selector and selector.type == "selector_expression":
                     self.expr(field(selector, "operand"), env, depth + 1)
                 args = children(field(n, "arguments"))
@@ -1259,9 +1264,6 @@ class Inspector:
                     if binding.startswith(root + "["):
                         del env[binding]
             return EMPTY
-        if not self.flow:
-            return EMPTY
-
         closure = (
             fn
             if fn and fn.type == "func_literal"
@@ -1279,9 +1281,15 @@ class Inspector:
             if raw in scope:
                 scope[raw] = EMPTY
             before = scope.copy()
+            shadowed: set[str] = {
+                spelling(ident)
+                for param in children(field(closure, "result"))
+                for ident in param.children_by_field_name("name")
+            }
+            for ident_name in shadowed:
+                scope[ident_name] = EMPTY
             body = field(closure, "body")
             result = self.block(body, scope, depth + 1)
-            shadowed: set[str] = set()
             for group in children(body):
                 for stmt in children(group):
                     self.tick(depth)
@@ -1299,6 +1307,8 @@ class Inspector:
                 if name not in shadowed and scope.get(name) is not previous:
                     env[name] = EMPTY
             return self.via(result or EMPTY, n, "Closure result")
+        if not self.flow:
+            return EMPTY
         if (
             raw == "make"
             and raw not in env

@@ -58,3 +58,24 @@ def test_global_initializer_and_named_result_shadow(flow):
     assert not check(
         prefix + "func f()(lib Mock){ _ = lib.NewCipher(k); return }", flow=flow
     )
+
+
+@pytest.mark.parametrize("flow", [False, True])
+def test_immediate_and_named_closure_bindings(flow):
+    prefix = 'package sample\nimport old "crypto/des"\n'
+    source = (
+        prefix + "var a = func() T { result,_:=old.NewCipher(key);return result }()"
+    )
+    assert len(check(source, flow=flow)) == 1
+    assert not check(
+        prefix + "func g(){ func()(old Mock){ _=old.NewCipher(k); return }() }",
+        flow=flow,
+    )
+    assert (
+        len(
+            check(
+                prefix + "func g(){ run:=func(){old.NewCipher(k)}; run() }", flow=flow
+            )
+        )
+        == 1
+    )
