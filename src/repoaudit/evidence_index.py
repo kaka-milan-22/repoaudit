@@ -155,6 +155,16 @@ def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
                 "reason": "Imported SARIF does not attest to the input projection or per-file coverage.",
             }
         )
+    refresh = r.metadata.get("trivy_refresh")
+    refresh_failed = isinstance(refresh, dict) and refresh.get("status") == "FAILED"
+    if refresh_failed:
+        gaps.append(
+            {
+                "scanner": "trivy",
+                "outcome": "DATABASE_REFRESH_FAILED",
+                "reason": "The last explicit refresh failed. Check the recorded snapshot and retry separately.",
+            }
+        )
     coverage = r.metadata.get("scanner_coverage")
     if isinstance(coverage, dict):
         checks = {c.name: c for c in r.checks}
@@ -164,6 +174,12 @@ def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
                 check = checks[scanner]
                 receipt["raw_outcome"] = check.outcome
                 receipt["analysis_status"] = analysis_status(check, receipt, freshness)
+                if (
+                    scanner == "trivy"
+                    and refresh_failed
+                    and receipt["analysis_status"] in {"FINDINGS", "NO_FINDINGS"}
+                ):
+                    receipt["analysis_status"] = "PARTIAL_ANALYSIS"
             if receipt["status"] in {"UNKNOWN", "PARTIAL"}:
                 gaps.append(
                     {
@@ -274,6 +290,9 @@ def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
     r.metadata["database_freshness"] = {
         "trivy": {
             "status": r.dependency_assessment["database_freshness"],
+            "refresh_status": refresh.get("status")
+            if isinstance(refresh, dict)
+            else None,
             "snapshot": "metadata.trivy_database"
             if r.metadata.get("trivy_database")
             else None,

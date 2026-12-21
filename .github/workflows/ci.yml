@@ -28,9 +28,29 @@ jobs:
       - run: uv audit --locked
       - run: uv build
       - run: uv export --locked --no-dev --format cyclonedx1.5 --output-file dist/sbom.cdx.json
-      - name: Prepare pinned scanners and vulnerability databases
+      - name: Prepare pinned scanners and OSV databases
         if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: uv run --frozen tools/prepare_scanners.py --images --trivy --osv
+        run: uv run --frozen tools/prepare_scanners.py --images --osv
+      - name: Resolve and verify the official Trivy DB manifest
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: trivy
+        run: |
+          digest="$(uv run --frozen python -m repoaudit.trivy_refresh --resolve)"
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Cache only the exact Trivy DB snapshot
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.repoaudit/databases/trivy-v2/${{ steps.trivy.outputs.digest }}
+          key: trivy-db-v2-${{ runner.os }}-${{ hashFiles('src/repoaudit/scanner-lock.json', 'src/repoaudit/trivy_refresh.py') }}-${{ steps.trivy.outputs.digest }}
+      - name: Refresh Trivy and reject failed or expired snapshots
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TRIVY_DB_DIGEST: ${{ steps.trivy.outputs.digest }}
+        run: |
+          uv run --frozen python -m repoaudit.trivy_refresh --refresh --expected "$TRIVY_DB_DIGEST"
+          uv run --frozen python -m repoaudit.trivy_refresh --check
       - name: Native amd64 offline scanner and CLI validation
         if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -46,6 +66,8 @@ jobs:
           jq -e '.configuration.offline and (.findings | length == 0) and (.assessment.audit_completeness == "INCOMPLETE" or .assessment.audit_completeness == "PARTIAL")' "$RUNNER_TEMP/benign.json"
           uv run --frozen repoaudit scan ./tests/fixtures/scanners --no-ai --offline --official-scanners --format json --output "$RUNNER_TEMP/scanners.json"
           jq -e '[.checks[] | select(.name | IN("trivy","osv-scanner","syft","semgrep","gitleaks","scorecard"))] | length == 6 and all(.status == "FINDINGS" or .status == "PASS")' "$RUNNER_TEMP/scanners.json"
+          jq -e '.metadata.database_freshness.trivy.status == "WITHIN_UPDATE_WINDOW" and (.metadata.trivy_database.artifact == ("ghcr.io/aquasecurity/trivy-db@sha256:" + "${{ steps.trivy.outputs.digest }}"))' "$RUNNER_TEMP/scanners.json"
+          uv run --frozen python -m repoaudit.trivy_refresh --check
   linux-typescript:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-22.04

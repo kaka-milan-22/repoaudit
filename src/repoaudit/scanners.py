@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+from . import trivy_refresh
 from .acquisition import Snapshot, external_tool
 from .advisories import observations
 from .analysis import evidence
@@ -540,7 +541,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     reason = "UNKNOWN_ERROR"
                     kind = "SCANNER_EXECUTION_FAILED"
                 if img == CATALOG[a.name]["image"]:
-                    if not database_ready(a.name):
+                    if a.name != "trivy" and not database_ready(a.name):
                         reason = "DATABASE_UNAVAILABLE"
                         raise ValueError("incomplete offline database")
                     if a.name == "osv-scanner":
@@ -565,25 +566,17 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         # Report skipped paths and bypass built-in test/vendor exclusions.
                         args[1:1] = ["--verbose", "--x-ignore-semgrepignore-files"]
                     if a.name == "trivy":
-                        database = trivy_db()
-                        if (
-                            not database.is_dir()
-                            or database.resolve() != database
-                            or any(
-                                (database / n).is_symlink()
-                                for n in ("trivy.db", "metadata.json")
-                            )
-                        ):
-                            reason = "DATABASE_UNAVAILABLE"
-                            raise ValueError("missing trusted database")
+                        reason = "DATABASE_UNAVAILABLE"
+                        selected = trivy_refresh.selection()
+                        if selected:
+                            r.metadata["trivy_refresh"] = selected
+                        database, db_info = await asyncio.to_thread(
+                            trivy_refresh.snapshot, selected
+                        )
                         options += ["-v", str(database) + ":/cache/db:ro"]
                         args[1:1] = ["--cache-dir", "/cache"]
-                        db_info = json.loads((database / "metadata.json").read_text())
-                        r.metadata["trivy_database"] = {
-                            "artifact": CATALOG["trivy"]["database"],
-                            "updated_at": db_info["UpdatedAt"],
-                            "next_update": db_info.get("NextUpdate"),
-                        }
+                        r.metadata["trivy_database"] = db_info
+                        reason = "UNKNOWN_ERROR"
                 if a.name in c.scanner_binaries:
                     pin = c.scanner_binaries[a.name]
                     dest = policy / ("binary-" + a.name)
@@ -932,12 +925,7 @@ def activation(
 
 
 def trivy_db() -> Path:
-    return (
-        private_state()
-        / "databases"
-        / CATALOG["trivy"]["database"].split(":")[-1]
-        / "db"
-    )
+    return trivy_refresh.database_path(trivy_refresh.selection())
 
 
 def database_ready(name: str) -> bool:
@@ -945,8 +933,11 @@ def database_ready(name: str) -> bool:
         return True
     db = private_state() / "databases"
     if name == "trivy":
-        root = trivy_db()
-        paths = [root / "trivy.db", root / "metadata.json"]
+        try:
+            trivy_refresh.snapshot(trivy_refresh.selection())
+            return True
+        except (OSError, ValueError):
+            return False
     else:
         root = db / "osv"
         paths = [
@@ -1009,7 +1000,7 @@ async def preflight(c: Config, name: str, docker: str | None) -> tuple[str, str]
                             "Verify configured executable SHA256.",
                         )
                     return "EXECUTION_FAILED", "Review executable ownership and path."
-            if official and not database_ready(name):
+            if official and name != "trivy" and not database_ready(name):
                 return "DATABASE_MISSING", "Prepare the offline database separately."
             label = CATALOG[name]["version"] if official else "custom digest"
             reason = label + " image present"
@@ -1022,12 +1013,20 @@ async def preflight(c: Config, name: str, docker: str | None) -> tuple[str, str]
             if name in c.scanner_binaries:
                 reason += " with verified ELF override"
             if official and name == "trivy":
-                with (trivy_db() / "metadata.json").open("rb") as stream:
-                    meta = json.loads(stream.read(65536))
-                if not isinstance(meta, dict) or not meta.get("UpdatedAt"):
-                    return "EXECUTION_FAILED", "Check Trivy metadata."
+                try:
+                    selected = trivy_refresh.selection()
+                    _, meta = await asyncio.to_thread(trivy_refresh.snapshot, selected)
+                except FileNotFoundError:
+                    return (
+                        "DATABASE_MISSING",
+                        "Prepare the offline database separately.",
+                    )
+                except (OSError, ValueError):
+                    return "EXECUTION_FAILED", "Verify the trusted Trivy snapshot."
+                if selected.get("status") == "FAILED":
+                    reason += " · DATABASE_REFRESH_FAILED. Retry the trusted update."
                 window = database_window(
-                    meta["UpdatedAt"], meta.get("NextUpdate"), datetime.now(UTC)
+                    meta["updated_at"], meta.get("next_update"), datetime.now(UTC)
                 )
                 if window == "UNKNOWN":
                     reason += " · DATABASE_FRESHNESS_UNKNOWN. Verify the update window."
