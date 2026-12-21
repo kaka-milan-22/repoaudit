@@ -1,0 +1,51 @@
+case,file,before,after,evidence
+sast/go-BenchmarkTest00131,go/testcode/benchmark_test_00131.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 10, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""], [""semgrep/policy.go_injection_rule-ssrf"", 10, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00132,go/testcode/benchmark_test_00132.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 11, ""6d214b4d104cde78f01da198c1c58a349af6332a9cccc9568cdf6804762d20ef""], [""semgrep/policy.go_injection_rule-ssrf"", 11, ""6d214b4d104cde78f01da198c1c58a349af6332a9cccc9568cdf6804762d20ef""]]"
+sast/go-BenchmarkTest00133,go/testcode/benchmark_test_00133.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 10, ""6f23f19f3e1c6a9bc2bd723d8c9406a56ddc69af5af9552ed305fd42048baf25""]]"
+sast/go-BenchmarkTest00134,go/testcode/benchmark_test_00134.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 10, ""52c65f1863b1b4cba2e431fe36613891b83b748fa3047c46b67d594aa07e828c""], [""semgrep/policy.go_injection_rule-ssrf"", 10, ""52c65f1863b1b4cba2e431fe36613891b83b748fa3047c46b67d594aa07e828c""]]"
+sast/go-BenchmarkTest00135,go/testcode/benchmark_test_00135.go,FN,FN,[]
+sast/go-BenchmarkTest00136,go/testcode/benchmark_test_00136.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 11, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""], [""semgrep/policy.go_injection_rule-ssrf"", 11, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00137,go/testcode/benchmark_test_00137.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 11, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00138,go/testcode/benchmark_test_00138.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 16, ""38f58dd5d51fb7d8e3409d8901895f07aa89172b573e03142729da601adc7f43""]]"
+sast/go-BenchmarkTest00139,go/testcode/benchmark_test_00139.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 10, ""1051bd58a102f48e3af19def26f67619a2a6b3624c660fd118038b6ff73d1f65""], [""semgrep/policy.go_injection_rule-ssrf"", 10, ""1051bd58a102f48e3af19def26f67619a2a6b3624c660fd118038b6ff73d1f65""]]"
+sast/go-BenchmarkTest00140,go/testcode/benchmark_test_00140.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 14, ""53e679b951b99476b97202e6369b9112591f6a248fe42c6a61dc41c9658fc2bf""], [""semgrep/policy.go_injection_rule-ssrf"", 14, ""53e679b951b99476b97202e6369b9112591f6a248fe42c6a61dc41c9658fc2bf""]]"
+sast/go-BenchmarkTest00141,go/testcode/benchmark_test_00141.go,TN,TN,[]
+sast/go-BenchmarkTest00142,go/testcode/benchmark_test_00142.go,TN,TN,[]
+sast/go-BenchmarkTest00143,go/testcode/benchmark_test_00143.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 15, ""0e4619b8962ed2b7788170f56ce4271d2cc3f6b1f654378bfae168cf85ee37c5""]]"
+sast/go-BenchmarkTest00144,go/testcode/benchmark_test_00144.go,TN,TN,[]
+sast/go-BenchmarkTest00145,go/testcode/benchmark_test_00145.go,TN,TN,[]
+sast/go-BenchmarkTest00146,go/testcode/benchmark_test_00146.go,TN,TN,[]
+sast/go-BenchmarkTest00147,go/testcode/benchmark_test_00147.go,TN,TN,[]
+sast/go-BenchmarkTest00148,go/testcode/benchmark_test_00148.go,TN,TN,[]
+sast/go-BenchmarkTest00149,go/testcode/benchmark_test_00149.go,TN,TN,[]
+sast/go-BenchmarkTest00150,go/testcode/benchmark_test_00150.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 28, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00723,go/testcode/benchmark_test_00723.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 9, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""], [""semgrep/policy.go_injection_rule-ssrf"", 9, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""]]"
+sast/go-BenchmarkTest00724,go/testcode/benchmark_test_00724.go,FN,FN,[]
+sast/go-BenchmarkTest00725,go/testcode/benchmark_test_00725.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 12, ""395be421dbfa4b604853b83e6322fcbb1495253cd832f319cbfed8ac5a7f38df""]]"
+sast/go-BenchmarkTest00726,go/testcode/benchmark_test_00726.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 11, ""5ed3969aecfb69140e07c92099f13882cd3efd620f7512d318913cf2efe4104b""]]"
+sast/go-BenchmarkTest00727,go/testcode/benchmark_test_00727.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 12, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""], [""semgrep/policy.go_injection_rule-ssrf"", 12, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""]]"
+sast/go-BenchmarkTest00728,go/testcode/benchmark_test_00728.go,FN,FN,[]
+sast/go-BenchmarkTest00729,go/testcode/benchmark_test_00729.go,FN,FN,[]
+sast/go-BenchmarkTest00730,go/testcode/benchmark_test_00730.go,FN,FN,[]
+sast/go-BenchmarkTest00731,go/testcode/benchmark_test_00731.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 12, ""d633022eb7aad48d176cc83bcb3d753ba8184bcfa1919fb14b38a54d8b928a06""], [""semgrep/policy.go_injection_rule-ssrf"", 12, ""d633022eb7aad48d176cc83bcb3d753ba8184bcfa1919fb14b38a54d8b928a06""]]"
+sast/go-BenchmarkTest00732,go/testcode/benchmark_test_00732.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 17, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""]]"
+sast/go-BenchmarkTest00733,go/testcode/benchmark_test_00733.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 15, ""4edf115b9fe55f6e4b2ea3d8dab2a0b35b4aceac48ff8890d4d6819ee3c17b01""], [""semgrep/policy.go_injection_rule-ssrf"", 15, ""4edf115b9fe55f6e4b2ea3d8dab2a0b35b4aceac48ff8890d4d6819ee3c17b01""]]"
+sast/go-BenchmarkTest00734,go/testcode/benchmark_test_00734.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 16, ""de48fafacfa91d989bb7996be5044cf1c260d4ebfdefad81d2db3974338d4f84""]]"
+sast/go-BenchmarkTest00735,go/testcode/benchmark_test_00735.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 13, ""6bfacbacde438e3a37cc2d46d4c9629336d55aabda583a963211dee3baa12100""], [""semgrep/policy.go_injection_rule-ssrf"", 13, ""6bfacbacde438e3a37cc2d46d4c9629336d55aabda583a963211dee3baa12100""]]"
+sast/go-BenchmarkTest00736,go/testcode/benchmark_test_00736.go,TP,TP,"[[""RA-WEB-GO-SSRF"", 12, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""], [""semgrep/policy.go_injection_rule-ssrf"", 12, ""27b3449fd1a811fc0437d901df47ec7f7122f8b264238fdf5fe4bc6fdeb20f7a""]]"
+sast/go-BenchmarkTest00737,go/testcode/benchmark_test_00737.go,TP,TP,"[[""semgrep/policy.go_injection_rule-ssrf"", 25, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00738,go/testcode/benchmark_test_00738.go,TN,TN,[]
+sast/go-BenchmarkTest00739,go/testcode/benchmark_test_00739.go,TN,TN,[]
+sast/go-BenchmarkTest00740,go/testcode/benchmark_test_00740.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 16, ""eab7dc9a41425b22efbca4d404b69cd57d16828c460c90724fec38fd4541c9e8""]]"
+sast/go-BenchmarkTest00741,go/testcode/benchmark_test_00741.go,TN,TN,[]
+sast/go-BenchmarkTest00742,go/testcode/benchmark_test_00742.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 38, ""eab7dc9a41425b22efbca4d404b69cd57d16828c460c90724fec38fd4541c9e8""]]"
+sast/go-BenchmarkTest00743,go/testcode/benchmark_test_00743.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 16, ""eab7dc9a41425b22efbca4d404b69cd57d16828c460c90724fec38fd4541c9e8""]]"
+sast/go-BenchmarkTest00744,go/testcode/benchmark_test_00744.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 22, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00745,go/testcode/benchmark_test_00745.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 17, ""a341ffdd6f6377b30f7e193cd34c6c100ad399b9285f7bde63533d6e8655f54d""]]"
+sast/go-BenchmarkTest00746,go/testcode/benchmark_test_00746.go,TN,TN,[]
+sast/go-BenchmarkTest00747,go/testcode/benchmark_test_00747.go,TN,TN,[]
+sast/go-BenchmarkTest00748,go/testcode/benchmark_test_00748.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 15, ""eab7dc9a41425b22efbca4d404b69cd57d16828c460c90724fec38fd4541c9e8""]]"
+sast/go-BenchmarkTest00749,go/testcode/benchmark_test_00749.go,TN,TN,[]
+sast/go-BenchmarkTest00750,go/testcode/benchmark_test_00750.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 20, ""fed2802b6478a7f31596b24d35bce13be3e7139263bc9d7e37fd23d4bb5afa46""]]"
+sast/go-BenchmarkTest00751,go/testcode/benchmark_test_00751.go,FP,FP,"[[""semgrep/policy.go_injection_rule-ssrf"", 27, ""478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec""]]"
+sast/go-BenchmarkTest00752,go/testcode/benchmark_test_00752.go,TN,TN,[]

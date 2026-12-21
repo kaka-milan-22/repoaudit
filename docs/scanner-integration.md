@@ -2,19 +2,20 @@
 
 ## Offline data and failures
 
-Run `uv run --frozen repoaudit doctor --official-scanners` before use. For an explicit online preparation step in a separate trusted environment, review and pin the new Trivy DB artifact digest in the trusted catalog, then run `uv run --frozen tools/prepare_scanners.py --trivy --osv` with the trusted images already present. Re-preparing the same digest will reuse the same Trivy snapshot. Verify the resulting metadata, OSV manifest and file hashes, transfer only the reviewed databases to the matching private state and check doctor again offline. Keep historic snapshots for reproducibility. No scan downloads an update.
+Prepare the pinned scanner images and OSV data separately. From a trusted checkout, run `uv run --frozen python -m repoaudit.trivy_refresh --refresh` to fetch a current Trivy DB. The updater resolves the official v2 manifest, pins the download by digest, checks the snapshot and atomically selects it. Run `uv run --frozen python -m repoaudit.trivy_refresh --check` offline. Use `repoaudit doctor --official-scanners` to inspect availability. A failed refresh is recorded even when the previous snapshot remains usable. Keep the entire reviewed state together when provisioning an offline runner. For historical comparisons use a separate state with the legacy catalog digest via `tools/prepare_scanners.py --trivy`. See [refresh and failure evidence](v0.3.1/recheck/trivy.md). Scanning never updates databases.
 
 A deadline at or before the audit yields UPDATE_OVERDUE. WITHIN_UPDATE_WINDOW describes the recorded schedule only. An invalid or missing window remains UNKNOWN. Inspect `metadata.database_freshness` alongside the raw check and any DATABASE_STALE receipt. Failed scans and timeouts take precedence over freshness in analysis status. NO_FINDINGS needs an analyzed receipt. A clean exit with unconfirmed file coverage remains PARTIAL_ANALYSIS.
 
-Semgrep diagnostic records point into `metadata.scanner_projection.files`. For PartialParsing the first reported region is retained where available. No source or diagnostic message is copied. An independent Scorecard replay may set `scanner_timeouts = { scorecard = 90 }` in trusted settings for large repositories. Retain the original timeout and both receipts. This setting does not change scanner isolation.
-
+Semgrep diagnostic records point into `metadata.scanner_projection.files`. PartialParsing records bounded, numeric recovery coordinates in `parse_regions`. Inspect omitted counts and `metadata.scanner_attempts.semgrep.supplemental` for isolated subexpression checks made within the remaining budget. These cannot establish full-file coverage. Raw source and diagnostic messages are withheld. Scorecard defaults to 90 seconds with a trusted override from 1 to 180 seconds. Overrides replace the entire scanner timeout table. The overall CLI deadline remains seven minutes.
 
 The six official image references, version labels and Trivy DB artifact digest are in [scanner-lock.json](../src/repoaudit/scanner-lock.json). The reference used for each pull was formed after comparing the registry manifest's SHA256 with Docker-Content-Digest. Publisher namespaces were checked against upstream projects. These checks establish the fetched manifest identity. This run did not independently verify publisher signatures.
 
 Run preparation from the trusted checkout. It accepts no target repository. The second command checks the local daemon for the exact catalog images. Scanning never pulls missing tools.
 
 ```sh
-uv run tools/prepare_scanners.py --images --trivy --osv
+uv run --frozen tools/prepare_scanners.py --images --osv
+uv run --frozen python -m repoaudit.trivy_refresh --refresh
+uv run --frozen python -m repoaudit.trivy_refresh --check
 uv run repoaudit doctor --official-scanners
 uv run repoaudit scan ./tests/fixtures/scanners --offline --no-ai --official-scanners
 REPOAUDIT_INTEGRATION_STATE="$HOME/.repoaudit" uv run pytest tests/integration/test_official_scanners.py

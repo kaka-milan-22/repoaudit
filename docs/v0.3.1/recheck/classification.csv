@@ -1,0 +1,4 @@
+batch,file,line,column,digest,rule,before,after,reason_before,reason_after
+sql,go/testcode/benchmark_test_00142.go,26,15,478bc50b5e102720f8d864717dd01cf1b51b48c0f08b471403e18a95e99031ec,semgrep/policy.go_injection_rule-ssrf,capabilities,capabilities,SSRF · CHECKED_HOST,SSRF · INITIAL_HOST_MATCH
+sql,go/testcode/benchmark_test_00144.go,30,15,eab7dc9a41425b22efbca4d404b69cd57d16828c460c90724fec38fd4541c9e8,semgrep/policy.go_injection_rule-ssrf,capabilities,capabilities,SSRF · CHECKED_HOST,SSRF · INITIAL_HOST_MATCH
+sql,go/testcode/benchmark_test_00739.go,21,15,eab7dc9a41425b22efbca4d404b69cd57d16828c460c90724fec38fd4541c9e8,semgrep/policy.go_injection_rule-ssrf,capabilities,capabilities,SSRF · CHECKED_HOST,SSRF · INITIAL_HOST_MATCH

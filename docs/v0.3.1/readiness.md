@@ -1,5 +1,9 @@
 # RepoAudit v0.3.1 · Release Readiness Report
 
+**2026-12-21 开发分支复验为 NO-GO。** [3aeeeb8 验收报告](recheck/acceptance.md) 使用下方冻结版本做基线。Development 现为 352 TP、35 FP，Recall 20.09%、F1 32.91%。Go SSRF 仍有 10/25 FP，超过 5/25 上限。新的 Independent Holdout 未启封。下文保留 74a90e7 原始验收记录及当时的 Holdout，不能用于证明新候选泛化。
+
+## 74a90e7 历史结果
+
 **验收未通过。** [冻结候选 74a90e7](https://github.com/kaka-milan-22/repoaudit/commit/74a90e7d78675d8d66745d68cc31d8cd83a9c8e9) 在两个数据集均增加了严格匹配的 TP，保留两版之前命中的全部正例。Development 的 Recall、F1 和 Go SSRF FPR 未达目标。Holdout 仍漏掉 1,058 个正例，新增 TP 集中在 8 个文件。建议继续作为 CI/CD 的补充审核工具，保留人工复核和其他专项检查。
 
 [Dark Theme Dashboard](dashboard.html) · [冻结协议](protocol.md) · [分语言、CWE 和 Scanner](metrics.csv) · [原始分数](scores.json) · [耗时与内存](cycles.json) · [配对变化](paired.json) · [审核与复现说明](validation.md)
