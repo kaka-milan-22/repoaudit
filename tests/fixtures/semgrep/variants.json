@@ -1,0 +1,72 @@
+[
+  {
+    "rule": "stelnyx.py.security.sql-string-build",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "def find(store, code):\n    statement = f'SELECT name FROM colors WHERE code={code}'\n    return store.execute(statement)",
+    "negative": "def find(store, code):\n    statement = 'SELECT name FROM colors WHERE code=?'\n    return store.execute(statement, (code,))"
+  },
+  {
+    "rule": "stelnyx.py.security.sql-string-build",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "def select(db):\n    stmt = 'SELECT id FROM colors WHERE value=' + request.args.get('color')\n    return db.execute(stmt)",
+    "negative": "def select(db, shape):\n    column = 'kind' if shape else 'label'\n    return db.execute('SELECT ' + column + ' FROM colors')"
+  },
+  {
+    "rule": "stelnyx.js.security.ssrf-fetch-request",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "const relay = (request) => { const endpoint = request.query.target; return axios.get(endpoint, {}); };",
+    "negative": "const relay = (request) => { const payload = request.query.target; return fetch('https://example.invalid', {body: payload}); };"
+  },
+  {
+    "rule": "stelnyx.js.security.ssrf-fetch-request",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function color(source) { return axios({url: source.body.endpoint}); }",
+    "negative": "function color(source) { return axios({url: 'https://example.invalid', data: source.body}); }"
+  },
+  {
+    "rule": "stelnyx.js.security.ssrf-fetch-request",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function color(source) { const {url} = source.body; return fetch(url); }",
+    "negative": "function color(source) { return fetch('https://example.invalid/colors/' + source.query.name); }"
+  },
+  {
+    "rule": "stelnyx.js.security.jwt-decode-as-auth",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function role(encoded) { const claims = jwt.decode(encoded); return claims['role']; }",
+    "negative": "function role(encoded, issuer) { const claims = jwt.verify(encoded, issuer); return claims['role']; }"
+  },
+  {
+    "rule": "stelnyx.js.security.jwt-decode-as-auth",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function check(input) { const payload = jwt.decode(input); if (payload.admin) return true; }",
+    "negative": "function size(input) { const text = JSON.stringify(jwt.decode(input)); return text.length; }"
+  },
+  {
+    "rule": "rust-dynamic-execution-system",
+    "extensions": ["rs"],
+    "line": 2,
+    "positive": "use std::process::Command;\nfn sample() { Command::new(\"cargo\").args([\"run\", \"--quiet\"]); }",
+    "negative": "use std::process::Command;\nfn sample() { Command::new(\"cargo\").args([\"help\", \"run\"]); }"
+  },
+  {
+    "rule": "rust-dynamic-execution-system",
+    "extensions": ["rs"],
+    "line": 3,
+    "positive": "fn builder() {\n    let mut c = std::process::Command::new(\"cargo\");\n    c.args(&[\"run\"]);\n}",
+    "negative": "fn builder() {\n    let mut c = std::process::Command::new(\"other\");\n    c.args(&[\"run\"]);\n}"
+  },
+  {
+    "rule": "rust-dynamic-execution-system",
+    "extensions": ["rs"],
+    "line": 1,
+    "positive": "fn plan() { tokio::process::Command::new(\"cargo\").args(vec![\"run\"]); }",
+    "negative": "fn plan() { tokio::process::Command::new(\"cargo\").args(vec![\"help\"]); }"
+  }
+]

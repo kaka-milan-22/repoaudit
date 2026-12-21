@@ -6,17 +6,17 @@
 
 <p align="center">对固定 Commit 进行 SAST、SCA 和 Secret Scanning，在 CI 中报告证据与覆盖缺口，辅助开发者修复问题。</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.11">下载 v0.2.11</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.2.11/comparison.md">审计实例</a> · <a href="docs/threat-model.md">威胁模型</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.3.0">下载 v0.3.0</a> · <a href="#安装">安装指南</a> · <a href="docs/v0.3.0/acceptance.md">验收报告</a> · <a href="docs/threat-model.md">威胁模型</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-## v0.2.11 更新
+## v0.3.0 更新
 
-[AnB 实测](docs/v0.2.11/comparison.md) 中，Static Rules 覆盖从 153/199 提升到 166/199，报告逐项说明其余 33 个文件的原因。运行 `repoaudit doctor --official-scanners` 可检查本地 Image Digest 和离线数据库状态。
+[准备 Scanner 镜像和数据库](docs/scanner-integration.md)后，使用 `repoaudit scan ./project --offline --no-ai --official-scanners --level deep --format json`。Semgrep 从安装包校验并加载[五种语言的规则](docs/v0.3.0/semgrep.md)，扫描时不下载规则。[文件回执](docs/v0.3.0/projection.md)分别说明投递范围、已确认分析的文件和 UNKNOWN。
 
-AI 默认关闭。用 `repoaudit scan . --level deep --preview-ai --independent` 在本地查看脱敏证据、安全属性任务和 Token 估算。实际发送需显式启用 `--ai` 并授权 Provider。本次对照只验证了 Coverage 和 Preview 内容。
+Rule Engine 保留同一行的多个位置，报告明确列出[匹配截断](docs/v0.3.0/rules.md)和 [IR 传播障碍](docs/v0.3.0/ir.md)。CodeQL 结果在 AI Review 前完成关联与去重。AI 默认关闭。参见 [JSON 迁移说明](docs/v0.3.0/report.md)和[新旧版实测与限制](docs/v0.3.0/acceptance.md)。
 
 RepoAudit 是 Repository Security Auditor。对自有项目，它提供 SAST、SCA、Secret Scanning 和 CI Integration，帮助开发者根据文件、行号和依赖版本完成 Remediation。对第三方代码，它提供人工复核所需的线索。独立实验表明，现有分析无法可靠识别未知恶意软件；干净或不完整的报告都不足以自动批准生产部署。恶意代码检测研究独立于产品发布。[研究记录与决策](docs/research/malware-detection.md)
 
@@ -58,7 +58,7 @@ RepoAudit 不构建、不安装、不测试、不启动目标项目。静态扫�
 用 uv 安装 GitHub Release 中的 wheel，然后核对版本。
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.11/repoaudit-0.2.11-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.3.0/repoaudit-0.3.0-py3-none-any.whl
 repoaudit --version
 ```
 

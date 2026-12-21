@@ -1,0 +1,48 @@
+# Pre-calibration clauses. Credits and terms in src/repoaudit/semgrep/manifest.json and LICENSE.*
+rules:
+- id: stelnyx.py.security.sql-string-build
+  languages:
+  - python
+  severity: ERROR
+  message: SQL Injection review
+  patterns:
+  - pattern-either:
+    - pattern: $DB.execute($SQL + $X)
+    - pattern: $DB.execute(f"...{$X}...")
+    - pattern: $DB.executemany($SQL + $X)
+    - pattern: $DB.executemany(f"...{$X}...")
+- id: stelnyx.js.security.ssrf-fetch-request
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: SSRF review
+  patterns:
+  - pattern-either:
+    - pattern: fetch($REQ.$SRC)
+    - pattern: axios.get($REQ.$SRC)
+    - pattern: axios($REQ.$SRC)
+  - pattern-not: fetch("...")
+  - pattern-not: axios.get("...")
+- id: stelnyx.js.security.jwt-decode-as-auth
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: JWT Verification review
+  patterns:
+  - pattern: jwt.decode(...)
+- id: rust-dynamic-execution-system
+  pattern-either:
+  - pattern: $STD::new("cargo").arg("run")
+  - pattern: 'let $X = $STD::new("cargo");
+
+      ...
+
+      $X.arg("run");
+
+      '
+  message: Cargo Execution review
+  severity: ERROR
+  languages:
+  - rust

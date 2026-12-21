@@ -10,6 +10,13 @@ from .models import Evidence, Finding, Flow, Report
 from .sensitive_paths import credential_path
 
 
+def source_column(line: str, byte_offset: int) -> int:
+    """AST and Tree-sitter both provide zero-based UTF-8 byte offsets."""
+    if line.isascii():
+        return byte_offset + 1
+    return len(line.encode()[:byte_offset].decode(errors="replace")) + 1
+
+
 @dataclass
 class Trace:
     source: Evidence
@@ -42,6 +49,7 @@ class Tracker:
         return Evidence(
             file=self.name,
             line=node.lineno,
+            column=source_column(line, node.col_offset),
             digest=hashlib.sha256(line.encode()).hexdigest(),
             indicator=indicator,
         )
@@ -171,6 +179,13 @@ class Tracker:
                     evidence=ev,
                     supporting_evidence=[trace.source, *trace.steps],
                     verified=not trace.inferred,
+                    verification="PARTIAL_PATH"
+                    if trace.inferred
+                    else "STATIC_PATH_VERIFIED",
+                    classification_basis="Python AST links a sensitive source to an HTTP payload.",
+                    analysis_limit="Imported return inferred from the AST."
+                    if trace.inferred
+                    else "Static data use does not establish runtime execution, authorization or intent.",
                     recommendation="Verify the destination, payload necessity and user consent.",
                 )
             )

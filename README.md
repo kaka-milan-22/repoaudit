@@ -6,17 +6,17 @@
 
 <p align="center">Run SAST, SCA and Secret Scanning against a pinned revision. Use the evidence and coverage gaps in CI to review and remediate findings.</p>
 
-<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.2.11">Download v0.2.11</a> · <a href="#installation">Installation</a> · <a href="docs/v0.2.11/comparison.md">Audit example</a> · <a href="docs/threat-model.md">Threat model</a></p>
+<p align="center"><a href="https://github.com/kaka-milan-22/repoaudit/releases/tag/v0.3.0">Download v0.3.0</a> · <a href="#installation">Installation</a> · <a href="docs/v0.3.0/acceptance.md">Acceptance report</a> · <a href="docs/threat-model.md">Threat model</a></p>
 
 <p align="center"><sub>Python 3.12+ · macOS arm64 · Linux amd64 · <a href="LICENSE">MIT License</a></sub></p>
 
 <p align="center"><strong>English</strong> · <a href="README_CN.md">简体中文</a></p>
 
-## What's new in v0.2.11
+## What's new in v0.3.0
 
-Static Rules now cover 166 of 199 text files in the [AnB comparison](docs/v0.2.11/comparison.md), up from 153. Reports explain the remaining 33 files. Run `repoaudit doctor --official-scanners` to check local image pins and offline database availability.
+Run `repoaudit scan ./project --offline --no-ai --official-scanners --level deep --format json` after [preparing the scanner images and databases](docs/scanner-integration.md). Semgrep uses a bundled, digest-checked [five-language policy](docs/v0.3.0/semgrep.md). The scan never downloads rules. [File receipts](docs/v0.3.0/projection.md) separate the input mount from observed analysis and show where coverage is unknown.
 
-AI remains off by default. Use `repoaudit scan . --level deep --preview-ai --independent` to inspect redacted finding evidence, security property tasks and estimated token use locally. Sending requires explicit `--ai` and an authorized provider. The comparison measures coverage and preview content only.
+Static rules retain multiple positions, including repeated text on the same line. [Rule limits](docs/v0.3.0/rules.md) and [IR barriers](docs/v0.3.0/ir.md) remain visible. CodeQL results participate in correlation and deduplication before optional AI Review. AI stays off by default. See [the report migration guide](docs/v0.3.0/report.md) and [paired measurements and remaining gaps](docs/v0.3.0/acceptance.md).
 
 RepoAudit is a Repository Security Auditor. For your own projects, SAST, SCA and Secret Scanning provide file, line and dependency evidence for CI integration and remediation. For unfamiliar repositories, the findings support manual investigation. Independent benchmarks found that the available evidence cannot reliably identify unknown malware or support automatic production approval. Malware detection research continues independently of product releases. [Research record and decision](docs/research/malware-detection.md)
 
@@ -58,7 +58,7 @@ The report recommends isolated evaluation. Static analysis cannot establish that
 Install the release wheel with uv, then check the installed version.
 
 ```sh
-uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.2.11/repoaudit-0.2.11-py3-none-any.whl
+uv tool install https://github.com/kaka-milan-22/repoaudit/releases/download/v0.3.0/repoaudit-0.3.0-py3-none-any.whl
 repoaudit --version
 ```
 

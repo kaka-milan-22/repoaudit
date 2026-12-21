@@ -22,10 +22,10 @@ ENTRY = re.compile(r"(?:node|sh|bash)\s+(?:\./)?([\w./-]+)")
 LIMIT = 2048
 
 
-def hook_offset(text: str) -> int | None:
-    """Locate the first install hook inside the effective top-level scripts object."""
+def hook_offsets(text: str) -> list[int]:
+    """Locate each string hook in the effective scripts object, last key wins."""
     if len(text) > 1 << 20:
-        return None
+        return []
     decoder = json.JSONDecoder()
     whitespace = re.compile(r"[ \t\r\n]*")
 
@@ -51,23 +51,27 @@ def hook_offset(text: str) -> int | None:
 
     try:
         top = skip(0)
-        if text[top : top + 1] != "{":
-            return None
-        offsets = {}
+        if text[top : top + 1] != "{" or not isinstance(json.loads(text), dict):
+            return []
+        offsets: dict[str, int] = {}
         for key, _, start, value in members(top):
             if key == "scripts":
-                offsets = (
-                    {
-                        k: pos
-                        for k, pos, _, cmd in members(start)
-                        if k in HOOKS and isinstance(cmd, str)
-                    }
-                    if isinstance(value, dict)
-                    else {}
-                )
-        return min(offsets.values(), default=None)
+                offsets.clear()
+                if isinstance(value, dict):
+                    for hook, pos, _, cmd in members(start):
+                        if hook in HOOKS:
+                            if isinstance(cmd, str):
+                                offsets[hook] = pos
+                            else:
+                                offsets.pop(hook, None)
+        return sorted(offsets.values())
     except (ValueError, RecursionError, TypeError):
-        return None
+        return []
+
+
+def hook_offset(text: str) -> int | None:
+    """Compatibility accessor for the first effective hook."""
+    return next(iter(hook_offsets(text)), None)
 
 
 def inspect_lifecycle(snapshot: Snapshot, report: Report) -> None:

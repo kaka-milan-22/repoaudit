@@ -134,6 +134,17 @@ def inventory_status(name: str, reason: str) -> str:
     return "SKIPPED"
 
 
+def normalize_flows(r: Report) -> None:
+    linked = {
+        (f.source.file, f.source.line, f.source.column) for f in r.flows if f.sink
+    }
+    r.flows = [
+        f
+        for f in r.flows
+        if f.sink or (f.source.file, f.source.line, f.source.column) not in linked
+    ]
+
+
 def finalize(r: Report) -> None:
     if not r.capabilities:
         separate_capabilities(r)
@@ -150,10 +161,7 @@ def finalize(r: Report) -> None:
             v["host"],
         )
     )
-    linked = {(f.source.file, f.source.line) for f in r.flows if f.sink}
-    r.flows = [
-        f for f in r.flows if f.sink or (f.source.file, f.source.line) not in linked
-    ]
+    normalize_flows(r)
     inv = r.inventory
     checks = {c.name: c.status for c in r.checks}
 
@@ -209,7 +217,7 @@ def finalize(r: Report) -> None:
         "text files",
         inv["text_files"],
         inv["rule_files"],
-        "First match per applicable rule per file.",
+        "Bounded locations per rule, file and scan. See metadata.rule_match_limits and rule_truncations.",
     )
     omitted = {
         file: {"status": inventory_status(file, reason), "reason": reason}
@@ -313,12 +321,15 @@ def finalize(r: Report) -> None:
         "Annotations with checked citations, including insufficient evidence. See semantic analysis_status and classified_annotations for classification coverage.",
     )
     workflows = r.metadata.get("workflows", [])
+    scope = r.metadata.get("static_rule_files")
     count(
         "build_pipeline",
         "workflow files",
         len(workflows) if isinstance(workflows, list) else 0,
-        len(workflows) if isinstance(workflows, list) else 0,
-        "Static rules only.",
+        sum(scope.get(file, {}).get("status") == "ANALYZED" for file in workflows)
+        if isinstance(workflows, list) and isinstance(scope, dict)
+        else 0,
+        "Only workflow files that completed the static rules pass.",
     )
     for name in ("release_integrity", "runtime_analysis"):
         r.coverage[name] = Coverage(

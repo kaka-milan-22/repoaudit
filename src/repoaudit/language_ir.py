@@ -64,6 +64,7 @@ CONTROL = {
     "select_statement",
 }
 SIGNAL = re.compile(
+    r"os\.LookupEnv|os\.WriteFile|\.writeFile|\.write_(?:bytes|text)|logging\.|console\.|log\.|net\.Lookup|"
     r"os\.getenv|os\.environ|requests\.|httpx\.|socket\.|dns\.|env::var|env\.Get|os\.Getenv|os\.Environ|process\.env|readFile|read_to_string|fs::read|os\.ReadFile|os\.Open\(|Agent\(|sign_ssh_data|keyring|keytar|cookies\.get|clipboard|document\.cookie|localStorage|fetch\(|axios\.|\.send\(|http\.Post|Command::new|exec\.Command|sendBeacon|child_process|WebSocket|\.body\(|\.json\(|\.header\(|http\.NewRequest|\.Do\("
 )
 
@@ -91,6 +92,9 @@ class Expr:
     name: str
     line: int
     children: tuple[Expr, ...] = ()
+    negated: bool = False
+    byte_column: int = 0
+    block_local: bool = False
 
 
 @dataclass(slots=True)
@@ -155,6 +159,16 @@ def index(name: str, tree: Tree) -> Unit:
                 if params
                 else []
             ):
+                if p.type == "parameter_declaration":
+                    # Go shares the last type across all parameters in a group.
+                    group = p.children_by_field_name("name")
+                    names.extend([txt(item) for item in group] or [""])
+                    types.extend([txt(child(p, "type"))] * max(1, len(group)))
+                    continue
+                if p.type == "typed_parameter" and p.named_children:
+                    names.append(txt(p.named_children[0]))
+                    types.append(txt(child(p, "type")))
+                    continue
                 names.append(
                     "self"
                     if p.type == "self_parameter"
@@ -165,11 +179,13 @@ def index(name: str, tree: Tree) -> Unit:
                 )
             body_text = (body.text or b"").decode("utf8")
             scope = n.parent
+            exported = False
             while scope and scope.type in {
                 "export_statement",
                 "lexical_declaration",
                 "variable_declarator",
             }:
+                exported |= scope.type == "export_statement"
                 scope = scope.parent
             free = bool(scope and scope.type in {"source_file", "program", "module"})
             u.funcs.append(
@@ -181,7 +197,7 @@ def index(name: str, tree: Tree) -> Unit:
                     body.end_byte,
                     n.start_point.row + 1,
                     bool(SIGNAL.search(body_text)),
-                    bool(n.parent and n.parent.type == "export_statement"),
+                    exported,
                     free and not owner,
                     tuple(
                         dict.fromkeys(
@@ -285,6 +301,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
         return Expr("unknown", "depth or missing operand", 0)
     typ = n.type
     line = n.start_point.row + 1
+    column = n.start_point.column
 
     def sub(v: Node | None) -> Expr:
         return expr(v, depth + 1)
@@ -299,7 +316,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
     }:
         return Expr("combine", txt(child(n, "type")), line, (sub(child(n, "operand")),))
     if typ == "await_expression" and n.named_children:
-        return Expr("await", "", line, (sub(n.named_children[0]),))
+        return Expr("await", "", line, (sub(n.named_children[0]),), byte_column=column)
     if (
         typ == "subscript"
         and (part := child(n, "subscript"))
@@ -308,7 +325,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
     ):
         return Expr("combine", "slice", line, (sub(child(n, "value")),))
     if typ in {"subscript_expression", "subscript", "index_expression"}:
-        return Expr("index", "", line, kids(n.named_children))
+        return Expr("index", "", line, kids(n.named_children), byte_column=column)
     if typ in {"true", "false"}:
         return Expr("bool", typ, line)
     if typ in IDENT or typ in {"scoped_identifier", "self"}:
@@ -336,6 +353,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
             txt(child(n, "field", "property", "attribute")),
             line,
             (sub(child(n, "value", "object", "operand")),),
+            byte_column=column,
         )
     if typ in {"call_expression", "new_expression", "call"}:
         target = child(n, "function", "constructor")
@@ -345,6 +363,7 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
             txt(target),
             line,
             (sub(target), *kids(args.named_children if args else [])),
+            byte_column=column,
         )
     if typ in {"pair", "field_initializer", "keyed_element", "keyword_argument"}:
         return Expr(
@@ -368,7 +387,12 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
             if typ in {"struct_expression", "composite_literal"}
             else "",
             line,
-            kids((body or n).named_children),
+            tuple(
+                Expr("pair", txt(item), item.start_point.row + 1, (sub(item),))
+                if item.type == "shorthand_property_identifier"
+                else sub(item)
+                for item in (body or n).named_children[:48]
+            ),
         )
     if (
         typ
@@ -411,7 +435,11 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
             "tracing::error",
         }:
             return Expr(
-                "logging", macro, line, kids(n.named_children[-1].named_children)
+                "logging",
+                macro,
+                line,
+                kids(n.named_children[-1].named_children),
+                byte_column=column,
             )
         if macro in {"format", "json", "serde_json::json"}:
             tokens = n.named_children[-1]
@@ -419,7 +447,36 @@ def expr(n: Node | None, depth: int = 0) -> Expr:
     return Expr("unknown", typ, line)
 
 
+def guard(n: Node | None) -> tuple[str, bool] | None:
+    """Canonical fact key and polarity for side-effect-free conditions."""
+    if n and n.type == "parenthesized_expression" and n.named_children:
+        n = n.named_children[0]
+    if n is None:
+        return None
+    if n.type in {"true", "false"}:
+        return "#" + n.type, False
+    if n.type == "identifier":
+        return txt(n), False
+    if n.type == "not_operator" or (
+        n.type == "unary_expression" and txt(child(n, "operator")) == "!"
+    ):
+        operand = child(n, "argument", "operand")
+        if operand and operand.type == "identifier":
+            return txt(operand), True
+    if n.type == "binary_expression" and txt(child(n, "operator")) in {"==", "!="}:
+        left, right = child(n, "left"), child(n, "right")
+        if left and right and left.type == "identifier" and right.type == "nil":
+            return "#nil:" + txt(left), txt(child(n, "operator")) == "!="
+    return None
+
+
 def statements(body: Node, depth: int = 0) -> list[Expr]:
+    if (
+        body.parent
+        and body.parent.type == "arrow_function"
+        and body.type != "statement_block"
+    ):
+        return [Expr("return", "", body.start_point.row + 1, (expr(body),))]
     result: list[Expr] = []
     stack = [body]
     while stack and len(result) < 512:
@@ -437,8 +494,24 @@ def statements(body: Node, depth: int = 0) -> list[Expr]:
         }:
             lhs = child(n, "pattern", "name", "left")
             rhs = child(n, "value", "right")
+            if (
+                rhs
+                and rhs.type == "arrow_function"
+                and depth == 0
+                and body.type == "program"
+            ):
+                # Retain the indexed function identity for module-level calls.
+                continue
             targets = (
                 lhs.named_children if lhs and lhs.type == "expression_list" else [lhs]
+            )
+            local = depth > 0 and (
+                n.type in {"short_var_declaration", "var_spec", "let_declaration"}
+                or (
+                    n.type == "variable_declarator"
+                    and n.parent is not None
+                    and n.parent.type == "lexical_declaration"
+                )
             )
             if lhs and lhs.type == "object_pattern":
                 for item in lhs.named_children:
@@ -450,6 +523,7 @@ def statements(body: Node, depth: int = 0) -> list[Expr]:
                             var,
                             n.start_point.row + 1,
                             (Expr("field", prop, n.start_point.row + 1, (expr(rhs),)),),
+                            block_local=local,
                         )
                     )
                 continue
@@ -459,17 +533,20 @@ def statements(body: Node, depth: int = 0) -> list[Expr]:
                     txt(targets[0]) if targets else "",
                     n.start_point.row + 1,
                     (expr(rhs),),
+                    block_local=local,
                 )
             )
             for target in targets[1:]:
-                result.append(Expr("kill", txt(target), n.start_point.row + 1))
+                result.append(
+                    Expr("kill", txt(target), n.start_point.row + 1, block_local=local)
+                )
         elif n.type in {"return_statement", "return_expression"}:
             result.append(
                 Expr(
                     "return",
                     "",
                     n.start_point.row + 1,
-                    (expr(n.named_children[0] if n.named_children else None),),
+                    (expr(n.named_children[0]),) if n.named_children else (),
                 )
             )
         elif n.type in FUNCTIONS or n.type in {
@@ -485,38 +562,31 @@ def statements(body: Node, depth: int = 0) -> list[Expr]:
             and depth < 4
             and n.child_by_field_name("initializer") is None
         ):
-            condition = child(n, "condition")
+            condition = guard(child(n, "condition"))
             consequence = child(n, "consequence")
             others = n.children_by_field_name("alternative")
             alternative = others[0] if len(others) == 1 else None
             if (
-                condition
-                and condition.type == "parenthesized_expression"
-                and condition.named_children
-            ):
-                condition = condition.named_children[0]
-            if (
                 not condition
-                or condition.type not in {"identifier", "true", "false"}
                 or not consequence
                 or len(others) > 1
                 or alternative
-                and alternative.type != "else_clause"
+                and alternative.type not in {"else_clause", "block"}
             ):
                 result.append(Expr("barrier", n.type, n.start_point.row + 1))
                 continue
             branches = [
                 consequence,
                 alternative.named_children[-1]
-                if alternative and alternative.named_children
-                else None,
+                if alternative
+                and alternative.type == "else_clause"
+                and alternative.named_children
+                else alternative,
             ]
             result.append(
                 Expr(
                     "branch",
-                    "#" + condition.type
-                    if condition.type in {"true", "false"}
-                    else txt(condition),
+                    condition[0],
                     n.start_point.row + 1,
                     tuple(
                         Expr(
@@ -527,6 +597,7 @@ def statements(body: Node, depth: int = 0) -> list[Expr]:
                         )
                         for branch in branches
                     ),
+                    negated=condition[1],
                 )
             )
         elif n.type in CONTROL:

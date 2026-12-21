@@ -1,18 +1,19 @@
+import hashlib
 from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
 
 from .acquisition import DiskText, Snapshot, acquire
 from .advisories import correlate, exposure
-from .analysis import analyze
+from .analysis import RULE_BYTES, RULE_VERSION, RULES, analyze
 from .codeql_merge import merge_codeql
 from .codeql_runner import run_codeql
 from .codeql_sarif import import_codeql
 from .config import Config
-from .coverage import finalize, separate_capabilities
+from .coverage import finalize, normalize_flows, separate_capabilities
+from .evidence_index import index_report, link_evidence, unique
 from .models import Check, Level, Report
 from .providers import review
-from .reporting import key
 from .scanners import scanners
 from .storage import rule_cache
 
@@ -86,28 +87,59 @@ async def audit_snapshot(
     if progress:
         progress("[4/5] Running security scanners")
     await scanners(s, r, c, level != "quick")
-    r.findings = correlate(
-        sorted(r.findings, key=lambda f: (f.id, f.evidence.file, f.evidence.line))
-    )
-    exposure(s.files, r.findings)
-    separate_capabilities(r)
-    if progress:
-        progress("Validating evidence and preparing report")
-    await review(
-        s, r, c, level != "quick" and not no_ai and not offline, preview_ai, independent
-    )
-    r.findings = list({key(f): f for f in r.findings}.values())
     if codeql_sarif is not None:
         import_codeql(codeql_sarif, s, r)
     elif codeql:
         run_codeql(s, r, c.timeout)
+    if progress:
+        progress("Correlating scanner evidence")
+    r.findings = correlate(
+        sorted(r.findings, key=lambda f: (f.id, f.evidence.file, f.evidence.line))
+    )
+    exposure(s.files, r.findings)
     if "codeql_sarif" in r.metadata:
         merge_codeql(s, r)
-    r.findings.sort(key=lambda f: (f.evidence.file, f.evidence.line, f.id))
+    separate_capabilities(r)
+    r.findings = unique(r.findings)
+    r.capabilities = unique(r.capabilities)
+    r.findings.sort(
+        key=lambda f: (f.evidence.file, f.evidence.line, f.evidence.column or 0, f.id)
+    )
+    r.metadata["report_schema"] = "0.3.0"
+    policies: dict[str, object] = {
+        "RepoAudit": {
+            "version": RULE_VERSION,
+            "yaml_sha256": hashlib.sha256(RULE_BYTES).hexdigest(),
+            "yaml_rules": len(RULES),
+        },
+    }
+    if "semgrep_policy" in r.metadata:
+        policies["semgrep"] = r.metadata.pop("semgrep_policy")
+    r.metadata["rule_set_provenance"] = policies
+    normalize_flows(r)
+    link_evidence(r)
+    if progress:
+        progress("Validating evidence and preparing report")
+    enabled = level != "quick" and not no_ai and not offline
+    # Isolate model-facing code. Only annotations and review accounting return.
+    view = r.model_copy(deep=True) if enabled or preview_ai else r
+    await review(s, view, c, enabled, preview_ai, independent)
+    if view is not r:
+        r.semantic_reviews = view.semantic_reviews
+        r.checks.extend(check for check in view.checks if check.name == "semantic")
+        for field in (
+            "semantic_admission",
+            "independent_audit",
+            "ai_preview",
+            "ai_preview_expansions",
+            "llm_usage",
+        ):
+            if field in view.metadata:
+                r.metadata[field] = view.metadata[field]
     r.checks.sort(key=lambda c: c.name)
     r.limitations = [
         "Indicators and literal domain references require context. Static flows do not establish runtime transfer, intent or consent.",
-        "Rule inventory records the first match per rule per file. Python AST and bounded multi-language IR model selected expressions; consult per-dimension coverage.",
+        "Rule matches are bounded. Inspect rule_truncations and scanner_coverage. Scanner completion alone cannot establish file coverage.",
         "Release binaries, source correspondence, provenance and signatures are unverified. Repository metadata outside the collected fields is Unknown.",
     ]
     if s.repository.startswith("https://"):
@@ -127,7 +159,11 @@ async def audit_snapshot(
                 detail="No usable vulnerability database result; dependency coverage incomplete",
             )
         )
-    gaps = bool(s.skipped or s.metadata.get("inventory_gap")) or any(
+    gaps = bool(
+        s.skipped
+        or s.metadata.get("inventory_gap")
+        or r.metadata.get("boundary_finding_limit_reached")
+    ) or any(
         c.status not in {"PASS", "FINDINGS"}
         for c in r.checks
         if c.name != "semantic" and level != "quick"
@@ -163,6 +199,6 @@ async def audit_snapshot(
                 "files": len(s.skipped),
             }
         )
-    r.metadata["coverage_gaps"] = gaps_detail
     finalize(r)
+    index_report(r, gaps_detail)
     return r

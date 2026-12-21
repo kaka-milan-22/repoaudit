@@ -1,0 +1,422 @@
+{
+  "version": "2026.12.21.2",
+  "tested_semgrep": "1.189.0",
+  "sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+  "sources": {
+    "repoaudit": {
+      "url": "https://github.com/kaka-milan-22/repoaudit",
+      "commit": "a9a5dbffd3fdff0d6deb81f5016232e2b6e7f495",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "license_sha256": "349f5cfabbd6ac331e442b7c6776789e36560bed75d4d544a13d6ed9e18947de"
+    },
+    "secgate": {
+      "url": "https://github.com/Stelnyx/secgate",
+      "commit": "83931436af6d70bb381f29763b83d0af432917af",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "license_sha256": "81ec0777c05fe4c3366a65c52057dc176dcf22e5ea6010ab212c4db63da315a9"
+    },
+    "gitlab": {
+      "url": "https://gitlab.com/gitlab-org/security-products/sast-rules",
+      "commit": "33f1b38cd66c74655cf5b12fc0e3dec303804fb9",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "license_sha256": "33acf42afdd03163d75fe856cb431e70710e0b5deede3362e6d1c4697cfe1c6a"
+    },
+    "gosec": {
+      "url": "https://github.com/securego/gosec",
+      "commit": "69fbb8caa186ff4bf9b96fe4c9f580aef2bffa5e",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE.txt",
+      "license_sha256": "2be0a81f30d2b73cb3b5182b969175245042158735fcc8af133929212c772e78"
+    },
+    "apiiro": {
+      "url": "https://github.com/apiiro/malicious-code-ruleset",
+      "commit": "f2cb7e0e7a3849248593bc46c64d6670269c3d94",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "license_sha256": "57e70e13c88a1f58d0fa4b35df8fe438dd63627cb68ac9128d9ab610ae84cac0"
+    }
+  },
+  "rules": [
+    {
+      "id": "dynamic-evaluation",
+      "source": "repoaudit",
+      "path": "src/repoaudit/scanners.py",
+      "source_id": "dynamic-evaluation",
+      "source_sha256": "d041fc473d84ef2c3a3fe3d24a1108fb39b0ecdf1991366a05f60ed13cd98cd5",
+      "license": "MIT",
+      "license_source": "repoaudit",
+      "risk": "Dynamic Evaluation",
+      "cwe": [
+        "CWE-95"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.subprocess-shell-true",
+      "source": "secgate",
+      "path": "rules/py/security/subprocess-shell-true.yaml",
+      "source_id": "stelnyx.py.security.subprocess-shell-true",
+      "source_sha256": "12a611dd76339c6f813044497ba32a180fa03fe5a2a065ec65d57aca6069d73a",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Command Injection",
+      "cwe": [
+        "CWE-78"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.os-system-dynamic",
+      "source": "secgate",
+      "path": "rules/py/security/os-system-dynamic.yaml",
+      "source_id": "stelnyx.py.security.os-system-dynamic",
+      "source_sha256": "5ada746386a94ef5518032f7446a6b5398b8650cace22c6b576e88fdfef6b69e",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Command Injection",
+      "cwe": [
+        "CWE-78"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.unsafe-pickle-load",
+      "source": "secgate",
+      "path": "rules/py/security/unsafe-pickle-load.yaml",
+      "source_id": "stelnyx.py.security.unsafe-pickle-load",
+      "source_sha256": "fc2c9133ce395ed6bd79f0abefd7072375b165e3917823f46710abd3f07c2b7d",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Unsafe Deserialization",
+      "cwe": [
+        "CWE-502"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.unsafe-yaml-load",
+      "source": "secgate",
+      "path": "rules/py/security/unsafe-yaml-load.yaml",
+      "source_id": "stelnyx.py.security.unsafe-yaml-load",
+      "source_sha256": "ea8c47cfcdccd22c1030d99194cf931fd599a1fe1afc4a00bb5cbbe34a035073",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Unsafe Deserialization",
+      "cwe": [
+        "CWE-502"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.sql-string-build",
+      "source": "secgate",
+      "path": "rules/py/security/sql-string-build.yaml",
+      "source_id": "stelnyx.py.security.sql-string-build",
+      "source_sha256": "728698f66a51379c119554403f80c1613c2edf98afed46f13f68fbf79a43bb2f",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "SQL Injection",
+      "cwe": [
+        "CWE-89"
+      ],
+      "local_change": "Use local taint from function arguments and input APIs into SQL text only. Exclude literal string choices."
+    },
+    {
+      "id": "stelnyx.py.security.path-traversal-request",
+      "source": "secgate",
+      "path": "rules/py/security/path-traversal-request.yaml",
+      "source_id": "stelnyx.py.security.path-traversal-request",
+      "source_sha256": "ec2a9d90198420d23dc76c45cf04cdd736bac9ab9f0e32936cdae0c26d768c20",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Path Traversal",
+      "cwe": [
+        "CWE-22"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.tls-verification-off",
+      "source": "secgate",
+      "path": "rules/py/security/tls-verification-off.yaml",
+      "source_id": "stelnyx.py.security.tls-verification-off",
+      "source_sha256": "54471bf7cfc8f7df8b2e7204c28a2dd734fef14bfae9728cbb7ef53075f93b3c",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "TLS Verification",
+      "cwe": [
+        "CWE-295"
+      ]
+    },
+    {
+      "id": "stelnyx.py.security.weak-password-hash",
+      "source": "secgate",
+      "path": "rules/py/security/weak-password-hash.yaml",
+      "source_id": "stelnyx.py.security.weak-password-hash",
+      "source_sha256": "7cd2c92bcd334523708bd643d68bc5332597034f754edfeffb36295f232e4386",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Weak Password Hash",
+      "cwe": [
+        "CWE-916"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.exec-concat",
+      "source": "secgate",
+      "path": "rules/js/security/exec-concat.yaml",
+      "source_id": "stelnyx.js.security.exec-concat",
+      "source_sha256": "64615642d054b722acad2cf893c7b803d44bf28160617f5a9eef2758a7713474",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Command Injection",
+      "cwe": [
+        "CWE-78"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.spawn-shell-option",
+      "source": "secgate",
+      "path": "rules/js/security/spawn-shell-option.yaml",
+      "source_id": "stelnyx.js.security.spawn-shell-option",
+      "source_sha256": "8c0b83827d4a3dfa679cda15d1dee79800f4a3709c424cdcb2cf977347c7ffeb",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Command Injection",
+      "cwe": [
+        "CWE-78"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.eval-dynamic-input",
+      "source": "secgate",
+      "path": "rules/js/security/eval-dynamic-input.yaml",
+      "source_id": "stelnyx.js.security.eval-dynamic-input",
+      "source_sha256": "e600d9b0903ee78803801411be5f5b9e13614b1460669a1303fb1dfc1b50cab9",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Dynamic Evaluation",
+      "cwe": [
+        "CWE-95"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.inner-html-dynamic",
+      "source": "secgate",
+      "path": "rules/js/security/inner-html-dynamic.yaml",
+      "source_id": "stelnyx.js.security.inner-html-dynamic",
+      "source_sha256": "db5fa2471ef9fef47410e07003d0ff414ce49d0d08d1fd5636aeb857c4d7574f",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "XSS",
+      "cwe": [
+        "CWE-79"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.sql-string-build",
+      "source": "secgate",
+      "path": "rules/js/security/sql-string-build.yaml",
+      "source_id": "stelnyx.js.security.sql-string-build",
+      "source_sha256": "12d4be6e5ac35d7a0529769f756246a00fc83b2511b51e17e898a2c720b3e752",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "SQL Injection",
+      "cwe": [
+        "CWE-89"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.ssrf-fetch-request",
+      "source": "secgate",
+      "path": "rules/js/security/ssrf-fetch-request.yaml",
+      "source_id": "stelnyx.js.security.ssrf-fetch-request",
+      "source_sha256": "1548b694f9892acb1ce295663c550b667dfc46e325de97624364994018189535",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "SSRF",
+      "cwe": [
+        "CWE-918"
+      ],
+      "local_change": "Track selected request fields from parameters into URL arguments. Exclude fixed-origin path concatenation and non-URL options."
+    },
+    {
+      "id": "stelnyx.js.security.path-traversal-request",
+      "source": "secgate",
+      "path": "rules/js/security/path-traversal-request.yaml",
+      "source_id": "stelnyx.js.security.path-traversal-request",
+      "source_sha256": "2b4b0db4621f9f367bfdb4002626561159c6f94a6a3c88183de38439a101818f",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Path Traversal",
+      "cwe": [
+        "CWE-22"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.tls-verification-off",
+      "source": "secgate",
+      "path": "rules/js/security/tls-verification-off.yaml",
+      "source_id": "stelnyx.js.security.tls-verification-off",
+      "source_sha256": "99a3c43cb9069ec33226d07c2f82797a7b99be20e44eec8369e4d7f9cfdc1257",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "TLS Verification",
+      "cwe": [
+        "CWE-295"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.weak-password-hash",
+      "source": "secgate",
+      "path": "rules/js/security/weak-password-hash.yaml",
+      "source_id": "stelnyx.js.security.weak-password-hash",
+      "source_sha256": "6bba0d10c3ae64192a1a61185795eef77e41db7fc511343854809439f9c9abd3",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Weak Password Hash",
+      "cwe": [
+        "CWE-327",
+        "CWE-916"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.jwt-decode-as-auth",
+      "source": "secgate",
+      "path": "rules/js/security/jwt-decode-as-auth.yaml",
+      "source_id": "stelnyx.js.security.jwt-decode-as-auth",
+      "source_sha256": "3e3c5a029c0ff855487b3497627cfd586f4efd7bc42c70330b98bd6dd36159e6",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "JWT Verification",
+      "cwe": [
+        "CWE-347"
+      ],
+      "local_change": "Require a decoded object to reach a property read. Do not propagate through unknown functions."
+    },
+    {
+      "id": "stelnyx.js.security.cors-wildcard-credentials",
+      "source": "secgate",
+      "path": "rules/js/security/cors-wildcard-credentials.yaml",
+      "source_id": "stelnyx.js.security.cors-wildcard-credentials",
+      "source_sha256": "b9c8861f9e69a17fa09ea30830240b31fa971dc61d714773cf842d389db849f6",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "CORS",
+      "cwe": [
+        "CWE-942"
+      ]
+    },
+    {
+      "id": "stelnyx.js.security.next-public-secret",
+      "source": "secgate",
+      "path": "rules/js/security/next-public-secret.yaml",
+      "source_id": "stelnyx.js.security.next-public-secret",
+      "source_sha256": "102e4f2d228580ad596810200589e6b3b0f36ad5604c70d8a1c1b1a69cd40502",
+      "license": "MIT",
+      "license_source": "secgate",
+      "risk": "Public Environment Variable",
+      "cwe": [
+        "CWE-200"
+      ]
+    },
+    {
+      "id": "go_subproc_rule-subproc",
+      "source": "gitlab",
+      "path": "go/subproc/rule-subproc.yml",
+      "source_id": "go_subproc_rule-subproc",
+      "source_sha256": "c920efef89fc373ab991a594eb0f92768fced69f6bd46a569bfad271a30233fb",
+      "license": "Apache-2.0",
+      "license_source": "gosec",
+      "risk": "Executable Selection",
+      "cwe": [
+        "CWE-78"
+      ]
+    },
+    {
+      "id": "go_sql_rule-concat-sqli",
+      "source": "gitlab",
+      "path": "go/sql/rule-concat-sqli.yml",
+      "source_id": "go_sql_rule-concat-sqli",
+      "source_sha256": "faeaf36a51298ab0f4f56a77bdbbac9a5f97d4f2fe35cfb05cc69778eb81b760",
+      "license": "Apache-2.0",
+      "license_source": "gosec",
+      "risk": "SQL Injection",
+      "cwe": [
+        "CWE-89"
+      ]
+    },
+    {
+      "id": "go_injection_rule-ssrf",
+      "source": "gitlab",
+      "path": "go/injection/rule-ssrf.yml",
+      "source_id": "go_injection_rule-ssrf",
+      "source_sha256": "dfe372da4c399d512cf19dcb118b613a10c3b0abe8a574c3994048ec6d98437e",
+      "license": "Apache-2.0",
+      "license_source": "gosec",
+      "risk": "SSRF",
+      "cwe": [
+        "CWE-918"
+      ]
+    },
+    {
+      "id": "go_filesystem_rule-ziparchive",
+      "source": "gitlab",
+      "path": "go/filesystem/rule-ziparchive.yml",
+      "source_id": "go_filesystem_rule-ziparchive",
+      "source_sha256": "61744a438d8cf45470791ffac1bb6cc922a9165c0ce2a7a8279d54d335211e28",
+      "license": "Apache-2.0",
+      "license_source": "gosec",
+      "risk": "Archive Traversal",
+      "cwe": [
+        "CWE-22"
+      ]
+    },
+    {
+      "id": "go_crypto_rule-insecure-ignore-host-key",
+      "source": "gitlab",
+      "path": "go/crypto/rule-insecure-ignore-host-key.yml",
+      "source_id": "go_crypto_rule-insecure-ignore-host-key",
+      "source_sha256": "8b44db76de65512904ba20ea1eac327c682d50dfb2d0d8551e2915c8b417dc34",
+      "license": "Apache-2.0",
+      "license_source": "gosec",
+      "risk": "SSH Verification",
+      "cwe": [
+        "CWE-322"
+      ]
+    },
+    {
+      "id": "go_crypto_rule-tlsversion",
+      "source": "gitlab",
+      "path": "go/crypto/rule-tlsversion.yml",
+      "source_id": "go_crypto_rule-tlsversion",
+      "source_sha256": "447cfe992de2ef972ae8ebda534653290c23d12a0860385401be779634891d9d",
+      "license": "MIT",
+      "license_source": "gitlab",
+      "risk": "TLS Version",
+      "cwe": [
+        "CWE-757"
+      ]
+    },
+    {
+      "id": "rust-dynamic-execution-system",
+      "source": "apiiro",
+      "path": "dynamic_execution/rust/rust_dynamic-execution_system.yml",
+      "source_id": "ruby-dynamic-execution-system",
+      "source_sha256": "e8bb9d9a3c4227bdc93c41e27f8e6ad94badf6c8a926853b9630dbe9cc710c8a",
+      "license": "MIT",
+      "license_source": "apiiro",
+      "risk": "Cargo Execution",
+      "cwe": [],
+      "local_change": "Track standard and Tokio Cargo command builders through arg and args, including local bindings."
+    },
+    {
+      "id": "rust-obfuscation-declarations",
+      "source": "apiiro",
+      "path": "obfuscation/rust/rust_obfuscation_declarations.yml",
+      "source_id": "rust-obfuscation-declarations",
+      "source_sha256": "3478576b938d97908cf2da93c0d0dba49c0a7bc8416aa0670d3954167d88c4a7",
+      "license": "MIT",
+      "license_source": "apiiro",
+      "risk": "Obfuscated Identifier",
+      "cwe": []
+    }
+  ]
+}

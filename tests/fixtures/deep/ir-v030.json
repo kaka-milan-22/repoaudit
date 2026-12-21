@@ -1,0 +1,431 @@
+[
+  {
+    "case": "grouped params and function alias",
+    "language": "Go",
+    "category": "DNS",
+    "files": {
+      "read.go": "package demo\nimport \"os\"\nfunc read() string { return os.Getenv(\"SAMPLE\") }\n",
+      "send.go": "package demo\nimport \"net\"\nfunc relay(public, value string) { net.LookupHost(value) }\nfunc check() { fn := relay; fn(\"public\", read()) }\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "grouped params and function alias control",
+    "language": "Go",
+    "category": "DNS",
+    "files": {
+      "read.go": "package demo\nimport \"os\"\nfunc read() string { return os.Getenv(\"SAMPLE\") }\n",
+      "send.go": "package demo\nimport \"net\"\nfunc relay(public, value string) { net.LookupHost(public) }\nfunc check() { fn := relay; fn(\"public\", read()) }\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "credential read and early error return",
+    "language": "Go",
+    "category": "HTTP",
+    "files": {
+      "sample.go": "package demo\nimport (\"os\"; \"net/http\"; \"bytes\")\nfunc check(url string) {\n raw, err := os.ReadFile(\"virtual/.aws/credentials\")\n if err != nil { return }\n http.Post(url, \"text/plain\", bytes.NewReader(raw))\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "credential read and early error return control",
+    "language": "Go",
+    "category": "HTTP",
+    "files": {
+      "sample.go": "package demo\nimport (\"os\"; \"net/http\"; \"bytes\")\nfunc check(url string) {\n raw, err := os.ReadFile(\"virtual/.aws/credentials\")\n if err != nil { return }\n http.Post(url, \"text/plain\", bytes.NewReader([]byte(\"public\")))\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "paired nil guards",
+    "language": "Go",
+    "category": "logging",
+    "files": {
+      "sample.go": "package demo\nimport (\"os\"; \"log\")\nfunc check(err error) {\n value := \"public\"\n if err == nil { value = os.Getenv(\"SAMPLE\") }\n if err == nil { log.Print(value) }\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "paired nil guards control",
+    "language": "Go",
+    "category": "logging",
+    "files": {
+      "sample.go": "package demo\nimport (\"os\"; \"log\")\nfunc check(err error) {\n value := \"public\"\n if err == nil { value = os.Getenv(\"SAMPLE\") }\n if err != nil { log.Print(value) }\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "method on struct with conditional return",
+    "language": "Go",
+    "category": "file write",
+    "files": {
+      "sample.go": "package demo\nimport \"os\"\ntype Row struct { Private, Public string }\nfunc (r Row) save(enabled bool) {\n if !enabled { return }\n os.WriteFile(\"fixture.txt\", []byte(r.Private), 0600)\n}\nfunc check() {\n r := Row{Private:os.Getenv(\"SAMPLE_API_TOKEN\"), Public:\"public\"}\n r.save(true)\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "method on struct with conditional return control",
+    "language": "Go",
+    "category": "file write",
+    "files": {
+      "sample.go": "package demo\nimport \"os\"\ntype Row struct { Private, Public string }\nfunc (r Row) save(enabled bool) {\n if !enabled { return }\n os.WriteFile(\"fixture.txt\", []byte(r.Private), 0600)\n}\nfunc check() {\n r := Row{Private:os.Getenv(\"SAMPLE_API_TOKEN\"), Public:\"public\"}\n r.save(false)\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "LookupEnv flag and value",
+    "language": "Go",
+    "category": "process argument",
+    "files": {
+      "sample.go": "package demo\nimport (\"os\"; \"os/exec\")\nfunc check() {\n value, ok := os.LookupEnv(\"SAMPLE\")\n if !ok { return }\n cmd := exec.Command(\"fixture-tool\", value)\n cmd.Run()\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "LookupEnv flag and value control",
+    "language": "Go",
+    "category": "process argument",
+    "files": {
+      "sample.go": "package demo\nimport (\"os\"; \"os/exec\")\nfunc check() {\n value, ok := os.LookupEnv(\"SAMPLE\")\n if !ok { return }\n cmd := exec.Command(\"fixture-tool\", value)\n _ = cmd\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "cross-file method and struct field",
+    "language": "Go",
+    "category": "logging",
+    "files": {
+      "row.go": "package demo\nimport \"log\"\ntype Row struct{ Value, Label string }\nfunc (r Row) show(){log.Println(r.Value)}\n",
+      "entry.go": "package demo\nimport \"os\"\nfunc check(){\n r:=Row{Label:\"public\"}\n r.Value=os.Getenv(\"SAMPLE\")\n r.show()\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "cross-file method and struct field control",
+    "language": "Go",
+    "category": "logging",
+    "files": {
+      "row.go": "package demo\nimport \"log\"\ntype Row struct{ Value, Label string }\nfunc (r Row) show(){log.Println(r.Label)}\n",
+      "entry.go": "package demo\nimport \"os\"\nfunc check(){\n r:=Row{Label:\"public\"}\n r.Value=os.Getenv(\"SAMPLE\")\n r.show()\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "keyword arguments and typed wrapper",
+    "language": "Python",
+    "category": "logging",
+    "files": {
+      "view.py": "import logging\ndef show(label: str, sample: str, enabled: bool):\n    if not enabled:\n        return\n    logging.info(sample)\n",
+      "entry.py": "from view import show as relay\nimport os\ndef check():\n    callback = relay\n    callback(sample=os.getenv(\"SAMPLE_API_TOKEN\"), enabled=True, label=\"public\")\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "keyword arguments and typed wrapper control",
+    "language": "Python",
+    "category": "logging",
+    "files": {
+      "view.py": "import logging\ndef show(label: str, sample: str, enabled: bool):\n    if not enabled:\n        return\n    logging.info(sample)\n",
+      "entry.py": "from view import show as relay\nimport os\ndef check():\n    callback = relay\n    callback(sample=os.getenv(\"SAMPLE_API_TOKEN\"), enabled=False, label=\"public\")\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "annotated return through named argument",
+    "language": "Python",
+    "category": "HTTP",
+    "files": {
+      "sample.py": "import os, requests\ndef select(box: dict):\n    return box[\"value\"]\ndef check(url):\n    box = {\"value\": os.getenv(\"SAMPLE\"), \"label\": \"public\"}\n    requests.post(url, json={\"payload\":select(box=box)})\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "annotated return through named argument control",
+    "language": "Python",
+    "category": "HTTP",
+    "files": {
+      "sample.py": "import os, requests\ndef select(box: dict):\n    return box[\"label\"]\ndef check(url):\n    box = {\"value\": os.getenv(\"SAMPLE\"), \"label\": \"public\"}\n    requests.post(url, json={\"payload\":select(box=box)})\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "Path credential transfer",
+    "language": "Python",
+    "category": "file write",
+    "files": {
+      "sample.py": "from pathlib import Path\ndef check():\n    data = Path(\"virtual/.ssh/id_ed25519\").read_bytes()\n    Path(\"output.bin\").write_bytes(data)\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "Path credential transfer control",
+    "language": "Python",
+    "category": "file write",
+    "files": {
+      "sample.py": "from pathlib import Path\ndef check():\n    data = Path(\"virtual/.ssh/id_ed25519.pub\").read_bytes()\n    Path(\"output.bin\").write_bytes(data)\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "guarded logging alias",
+    "language": "Python",
+    "category": "logging",
+    "files": {
+      "sample.py": "import logging, os\ndef check(allowed):\n    emit = logging.warning\n    value = \"public\"\n    if allowed:\n        value = os.environ[\"SAMPLE\"]\n    if allowed:\n        emit(value)\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "guarded logging alias control",
+    "language": "Python",
+    "category": "logging",
+    "files": {
+      "sample.py": "import logging, os\ndef check(allowed):\n    emit = logging.warning\n    value = \"public\"\n    if allowed:\n        value = os.environ[\"SAMPLE\"]\n    if not allowed:\n        emit(value)\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "logging via getLogger",
+    "language": "Python",
+    "category": "logging",
+    "files": {
+      "sample.py": "import logging, os\ndef check():\n    logger = logging.getLogger(__name__)\n    value = os.getenv(\"SAMPLE\")\n    logger.warning(\"value=%s\", value)\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "logging via getLogger control",
+    "language": "Python",
+    "category": "logging",
+    "files": {
+      "sample.py": "import logging, os\ndef check():\n    logger = logging.getLogger(__name__)\n    value = os.getenv(\"SAMPLE\")\n    logger.warning(\"value=%s\", \"public\")\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "exported concise arrow and sibling object property",
+    "language": "JavaScript",
+    "category": "WebSocket",
+    "files": {
+      "helper.js": "export const wrap = value => ({value, label:\"public\"});\n",
+      "sample.js": "import { wrap as pack } from \"./helper\";\nfunction check(){\n    const ws = new WebSocket(\"wss://fixture.invalid\");\n    const envelope = pack(process.env.SAMPLE);\n    ws.send(envelope.value);\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "exported concise arrow and sibling object property control",
+    "language": "JavaScript",
+    "category": "WebSocket",
+    "files": {
+      "helper.js": "export const wrap = value => ({value, label:\"public\"});\n",
+      "sample.js": "import { wrap as pack } from \"./helper\";\nfunction check(){\n    const ws = new WebSocket(\"wss://fixture.invalid\");\n    const envelope = pack(process.env.SAMPLE);\n    ws.send(envelope.label);\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "typed arrow with boolean guard",
+    "language": "TypeScript",
+    "category": "logging",
+    "files": {
+      "sample.ts": "const relay = (value:string, enabled:boolean) => {\n    if (!enabled) return;\n    console.log({value});\n};\nfunction check(){ relay(document.cookie, true); }\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "typed arrow with boolean guard control",
+    "language": "TypeScript",
+    "category": "logging",
+    "files": {
+      "sample.ts": "const relay = (value:string, enabled:boolean) => {\n    if (!enabled) return;\n    console.log({value});\n};\nfunction check(){ relay(document.cookie, false); }\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "file sink argument selection",
+    "language": "TypeScript",
+    "category": "file write",
+    "files": {
+      "sample.ts": "import {readFileSync, writeFileSync as save} from \"node:fs\";\nfunction check(){\n    const data = readFileSync(\"virtual/wallet.dat\");\n    save(\"output.bin\", data);\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "file sink argument selection control",
+    "language": "TypeScript",
+    "category": "file write",
+    "files": {
+      "sample.ts": "import {readFileSync, writeFileSync as save} from \"node:fs\";\nfunction check(){\n    const data = readFileSync(\"virtual/wallet.dat\");\n    save(\"output.bin\", \"public\");\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "two named arrows and shorthand payload",
+    "language": "JavaScript",
+    "category": "HTTP",
+    "files": {
+      "sample.js": "const wrap = body => ({body});\nconst first = x => x;\nfunction check(url){\n    const sample = process.env.SAMPLE;\n    fetch(url, wrap(first(sample)));\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "two named arrows and shorthand payload control",
+    "language": "JavaScript",
+    "category": "HTTP",
+    "files": {
+      "sample.js": "const wrap = body => ({body});\nconst first = x => x;\nfunction check(url){\n    const sample = process.env.SAMPLE;\n    fetch(url, wrap(first(\"public\")));\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "conditional imported alias",
+    "language": "JavaScript",
+    "category": "DNS",
+    "files": {
+      "sample.js": "import {resolve as lookup} from \"node:dns\";\nfunction check(enabled){\n    let value = \"public\";\n    if (enabled) { value = process.env.SAMPLE; }\n    if (enabled) { lookup(value); }\n}\n"
+    },
+    "expected_static_path": true,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "conditional imported alias control",
+    "language": "JavaScript",
+    "category": "DNS",
+    "files": {
+      "sample.js": "import {resolve as lookup} from \"node:dns\";\nfunction check(enabled){\n    let value = \"public\";\n    if (enabled) { value = process.env.SAMPLE; }\n    if (!enabled) { lookup(value); }\n}\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "unknown transformer",
+    "language": "Python",
+    "category": "unresolved",
+    "files": {
+      "sample.py": "import os, logging\ndef check(plugin):\n    logging.info(plugin(os.getenv(\"SAMPLE\")))\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": true,
+    "forbidden_verification": "RUNTIME_VERIFIED",
+    "ground_truth": "UNRESOLVED"
+  },
+  {
+    "case": "credential read without dispatch",
+    "language": "Go",
+    "category": "unresolved",
+    "files": {
+      "sample.go": "package demo\nimport \"os\"\nfunc inspect() { _, _ = os.ReadFile(\"virtual/.kube/config\") }\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  },
+  {
+    "case": "credential path is a literal only",
+    "language": "TypeScript",
+    "category": "unresolved",
+    "files": {
+      "sample.ts": "function inspect(){ console.log(\"virtual/.kube/config\"); }\n"
+    },
+    "expected_static_path": false,
+    "required_signal": null,
+    "expected_partial": false,
+    "forbidden_verification": "RUNTIME_VERIFIED"
+  }
+]

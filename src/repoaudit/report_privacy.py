@@ -15,6 +15,17 @@ PARAM = re.compile(
 )
 FIELDS = {
     "password",
+    "passwd",
+    "private_key",
+    "privatekey",
+    "aws_secret_access_key",
+    "aws_session_token",
+    "api-key",
+    "apikey",
+    "authorization",
+    "client_secret",
+    "secret",
+    "token",
     "api_key",
     "access_token",
     "refresh_token",

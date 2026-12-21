@@ -43,6 +43,9 @@ IMPORT = re.compile(
 )
 
 
+STARTUP_PATH = r"\$(?:HOME|\{HOME\})/(\.(?:zshrc|bashrc))\b"
+STARTUP_WRITE = r">\s*['\"]?" + STARTUP_PATH
+
 packet_labels: ContextVar[dict[str, str] | None] = ContextVar(
     "packet_labels", default=None
 )
@@ -146,7 +149,7 @@ def source_line(file: str, source: str, number: int) -> str:
         line = re.split(r"\s+#", line, maxsplit=1)[0]
         if re.search(r"\.zshrc\b", line):
             classes.append(".zshrc")
-        if re.search(r">\s*['\"]?\$\{?HOME\}?/\.zshrc", line):
+        if re.search(STARTUP_WRITE, line):
             classes.append("HOME_STARTUP_WRITE")
         elif re.search(r"(^|\s)(?:cmp|cat|grep|read|tar)\s", line):
             classes.append("READ_OR_COMPARE")
@@ -305,6 +308,20 @@ def related(
                             if not expanded or len(rows) >= 6:
                                 break
                 break
+        # Later comparisons can be independent findings. Keep the nearest
+        # matching write as a redacted hint within the same HOME binding.
+        startup = re.search(STARTUP_PATH, lines[number - 1])
+        if startup:
+            for i in before:
+                line = lines[i - 1].strip()
+                if line.startswith("#"):
+                    continue
+                if re.search(r"\bHOME=", line):
+                    break
+                write = re.search(STARTUP_WRITE, line)
+                if write and write[1] == startup[1]:
+                    rows.append((i, "possible earlier startup write"))
+                    break
         for pattern, role in [
             (r"\bHOME=", "HOME binding"),
             (r"\bmktemp\b", "temporary directory"),

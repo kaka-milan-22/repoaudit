@@ -24,6 +24,7 @@ Level = Literal["quick", "standard", "deep"]
 class Evidence(BaseModel):
     file: str
     line: int = Field(ge=1)
+    column: int | None = Field(default=None, ge=1)
     digest: str
     indicator: str
 
@@ -65,10 +66,33 @@ class Finding(BaseModel):
     classification_basis: str = ""
     scanner_evidence: list[dict[str, object]] = []
     effective_exposure: dict[str, object] = {}
+    flow_indices: list[int] = []
+    detection_method: str = "UNKNOWN"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def fingerprint(self) -> str:
+        from .evidence_index import fingerprint
+
+        return fingerprint(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def scanner(self) -> str:
+        return self.id.partition("/")[0] if "/" in self.id else "RepoAudit"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def reachability(self) -> str:
+        return str(self.effective_exposure.get("reachability", "UNKNOWN"))
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def finding_class(self) -> str:
+        if self.id in {"RA-FLOW", "RA-BOUNDARY"}:
+            return "Sensitive Data Flow"
+        if self.id.startswith("semgrep/"):
+            return "Static Analysis"
         for a in self.advisories:
             record = a.provenance.get("scanner_record")
             if isinstance(record, dict):

@@ -1,0 +1,10 @@
+[
+  ["receive.py", "unsafe-pickle-load", "import pickle\ndef restore(stream):\n    return pickle.load(stream)\n", "import json\ndef restore(stream):\n    return json.load(stream)\n"],
+  ["transport.py", "tls-verification-off", "import httpx\ndef check(origin):\n    return httpx.get(origin, timeout=2, verify=False)\n", "import httpx\ndef check(origin):\n    return httpx.get(origin, timeout=2, verify=True)\n"],
+  ["lookup.py", "sql-string-build", "def lookup(session, label):\n    return session.execute(f'SELECT region FROM regions WHERE region={label}')\n", "def lookup(session, label):\n    return session.execute('SELECT region FROM regions WHERE region=?', (label,))\n"],
+  ["paint.ts", "inner-html-dynamic", "function draw(root: HTMLElement, text: string) { root.innerHTML = text.trim(); }", "function draw(root: HTMLElement, text: string) { root.innerText = text.trim(); }"],
+  ["url.js", "ssrf-fetch-request", "async function load(req) { return await fetch(req.query.target); }", "async function load(req) { return await fetch('https://example.invalid'); }"],
+  ["filter.js", "jwt-decode-as-auth", "function role(encoded) { return jwt.decode(encoded).role; }", "function role(encoded) { return jwt.verify(encoded, getKey()).role; }"],
+  ["runner.go", "go_subproc_rule-subproc", "package demo\nimport \"os/exec\"\nfunc build(program string) { _ = exec.Command(program, \"help\") }\n", "package demo\nimport \"os/exec\"\nfunc build(value string) { _ = exec.Command(\"echo\", value) }\n"],
+  ["task.rs", "rust-dynamic-execution-system", "fn run() { let _ = std::process::Command::new(\"cargo\").arg(\"run\").arg(\"--quiet\"); }", "fn run() { let _ = std::process::Command::new(\"cargo\").arg(\"--version\"); }"]
+]

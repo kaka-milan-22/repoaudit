@@ -14,6 +14,7 @@ from . import independent as properties
 from . import provider_adapter as wire
 from .acquisition import Snapshot
 from .config import Config
+from .evidence_index import fingerprint
 from .github_http import retry_after_seconds
 from .models import Check, Finding, Report
 from .review_context import (
@@ -71,7 +72,8 @@ def payload(f: Finding, s: Snapshot) -> dict[str, object]:
     return {
         "file": file_label(e.file),
         "line": e.line,
-        "signal": redact(f.title),
+        "column": e.column,
+        "signal": "CodeQL static alert" if f.scanner == "CodeQL" else redact(f.title),
         "context": {
             str(i): source_line(e.file, s.files[e.file], i)
             for i in range(max(1, e.line - 1), min(len(lines), e.line + 1) + 1)
@@ -138,7 +140,28 @@ def _context(f: Finding, s: Snapshot, r: Report, expanded: bool) -> dict[str, ob
         }
 
     e = f.evidence
-    cite(e.file, e.line, f.title, e.digest)
+    cite(e.file, e.line, str(packet["signal"]), e.digest)
+    # Forward only validated snapshot coordinates and a fixed vocabulary.
+    # SARIF messages, identifiers, external properties and raw scanner JSON stay local.
+    packet["scanners"] = sorted({f.scanner, *(a.scanner for a in f.advisories)})
+    for row in f.scanner_evidence:
+        if row.get("scanner") != "CodeQL":
+            continue
+        packet["scanners"] = sorted({f.scanner, "CodeQL"})
+        packet["codeql_provenance"] = "Producer-reported path, mapped to this snapshot"
+        flows = row.get("codeFlows")
+        if isinstance(flows, list) and flows:
+            for thread in flows[0]["threadFlows"][:2]:
+                for step in thread["locations"][:12]:
+                    point = step.get("evidence")
+                    if point and step["role"] in {"source", "step", "sink"}:
+                        cite(
+                            point["file"],
+                            point["line"],
+                            "CodeQL " + step["role"],
+                            point["digest"],
+                        )
+        break
     for step in f.supporting_evidence:
         cite(step.file, step.line, step.indicator, step.digest)
     if f.analysis_limit:
@@ -208,8 +231,12 @@ def _context(f: Finding, s: Snapshot, r: Report, expanded: bool) -> dict[str, ob
                     and isinstance(ref.get("line"), int)
                 ):
                     cite(ref["file"], ref["line"], "observed module import")
-    for flow in r.flows:
-        if flow.sink and (flow.sink.file, flow.sink.line) == (e.file, e.line):
+    for i, flow in enumerate(r.flows):
+        if i in f.flow_indices or (
+            not f.flow_indices
+            and flow.sink == e
+            and flow.path[:-1] == f.supporting_evidence
+        ):
             for step in flow.path:
                 cite(step.file, step.line, step.indicator, step.digest)
             packet["boundary"] = {
@@ -259,21 +286,34 @@ def _context(f: Finding, s: Snapshot, r: Report, expanded: bool) -> dict[str, ob
                         if wider and n < len(s.files[other].split("\n")):
                             cite(other, n + 1, edge + " context")
     # Scanner-identified secret lines are withheld regardless of their syntax.
-    withheld = {
-        (item.evidence.file, item.evidence.line)
-        for item in (*r.findings, *r.capabilities)
-        if item.secret_classification or item.id.lower().startswith("gitleaks")
-    }
-    for ref in evidence.values():
-        if any(
-            file_label(file) == ref["file"] and number == ref["line"]
-            for file, number in withheld
+    # Keep ranges instead of expanding scanner-controlled EndLine values.
+    withheld: dict[str, list[tuple[int, int]]] = {}
+    for item in (*r.findings, *r.capabilities):
+        if not item.secret_classification and not item.id.lower().startswith(
+            "gitleaks"
         ):
+            continue
+        start = item.evidence.line
+        end = max(
+            [start]
+            + [
+                last_line
+                for row in item.scanner_evidence
+                if type(last_line := row.get("EndLine")) is int
+            ]
+        )
+        withheld.setdefault(file_label(item.evidence.file), []).append((start, end))
+
+    def secret_line(label: str, number: int) -> bool:
+        return any(first <= number <= last for first, last in withheld.get(label, []))
+
+    for ref in evidence.values():
+        if secret_line(str(ref["file"]), int(str(ref["line"]))):
             ref["code"] = "[REDACTED]"
     snippets = packet["context"]
     if isinstance(snippets, dict):
         for key in snippets:
-            if (e.file, int(key)) in withheld:
+            if secret_line(file_label(e.file), int(key)):
                 snippets[key] = "[REDACTED]"
     packet.update(
         evidence=evidence, configuration_default="Unknown", severity=f.severity
@@ -425,7 +465,7 @@ async def review(
     seen = set()
     for f in candidates:
         e = f.evidence
-        key = (f.id, e.file, e.line, e.digest)
+        key = fingerprint(f)
         reason = "REVIEW_ELIGIBLE"
         if key in seen:
             reason = "DUPLICATE"
@@ -433,18 +473,25 @@ async def review(
             reason = "INSUFFICIENT_CONTEXT"
         elif f.classification_basis in {"AUDIO_DECODING", "SERIALIZATION"}:
             reason = "DETERMINISTICALLY_EXPLAINED"
+        elif len(selected) >= c.candidates:
+            reason = "BUDGET_NOT_ADMITTED"
         elif preview or enabled:
             line = source_line(e.file, s.files[e.file], e.line)
             if not re.search(
                 r"[a-zA-Z_]", line.replace("[REDACTED]", "").replace("[URL]", "")
             ):
                 reason = "REDACTED_CONTEXT"
-        if reason == "REVIEW_ELIGIBLE" and len(selected) >= c.candidates:
-            reason = "BUDGET_NOT_ADMITTED"
         if reason == "REVIEW_ELIGIBLE":
             selected.append(f)
         admissions.append(
-            {"finding": f.id, "file": e.file, "line": e.line, "status": reason}
+            {
+                "finding": f.id,
+                "file": e.file,
+                "line": e.line,
+                "column": e.column,
+                "fingerprint": key,
+                "status": reason,
+            }
         )
         seen.add(key)
     candidates = selected
@@ -894,6 +941,7 @@ async def review(
                 "file": f.evidence.file,
                 "line": str(f.evidence.line),
                 "finding_id": f.id,
+                "fingerprint": fingerprint(f),
                 "model": c.model,
                 "provider_reported_model": "Unknown",
                 "model_reported_confidence": "Unknown",
@@ -1092,6 +1140,7 @@ async def review(
             if (
                 record["status"] == "REVIEW_ELIGIBLE"
                 and a.get("finding_id") == record["finding"]
+                and a.get("fingerprint") == record["fingerprint"]
                 and a.get("file") == record["file"]
                 and a.get("line") == str(record["line"])
                 and a.get("validation_status") in {"BUDGET_NOT_ADMITTED", "NOT_SENT"}

@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.3.0
+
+RepoAudit now checks a bundled Semgrep policy for Python, JavaScript, TypeScript, Go and Rust. Static rules retain multiple source positions with bounded evidence, cache validation and explicit truncation. Scanner receipts distinguish projected input from observed file coverage. Deep analysis follows additional aliases, parameters, fields, wrappers and guarded returns. CodeQL participates in correlation before optional AI Review. AI stays disabled by default.
+
+JSON adds location fingerprints, path references, uncertainty, database status and rule provenance. SARIF retains v1 fingerprints and adds v2. The [migration guide](docs/v0.3.0/report.md) explains compatibility and the [security acceptance report](docs/v0.3.0/acceptance.md) records measured outcomes and limitations.
+
 ## v0.2.11
 
 Finding Review adds redacted shell and IR evidence with one optional context expansion. Explicit `--independent` samples security controls under the same provider and budget. Local preview reports request sizing, selection and redacted packets. Static Rules recognize additional source and build inputs and record per-file dispositions alongside raw coverage. Doctor distinguishes host discovery, activation and isolated prerequisites. [Pinned AnB comparison](docs/v0.2.11/comparison.md)

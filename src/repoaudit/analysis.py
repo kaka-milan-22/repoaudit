@@ -3,7 +3,6 @@ import hashlib
 import json
 import re
 import tomllib
-from collections import Counter
 from importlib.resources import files
 from pathlib import PurePosixPath
 
@@ -13,8 +12,17 @@ from pydantic import BaseModel
 from .acquisition import Snapshot
 from .boundary_rules import inspect_file
 from .coverage import endpoint_class, rank, rule_scope
+from .decoding import destinations
 from .flow import analyze_flows
 from .models import Category, Check, Evidence, Finding, Level, Report, Severity
+from .rule_matches import (
+    Location,
+    MatchBudget,
+    OffsetCache,
+    locations,
+    offsets,
+    source_order,
+)
 
 
 class Rule(BaseModel):
@@ -28,6 +36,9 @@ class Rule(BaseModel):
 RULE_BYTES = files("repoaudit").joinpath("rules.yaml").read_bytes()
 RULE_VERSION = hashlib.sha256(
     RULE_BYTES
+    + files("repoaudit").joinpath("analysis.py").read_bytes()
+    + files("repoaudit").joinpath("rule_matches.py").read_bytes()
+    + files("repoaudit").joinpath("decoding.py").read_bytes()
     + files("repoaudit").joinpath("boundary_rules.py").read_bytes()
     + files("repoaudit").joinpath("lifecycle.py").read_bytes()
 ).hexdigest()
@@ -36,6 +47,15 @@ RULES = [
     for item in yaml.safe_load(RULE_BYTES)
     if (r := Rule.model_validate(item))
 ]
+# Retain higher-severity indicators first when the per-file budget is tight.
+PRIORITIZED = sorted(RULES, key=lambda item: item[0].severity == "INFO")
+BY_ID = {rule.id: rule for rule, _ in RULES}
+for rule_id, title in (
+    ("RA-RUSTBUILD", "Rust build script"),
+    ("RA-LOCK", "No sibling package lockfile"),
+):
+    BY_ID[rule_id] = Rule(id=rule_id, category="Supply Chain", title=title, pattern="")
+TITLES = {rule.id: rule.title for rule in BY_ID.values()}
 DOMAIN = re.compile(
     r"(?i)\b(?:https?|wss?)://(?:[^\s/@<>\"']{1,100}@)?(\[[0-9a-f:]+\]|[a-z0-9](?:[.a-z0-9-]{0,251}[a-z0-9])?)(?=[:/?#\s`'\")\]}]|$)"
 )
@@ -107,7 +127,7 @@ def dependencies(name: str, value: str) -> list[str]:
 def analyze(
     s: Snapshot,
     level: Level,
-    cache: dict[str, list[tuple[str, int]]] | None = None,
+    cache: OffsetCache | None = None,
     *,
     flow_seconds: int = 75,
     flow_expressions: int = 2_000_000,
@@ -166,7 +186,7 @@ def analyze(
         }
     )
     domains: set[str] = set()
-    counts: Counter[str] = Counter()
+    budget = MatchBudget()
     changes: dict[str, set[str]] = {
         k: set()
         for k in (
@@ -236,7 +256,6 @@ def analyze(
         scope[name] = {"status": status, "reason": reason}
         if status != "ANALYZED":
             continue
-        rule_files += 1
         if level != "quick":
             try:
                 changes["dependencies"].update(dependencies(name, value))
@@ -254,85 +273,10 @@ def analyze(
                     raise ValueError("AST budget")
             except (SyntaxError, RecursionError, ValueError):
                 failures += 1
-        rules = [
-            (rule, pattern)
-            for rule, pattern in RULES
-            if (rule.id != "RA-ACTION" or name.startswith(".github/workflows/"))
-            and (rule.id != "RA-LIFECYCLE" or path.name == "package.json")
-        ]
-        hits = []
-        # Search each file once per rule. Resolve line numbers only for matches.
-        digest = hashlib.sha256(
-            (
-                name
-                + "\0"
-                + (s.digests.get(name) or hashlib.sha256(value.encode()).hexdigest())
-            ).encode()
-        ).hexdigest()
-        # Cache offsets are hints. Missing or invalid entries cannot suppress a rule.
-        previous = dict(cache.get(digest, [])) if cache is not None else {}
-        for rule, pattern in rules:
-            if rule.id == "RA-LIFECYCLE":
-                from .lifecycle import hook_offset
-
-                location = hook_offset(value)
-                if location is not None:
-                    hits.append((rule, location))
-                continue
-            cached_offset = previous.get(rule.id)
-            match = (
-                pattern.match(value, cached_offset)
-                if isinstance(cached_offset, int) and 0 <= cached_offset < len(value)
-                else None
-            )
-            if match is None:
-                match = pattern.search(value)
-            if (
-                match
-                and rule.id == "RA-PERSIST"
-                and path.suffix == ".go"
-                and len(value.encode()) <= 256 << 10
-            ):
-                from .review_context import syntax
-
-                raw = value.encode()
-                ranges = [
-                    (node.start_byte, node.end_byte)
-                    for node in syntax(".go", value).root_node.named_children
-                    if node.type in {"import_declaration", "package_clause"}
-                ]
-                # Translate only the small declaration spans from byte offsets to character offsets.
-                spans = []
-                cursor = chars = 0
-                for start_byte, end_byte in ranges:
-                    chars += len(raw[cursor:start_byte].decode())
-                    end = chars + len(raw[start_byte:end_byte].decode())
-                    spans.append((chars, end))
-                    cursor, chars = end_byte, end
-                pos = 0
-                for left, right in spans:
-                    match = pattern.search(value, pos)
-                    if match is None or match.start() < left:
-                        break
-                    if match.start() < right:
-                        pos = right
-                match = pattern.search(value, pos)
-            if match:
-                hits.append((rule, match.start()))
-        if cache is not None:
-            cache[digest] = [(rule.id, offset) for rule, offset in hits]
+        hits: list[Location] = []
+        before = budget.omitted
         if path.name == "build.rs":
-            hits.append(
-                (
-                    Rule(
-                        id="RA-RUSTBUILD",
-                        category="Supply Chain",
-                        title="Rust build script",
-                        pattern="",
-                    ),
-                    0,
-                )
-            )
+            budget.collect(name, "RA-RUSTBUILD", iter([0]), hits)
         if path.name == "package.json" and not any(
             str(path.with_name(lock)) in s.files
             for lock in (
@@ -343,30 +287,29 @@ def analyze(
                 "bun.lock",
             )
         ):
-            hits.append(
-                (
-                    Rule(
-                        id="RA-LOCK",
-                        category="Supply Chain",
-                        title="No sibling package lockfile",
-                        pattern="",
-                    ),
-                    0,
-                )
-            )
-        for rule, start in hits:
-            number = value.count("\n", 0, start) + 1
-            line = value[
-                value.rfind("\n", 0, start) + 1 : value.find("\n", start)
-                if "\n" in value[start:]
-                else len(value)
-            ]
-            ev = evidence(name, number, line.rstrip("\r"), rule.title)
-            classification = ""
-            if rule.id == "RA-OBF":
-                from .decoding import destination
-
-                classification = destination(path.suffix, value, start)
+            budget.collect(name, "RA-LOCK", iter([0]), hits)
+        for rule, pattern in PRIORITIZED:
+            if rule.id == "RA-ACTION" and not name.startswith(".github/workflows/"):
+                continue
+            if rule.id == "RA-LIFECYCLE" and path.name != "package.json":
+                continue
+            budget.collect(name, rule.id, offsets(rule.id, pattern, path, value), hits)
+        if budget.omitted > before:
+            scope[name] = {
+                "status": "BUDGET_EXHAUSTED",
+                "reason": f"Rule match limits omitted {budget.omitted - before} matches.",
+            }
+        else:
+            rule_files += 1
+        content_hash = s.digests.get(name) or hashlib.sha256(value.encode()).hexdigest()
+        digest = hashlib.sha256((name + "\0" + content_hash).encode()).hexdigest()
+        ordered = source_order(hits, cache, digest)
+        consumers = destinations(
+            path.suffix, value, [pos for rid, pos in ordered if rid == "RA-OBF"]
+        )
+        for rid, start, ev in locations(name, value, ordered, TITLES):
+            rule = BY_ID[rid]
+            classification = consumers.get(start, "UNKNOWN") if rid == "RA-OBF" else ""
             if rule.id == "RA-EXEC" and value.startswith(
                 ("eval(", "exec(", "Invoke-Expression"), start
             ):
@@ -383,7 +326,6 @@ def analyze(
                     recommendation="Inspect the cited operation, its caller and authorization boundary.",
                 )
             )
-            counts[rule.id] += 1
             group = {
                 "RA-CRED": "sensitive_access",
                 "RA-ENV": "sensitive_access",
@@ -393,18 +335,24 @@ def analyze(
                 "RA-UPDATE": "updates",
             }.get(rule.id)
             if group:
-                changes[group].add(f"{name} {rule.id} {ev.digest[:16]}")
+                changes[group].add(
+                    f"{name} {rule.id} {ev.digest[:16]} {ev.line}:{ev.column}"
+                )
             if name.startswith(".github/workflows/") or rule.id in {
                 "RA-RUSTBUILD",
                 "RA-BUILD",
                 "RA-ACTION",
             }:
-                changes["pipeline"].add(f"{name} {rule.id} {ev.digest[:16]}")
+                changes["pipeline"].add(
+                    f"{name} {rule.id} {ev.digest[:16]} {ev.line}:{ev.column}"
+                )
         if name.startswith(".github/workflows/"):
             for m in re.finditer(
                 r"(?m)^\s*([\w-]+):\s*(write|write-all|read-all)\s*$", value
             ):
                 changes["permissions"].add(f"{name} {m[1]}={m[2]}")
+    r.metadata["rule_match_limits"] = budget.summary()
+    r.metadata["rule_truncations"] = budget.truncations
     r.inventory["python_eligible"] = sum(n.endswith(".py") for n in s.files)
     r.inventory["rule_files"] = rule_files
     r.inventory["python_ast_files"] = len(trees)
@@ -421,12 +369,21 @@ def analyze(
     r.checks.append(
         Check(
             name="rules",
-            status="FINDINGS"
-            if counts or r.findings
+            status="FAILED"
+            if budget.omitted
+            else "FINDINGS"
+            if r.findings
             else "PASS"
             if rule_files
             else "SKIPPED",
-            detail=f"{rule_files}/{len(s.files)} text files. See metadata.static_rule_files.",
+            failure_kind="RESOURCE_LIMIT_EXCEEDED" if budget.omitted else None,
+            failure_reason="RULE_MATCH_LIMIT" if budget.omitted else None,
+            detail=f"{rule_files}/{len(s.files)} text files. See metadata.static_rule_files."
+            + (
+                f" {budget.omitted} rule matches omitted. See metadata.rule_truncations."
+                if budget.omitted
+                else ""
+            ),
             version=RULE_VERSION,
         )
     )

@@ -1,14 +1,33 @@
 """Classify the immediate syntactic consumer of a JavaScript decoder."""
 
+from tree_sitter import Tree
+
 from .language_ir import parser, txt
 
 
+def destinations(ext: str, text: str, offsets: list[int]) -> dict[int, str]:
+    """Resolve ordered Unicode offsets with one parse and one UTF-8 cursor."""
+    if (
+        not offsets
+        or ext not in {".js", ".ts", ".tsx", ".jsx", ".cjs", ".mjs"}
+        or len(text) > 256_000
+    ):
+        return {}
+    tree = parser(ext).parse(text.encode())
+    cursor = pos = 0
+    result = {}
+    for offset in offsets:
+        pos += len(text[cursor:offset].encode())
+        cursor = offset
+        result[offset] = _consumer(tree, pos)
+    return result
+
+
 def destination(ext: str, text: str, offset: int) -> str:
-    if ext not in {".js", ".ts", ".tsx", ".jsx"} or len(text) > 256_000:
-        return "UNKNOWN"
-    data = text.encode()
-    tree = parser(".js" if ext == ".jsx" else ext).parse(data)
-    pos = len(text[:offset].encode())
+    return destinations(ext, text, [offset]).get(offset, "UNKNOWN")
+
+
+def _consumer(tree: Tree, pos: int) -> str:
     node = tree.root_node.descendant_for_byte_range(pos, pos + 1)
     if (
         node is None

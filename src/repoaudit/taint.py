@@ -14,6 +14,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from .acquisition import Snapshot
+from .flow import source_column
 from .go_exposure import PLATFORM, mod_info
 from .language_ir import (
     GRAMMARS,
@@ -28,6 +29,13 @@ from .language_ir import (
 from .models import Evidence, Finding, Flow, Report
 from .sensitive_paths import credential_path
 
+Site = tuple[str, int, int | None]
+JS = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx")
+
+
+def site(ev: Evidence) -> Site:
+    return (ev.file, ev.line, ev.column)
+
 
 @dataclass(slots=True)
 class Value:
@@ -39,15 +47,39 @@ class Value:
     fields: dict[str, Value] = field(default_factory=dict)
     destination: str = "Unknown"
     function: Function | None = None
+    boolean: bool | None = None
+    field_steps: tuple[Evidence, ...] = ()
+
+    def member(self, name: str, fallback: str = "") -> Value:
+        """Preserve wrapper edges without copying or tainting sibling fields."""
+        v = self.fields.get(name)
+        if v is None:
+            return Value(symbol=fallback)
+        if not self.field_steps and not self.partial:
+            return v
+        if v.trace:
+            path = v.trace + self.field_steps
+            return replace(
+                v, trace=path[:32], partial=self.partial or v.partial or len(path) > 32
+            )
+        hops = v.field_steps + self.field_steps
+        return replace(
+            v,
+            field_steps=hops[:32],
+            partial=self.partial or v.partial or len(hops) > 32,
+        )
+
+
+Scope = dict[str, tuple[Value | None, bool | None, bool | None]]
 
 
 def combine(values: list[Value]) -> Value:
     for v in values:
         if v.trace:
             return v
-        for item in v.fields.values():
+        for name, item in v.fields.items():
             if item.trace:
-                return item
+                return v.member(name)
     return Value()
 
 
@@ -73,18 +105,18 @@ class Engine:
         self.guards: tuple[Evidence, ...] = ()
         self.store_sites: set[tuple[str, int, str]] = set()
         self.dynamic_depth = 0
-        self.sink_sites: set[tuple[str, int, str]] = set()
+        self.sink_sites: set[tuple[str, int, int, str]] = set()
         self.dispatch: list[dict[str, object]] = []
         self.resolved_calls: set[tuple[str, int, str]] = set()
         self.unknown_calls: set[tuple[str, int, str]] = set()
-        self.sources: dict[tuple[str, int], Evidence] = {}
-        self.seen: set[tuple[str, int, str, int, str]] = {
+        self.sources: dict[Site, Evidence] = {}
+        self.first_gaps: dict[Site, dict[str, object]] = {}
+        self.seen: set[tuple[Site, Site, str, bool]] = {
             (
-                flow.source.file,
-                flow.source.line,
-                flow.sink.file,
-                flow.sink.line,
+                site(flow.source),
+                site(flow.sink),
                 "HTTP request",
+                False,
             )
             for flow in r.flows
             if flow.sink
@@ -112,6 +144,11 @@ class Engine:
 
     def step(self, v: Value, f: Function, line: int, op: str) -> Value:
         if not v.trace:
+            if v.fields and op.startswith(("CALL ", "RETURN ")):
+                if len(v.field_steps) >= 32:
+                    self.limits["path length"] += 1
+                    return replace(v, partial=True)
+                return replace(v, field_steps=(*v.field_steps, self.ev(f, line, op)))
             return v
         if len(v.trace) >= 32:
             self.limits["path length"] += 1
@@ -120,8 +157,17 @@ class Engine:
 
     def source(self, f: Function, e: Expr, kind: str) -> Value:
         ev = self.ev(f, e.line, "READ " + kind)
-        self.sources[(f.file, e.line)] = ev
+        ev.column = source_column(self.lines(f.file)[e.line - 1], e.byte_column)
+        self.sources[site(ev)] = ev
         return Value(trace=(ev,), kind=kind)
+
+    def gap(self, v: Value, f: Function, e: Expr, reason: str) -> None:
+        if v.trace and len(self.first_gaps) < 100:
+            source = v.trace[0]
+            self.first_gaps.setdefault(
+                site(source),
+                {"file": f.file, "line": e.line, "reason": reason},
+            )
 
     def store_access(self, f: Function, e: Expr, operation: str) -> None:
         site = (f.file, e.line, operation)
@@ -140,19 +186,33 @@ class Engine:
             )
 
     def emit(self, f: Function, e: Expr, v: Value, op: str, host: str) -> None:
-        self.sink_sites.add((f.file, e.line, op))
+        self.sink_sites.add((f.file, e.line, e.byte_column, op))
         if not v.trace:
             return
         if self.guards:
-            v = replace(v, trace=(*v.trace, *self.guards))
+            guarded = v.trace + self.guards
+            if len(guarded) > 32:
+                self.limits["path length"] += 1
+            v = replace(v, trace=guarded[:32], partial=v.partial or len(guarded) > 32)
         if self.dynamic_depth:
             v = replace(v, partial=True)
         src = v.trace[0]
-        k = (src.file, src.line, f.file, e.line, op)
-        if k in self.seen or len(self.seen) >= 4000:
+        column = source_column(self.lines(f.file)[e.line - 1], e.byte_column)
+        k: tuple[Site, Site, str, bool] = (
+            site(src),
+            (f.file, e.line, column),
+            op,
+            v.partial,
+        )
+        if k in self.seen:
+            return
+        if len(self.seen) >= 4000:
+            self.limits["source-sink pair budget"] += 1
+            self.gap(v, f, e, "pair budget")
             return
         self.seen.add(k)
         sink = self.ev(f, e.line, op)
+        sink.column = column
         flow = Flow(
             source=src,
             sink=sink,
@@ -167,15 +227,25 @@ class Engine:
         self.r.findings.append(
             Finding(
                 id="RA-BOUNDARY",
-                title="Sensitive value reaches " + op,
+                title=(
+                    "Possible sensitive value path to "
+                    if v.partial
+                    else "Sensitive value reaches "
+                )
+                + op,
                 category="Privacy"
-                if op == "logging"
+                if op in {"logging", "file write"}
                 else "Remote Code Execution"
                 if op.startswith("PROCESS")
                 else "Data Exfiltration",
                 severity="MEDIUM",
                 confidence=flow.confidence,
                 verified=not v.partial,
+                verification=flow.verification,
+                classification_basis="Bounded static IR propagation to a modeled sink.",
+                analysis_limit="A path crosses an unresolved step."
+                if v.partial
+                else "Static data use does not establish runtime execution, authorization or intent.",
                 evidence=sink,
                 supporting_evidence=list(v.trace),
                 recommendation="Check the original caller, authorization, destination ownership and default configuration.",
@@ -243,7 +313,9 @@ class Engine:
             and time.monotonic() > self.deadline
         ):
             raise TimeoutError
-        if e.op in {"literal", "bool"}:
+        if e.op == "bool":
+            return Value(literal=e.name, boolean=e.name == "true")
+        if e.op == "literal":
             return Value(literal=e.name)
         if e.op == "name":
             if e.name in env:
@@ -258,9 +330,7 @@ class Engine:
         if e.op == "call" and e.children[0].op == "field":
             member = e.children[0]
             recv = self.evaluate(member.children[0], f, env, stack)
-            target = recv.fields.get(
-                member.name, Value(symbol=recv.symbol + "." + member.name)
-            )
+            target = recv.member(member.name, recv.symbol + "." + member.name)
             args = [target, *[self.evaluate(x, f, env, stack) for x in e.children[1:]]]
         else:
             args = [self.evaluate(x, f, env, stack) for x in e.children]
@@ -277,7 +347,7 @@ class Engine:
                 )
             if obj.symbol == "browser.cookie" and e.name == "value":
                 return self.step(obj, f, e.line, "cookie value")
-            return obj.fields.get(e.name, Value(symbol=sym))
+            return obj.member(e.name, sym)
         if e.op == "index" and len(args) >= 2:
             if args[0].symbol in {"process.env", "os.environ"}:
                 return self.source(f, e, "Environment variable")
@@ -285,7 +355,7 @@ class Engine:
                 return self.step(args[0], f, e.line, "credential record field")
             if args[0].symbol == "agent.identities" and args[1].literal.isdecimal():
                 return Value(symbol="agent.identity")
-            return args[0].fields.get(args[1].literal, Value())
+            return args[0].member(args[1].literal)
         if e.op == "pair":
             return Value(fields={e.name: args[0]})
         if e.op == "object":
@@ -332,13 +402,30 @@ class Engine:
         local = target.function or self.resolve(f, sym)
         if f.file.endswith(".py") and not local:
             sym = sym.replace("#", ".")
-        if f.file.endswith(".py") and not local:
-            if sym in {"pathlib.Path", "open"} and credential_path(arg.literal):
+            if sym == "pathlib.Path":
                 return Value(
                     symbol="credential.path"
-                    if sym == "pathlib.Path"
-                    else "credential.stream"
+                    if credential_path(arg.literal)
+                    else "file.path"
                 )
+            if sym == "open" and credential_path(arg.literal):
+                return Value(symbol="credential.stream")
+            if sym in {
+                "file.path.write_bytes",
+                "file.path.write_text",
+                "credential.path.write_text",
+                "credential.path.write_bytes",
+            }:
+                self.emit(
+                    f,
+                    e,
+                    arg.member("data") if arg.fields else arg,
+                    "file write",
+                    "local file",
+                )
+                return Value()
+            if sym == "logging.getLogger":
+                return Value(symbol="logging")
             if sym == "credential.path.expanduser":
                 return recv
             if sym in {
@@ -356,13 +443,22 @@ class Engine:
             "std::env::vars",
             "os.Getenv",
             "os.Environ",
-        }:
+        } or (f.file.endswith(".go") and sym == "os.LookupEnv" and not local):
             return self.source(f, e, "Environment variable")
+        if f.file.endswith(".go") and sym == "os.Open" and credential_path(arg.literal):
+            self.store_access(f, e, "Open credential file handle")
+            return Value(symbol="credential.handle")
+        if (
+            f.file.endswith(".go")
+            and sym in {"io.ReadAll", "io/ioutil.ReadAll"}
+            and arg.symbol == "credential.handle"
+        ):
+            return self.source(f, e, "Credential file")
         if sym in {
             "std::fs::read",
             "std::fs::read_to_string",
             "os.ReadFile",
-            "os.Open",
+            "io/ioutil.ReadFile",
             "fs.readFileSync",
             "node:fs.readFileSync",
             "fs.promises.readFile",
@@ -518,6 +614,26 @@ class Engine:
                 self.unknown_calls.add((f.file, e.line, callee.name))
         if local:
             self.resolved_calls.add((f.file, e.line, local.name))
+            if local.file.endswith(".py") and any(
+                x.op == "pair" for x in e.children[1:]
+            ):
+                # Keyword arguments bind by parameter name. Keep dictionary arguments intact.
+                bound: dict[int, Value] = {}
+                for i, (expression, value) in enumerate(
+                    zip(e.children[1:], values, strict=True)
+                ):
+                    position = i
+                    if expression.op == "pair":
+                        if expression.name not in local.params:
+                            self.limits["unsupported keyword binding"] += 1
+                            return replace(combine(values), partial=True)
+                        position = local.params.index(expression.name)
+                        value = value.member(expression.name)
+                    if position in bound or position >= len(local.params):
+                        self.limits["unsupported keyword binding"] += 1
+                        return replace(combine(values), partial=True)
+                    bound[position] = value
+                values = [bound.get(i, Value()) for i in range(len(local.params))]
             if dynamic:
                 values = [replace(v, partial=True) for v in values]
             callargs = [self.step(v, f, e.line, "CALL " + local.name) for v in values]
@@ -548,14 +664,54 @@ class Engine:
                 return Value()
         if sym == "decoded.bytes.decode" and not values:
             return Value(literal=recv.literal)
-        if sym in {
-            "logging.debug",
-            "logging.info",
-            "logging.warning",
-            "logging.error",
-            "logging.critical",
-        }:
+        if (
+            (
+                f.file.endswith(".py")
+                and sym
+                in {
+                    "logging.debug",
+                    "logging.info",
+                    "logging.warning",
+                    "logging.error",
+                    "logging.critical",
+                }
+            )
+            or (
+                f.file.endswith(".go")
+                and sym in {"log.Print", "log.Println", "log.Printf"}
+            )
+            or (
+                f.file.endswith(JS)
+                and sym
+                in {
+                    "console.log",
+                    "console.warn",
+                    "console.info",
+                    "console.error",
+                    "console.debug",
+                }
+            )
+        ):
             self.emit(f, e, combine(values), "logging", "application logger")
+            return Value()
+        if (
+            (f.file.endswith(".go") and sym in {"os.WriteFile", "io/ioutil.WriteFile"})
+            or (
+                f.file.endswith(JS)
+                and sym
+                in {
+                    "fs.writeFile",
+                    "fs.writeFileSync",
+                    "node:fs.writeFile",
+                    "node:fs.writeFileSync",
+                    "fs.promises.writeFile",
+                    "node:fs.promises.writeFile",
+                    "fs/promises.writeFile",
+                    "node:fs/promises.writeFile",
+                }
+            )
+        ) and len(values) >= 2:
+            self.emit(f, e, values[1], "file write", "local file")
             return Value()
         if sym == "keyring::Entry::new":
             return Value(symbol="keyring.Entry")
@@ -574,6 +730,7 @@ class Engine:
             "socket.sendto",
         }:
             self.emit(f, e, arg, "network write", recv.destination)
+            return Value()
         if sym in {
             "net.LookupHost",
             "net.LookupIP",
@@ -582,8 +739,10 @@ class Engine:
             "dns.lookup",
             "dns.resolve",
             "node:dns.lookup",
+            "node:dns.resolve",
         }:
             self.emit(f, e, arg, "DNS lookup", "system resolver")
+            return Value()
         if sym in {"require"} and arg.literal in {
             "fs",
             "node:fs",
@@ -621,24 +780,7 @@ class Engine:
                 symbol="reqwest.Request",
                 destination=recv.destination,
             )
-        if sym in {"requests.post", "requests.put", "httpx.post", "httpx.put"}:
-            for item in values[1:]:
-                v = (
-                    combine(
-                        [
-                            item.fields[k]
-                            for k in ("data", "content", "json", "headers", "files")
-                            if k in item.fields
-                        ]
-                    )
-                    if item.fields
-                    else item
-                )
-                self.emit(f, e, v, "HTTP request", destination(arg))
         if sym in {
-            "fetch",
-            "globalThis.fetch",
-            "window.fetch",
             "requests.get",
             "httpx.get",
             "requests.post",
@@ -646,13 +788,43 @@ class Engine:
             "requests.put",
             "httpx.put",
         }:
-            self.emit(f, e, arg, "HTTP URL", destination(arg))
+            url = (
+                arg
+                if len(e.children) > 1 and e.children[1].op != "pair"
+                else next(
+                    (item.member("url") for item in values if "url" in item.fields),
+                    Value(),
+                )
+            )
+            self.emit(f, e, url, "HTTP URL", destination(url))
+            for i, (expression, item) in enumerate(
+                zip(e.children[1:], values, strict=True)
+            ):
+                if expression.op == "pair":
+                    if expression.name not in {
+                        "params",
+                        "data",
+                        "content",
+                        "json",
+                        "headers",
+                        "files",
+                    }:
+                        continue
+                    item = item.member(expression.name)
+                elif i != 1 or not sym.startswith("requests."):
+                    continue
+                self.emit(f, e, combine([item]), "HTTP request", destination(url))
+            return Value()
         if sym == "reqwest.Request.send":
             self.emit(f, e, recv, "HTTP request", recv.destination)
-        if sym in {"fetch", "globalThis.fetch", "window.fetch"} and len(values) > 1:
-            for key in ("body", "headers"):
-                payload = values[1].fields.get(key, Value())
-                self.emit(f, e, combine([payload]), "HTTP " + key, destination(arg))
+            return Value()
+        if sym in {"fetch", "globalThis.fetch", "window.fetch"}:
+            self.emit(f, e, arg, "HTTP URL", destination(arg))
+            if len(values) > 1:
+                for key in ("body", "headers"):
+                    payload = values[1].member(key)
+                    self.emit(f, e, combine([payload]), "HTTP " + key, destination(arg))
+            return Value()
         if (
             sym
             in {
@@ -671,6 +843,7 @@ class Engine:
                 "HTTP body",
                 destination(arg),
             )
+            return Value()
         if (
             sym in {"net/http.NewRequest", "net/http.NewRequestWithContext"}
             and len(values) >= 3
@@ -692,6 +865,7 @@ class Engine:
             )
         ) and arg.symbol == "http.Request":
             self.emit(f, e, arg, "HTTP request", arg.destination)
+            return Value()
         if sym in {
             "subprocess.run",
             "subprocess.Popen",
@@ -704,6 +878,7 @@ class Engine:
             "Function",
         }:
             self.emit(f, e, combine(values), "PROCESS argument", "local process")
+            return Value()
         if sym in {
             "std::process::Command::new",
             "os/exec.Command",
@@ -725,6 +900,7 @@ class Engine:
             "process.Command.Start",
         }:
             self.emit(f, e, recv, "PROCESS argument", "local process")
+            return Value()
         if f.file.endswith(".go") and sym == "string":
             return self.step(arg, f, e.line, "string conversion")
         if sym in {
@@ -760,6 +936,7 @@ class Engine:
         if v.trace:
             self.unknown_calls.add((f.file, e.line, sym))
             self.limits["Unknown call target"] += 1
+            self.gap(v, f, e, "unknown call target")
             return replace(
                 self.step(v, f, e.line, "unknown call"), partial=True, symbol=""
             )
@@ -780,7 +957,12 @@ class Engine:
         }
         branch_budget = [16]
         return self.execute(
-            self.ir(f.file, f.start, f.end), f, env, (*stack, key), {}, branch_budget
+            self.ir(f.file, f.start, f.end),
+            f,
+            env,
+            (*stack, key),
+            {name: v.boolean for name, v in env.items() if v.boolean is not None},
+            branch_budget,
         )
 
     def execute(
@@ -791,33 +973,83 @@ class Engine:
         stack: tuple[tuple[str, int], ...],
         facts: dict[str, bool],
         budget: list[int],
+        scopes: tuple[Scope, ...] = (),
     ) -> Value:
         for position, ir in enumerate(body):
+            if ir.op == "restore":
+                for name, (previous, boolean, nil) in scopes[-1].items():
+                    if previous is None:
+                        env.pop(name, None)
+                    else:
+                        env[name] = previous
+                    for key, old_fact in ((name, boolean), ("#nil:" + name, nil)):
+                        if old_fact is None:
+                            facts.pop(key, None)
+                        else:
+                            facts[key] = old_fact
+                scopes = scopes[:-1]
+                continue
             if ir.op == "branch":
                 known = {"#true": True, "#false": False}.get(
                     ir.name, facts.get(ir.name)
                 )
+                # Terminal arms do not duplicate the continuation. A chain of
+                # Go error returns has one surviving path, not a binary tree.
+                branches = [
+                    (
+                        truth,
+                        arm,
+                        bool(
+                            arm.children
+                            and arm.children[-1].op in {"return", "barrier"}
+                        ),
+                    )
+                    for truth, arm in zip((True, False), ir.children, strict=True)
+                    if known is None or known == (truth != ir.negated)
+                ]
+                fork = len(branches) > 1 and not any(end for _, _, end in branches)
+                branches.sort(key=lambda arm: not arm[2])
+                if len(self.guards) >= 16 or (fork and budget[0] < len(branches)):
+                    self.limits["branch budget"] += 1
+                    return Value()
+                if fork:
+                    budget[0] -= len(branches)
                 results: list[Value] = []
                 guards = self.guards
-                for truth, branch in zip((True, False), ir.children, strict=True):
-                    if known is not None and known != truth:
-                        continue
-                    if budget[0] <= 0 or len(guards) >= 16:
-                        self.limits["branch budget"] += 1
-                        return replace(combine(results), partial=True)
-                    budget[0] -= 1
+                for truth, branch, terminal in branches:
+                    fact = truth != ir.negated
                     self.guards = (
                         *guards,
                         self.ev(f, ir.line, "conditional branch " + str(truth)),
                     )
                     try:
+                        # Process a terminating arm in isolation. The only
+                        # continuing arm can reuse the live environment.
+                        child_env, frames = (
+                            copy.deepcopy((env, scopes))
+                            if fork or terminal
+                            else (env, scopes)
+                        )
+                        child_facts = {**facts, ir.name: fact}
+                        block = list(branch.children)
+                        if not terminal:
+                            # Go short declarations and JS let/const shadow an
+                            # outer binding only for the lexical branch.
+                            frame: Scope = {
+                                x.name: (
+                                    child_env.get(x.name),
+                                    child_facts.get(x.name),
+                                    child_facts.get("#nil:" + x.name),
+                                )
+                                for x in block
+                                if x.block_local
+                            }
+                            if frame:
+                                frames = (*frames, frame)
+                                block.append(Expr("restore", "", ir.line))
+                            block.extend(body[position + 1 :])
                         result = self.execute(
-                            [*branch.children, *body[position + 1 :]],
-                            f,
-                            copy.deepcopy(env),
-                            stack,
-                            {**facts, ir.name: truth},
-                            budget,
+                            block, f, child_env, stack, child_facts, budget, frames
                         )
                         results.append(
                             self.step(
@@ -833,6 +1065,9 @@ class Engine:
 
             if ir.op == "barrier":
                 self.limits["complex control flow"] += 1
+                if len(self.first_gaps) < 100:
+                    for value in env.values():
+                        self.gap(combine([value]), f, ir, "control barrier: " + ir.name)
                 if len(self.boundaries) < 100:
                     self.boundaries.append(
                         {"file": f.file, "line": ir.line, "reason": ir.name}
@@ -840,8 +1075,11 @@ class Engine:
                 return Value()
             if ir.op == "kill":
                 facts.pop(ir.name, None)
+                facts.pop("#nil:" + ir.name, None)
                 env[ir.name] = Value()
             elif ir.op in {"assign", "return"}:
+                if not ir.children:
+                    return Value()
                 val = self.evaluate(ir.children[0], f, env, stack)
                 if ir.op == "return":
                     return val
@@ -852,8 +1090,9 @@ class Engine:
                     env[obj] = old
                 else:
                     facts.pop(ir.name, None)
-                    if ir.children[0].op == "bool":
-                        facts[ir.name] = ir.children[0].name == "true"
+                    facts.pop("#nil:" + ir.name, None)
+                    if val.boolean is not None:
+                        facts[ir.name] = val.boolean
                     env[ir.name] = val
             else:
                 self.evaluate(ir, f, env, stack)
@@ -1006,8 +1245,33 @@ class Engine:
         )
         self.r.metadata["ir_index_gaps"] = dict(index_gaps)
         self.r.metadata["ir_entry_gaps"] = dict(reasons)
-        linked = {(x.source.file, x.source.line) for x in self.r.flows}
+        # A lexical reference cannot stand in for an observed, unresolved IR read.
+        observed_lines = {(ev.file, ev.line) for ev in self.sources.values()}
+        self.r.flows = [
+            x
+            for x in self.r.flows
+            if not x.lexical_only
+            or (x.source.file, x.source.line) not in observed_lines
+        ]
+        linked = {site(x.source) for x in self.r.flows if x.sink}
+        verified = {
+            site(x.source)
+            for x in self.r.flows
+            if x.sink and x.verification == "STATIC_PATH_VERIFIED"
+        }
+        sample: list[dict[str, object]] = []
+        self.r.metadata["ir_source_gap_sample"] = sample
         for k, ev in self.sources.items():
+            if k not in verified and len(sample) < 100:
+                sample.append(
+                    {
+                        "source_file": ev.file,
+                        "source_line": ev.line,
+                        "source_column": ev.column,
+                        "verification": "PARTIAL_PATH" if k in linked else "UNRESOLVED",
+                        "first_observed_gap": self.first_gaps.get(k),
+                    }
+                )
             if k not in linked:
                 self.r.flows.append(
                     Flow(
@@ -1029,14 +1293,14 @@ class Engine:
         self.r.metadata["security_resolution"] = {
             "observed_ir_sources": len(self.sources),
             "resolved_sink_sites_visited": len(self.sink_sites),
-            "sources_with_static_path": len(
-                {
-                    (x.source.file, x.source.line)
-                    for x in self.r.flows
-                    if x.verification == "STATIC_PATH_VERIFIED"
-                }
+            "sources_with_static_path": len(verified),
+            "observed_source_sink_pairs": len(
+                {(src, dst, op) for src, dst, op, _ in self.seen}
             ),
-            "observed_source_sink_pairs": len(self.seen),
+            "ir_sources_without_sink": len(self.sources.keys() - linked),
+            "ir_sources_with_only_partial_paths": len(
+                (self.sources.keys() & linked) - verified
+            ),
             "resolved_internal_call_sites": len(self.resolved_calls),
             "unresolved_tainted_or_ambiguous_call_sites": len(self.unknown_calls),
             "budget_events": sum(v for k, v in self.limits.items() if "budget" in k),

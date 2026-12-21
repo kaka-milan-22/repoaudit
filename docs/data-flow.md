@@ -24,3 +24,7 @@ Inventory counts accepted text plus recorded omissions. An excluded directory ca
 `raw_coverage` equals the original percentage. `eligible` subtracts only NOT_APPLICABLE entries. `applicable_coverage` divides analyzed by eligible and stays unknown for an empty denominator. UNSUPPORTED, EXCLUDED, SKIPPED, FAILED and BUDGET_EXHAUSTED remain gaps in their respective dimensions. The raw dimension still controls completeness. Markdown and repository metadata can be outside rule scope while retaining inventory records. Swift, Objective-C, HTML, shell startup files, Dockerfiles, Go dependency inputs and recognized source templates now receive generic rules. Parser support is unchanged.
 
 Sensitive Data Flow counts function entries visited. Check `metadata.security_resolution`, `ir_index_gaps` and `ir_entry_gaps` for barriers, unresolved calls and cuts. Observations can repeat and do not establish a total population of paths.
+
+## v0.3.0
+
+[IR evidence and labeled comparisons](v0.3.0/ir.md) describe cross-file wrappers, parameter binding, fields, guard handling and source recognition. Inspect `metadata.ir_source_gap_sample` with the resolution counters. A sampled barrier identifies where analysis encountered uncertainty. It does not prove that a hidden transfer exists.

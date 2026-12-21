@@ -2,7 +2,7 @@
 
 The CLI orchestrates a single pinned snapshot. Acquisition resolves public GitHub refs through HTTPS, reads a size-bounded archive, or reads an isolated local Git object store. Local directories without a usable commit receive a synthetic text snapshot identifier. File names, bytes and project instructions remain data.
 
-The YAML engine records line digests. Dependency declarations, endpoint citations and the Python AST pass share the same snapshot. Deep mode adds Tree-sitter indexing, bounded call resolution and IR interpretation. Rule cache entries accelerate positive matching and are checked against source. The analyzer runs scanners in parallel against a disposable projection. Adapter output contributes independent evidence and coverage. Package observations are grouped by manifest, package, installed version and explicit advisory aliases. Unknown severity remains visible in each observation.
+The YAML engine records line digests. Dependency declarations, endpoint citations and the Python AST pass share the same snapshot. Deep mode adds Tree-sitter indexing, bounded call resolution and IR interpretation. The Rule Engine re-enumerates matches before reusing a cached offset order. File, rule and scan budgets cap stored positions. Every truncated rule/file contributes to omission counters. The analyzer schedules scanners against a disposable projection with bounded concurrency, one by default. Adapter output contributes independent evidence and coverage. Package observations are grouped by manifest, package, installed version and explicit advisory aliases. Unknown severity remains visible in each observation.
 
 Ordinary credential, network, build and process primitives are reported as capabilities. Deterministic findings are ranked for optional semantic review. Full reviews require an exact echoed primary line, eight structured observations and references into a bounded evidence packet. Claims about intent still require human judgment. A valid conflicting expected-behavior annotation requests review. The original deterministic evidence and tool results survive.
 
@@ -19,3 +19,11 @@ The bounded reverse caller index prioritizes sensitive operations, then forward 
 ## Semantic review in 0.2.5
 
 The orchestrator supplies a commit-bound snapshot and deterministic report. Candidate admission precedes bounded Tree-sitter context retrieval. The provider adapter maps one explicit endpoint and protocol to a request, decodes native completion/refusal states, and normalizes usage. The review scheduler reserves budget per attempt, serializes the initial protocol check, then admits bounded parallel work. The citation validator retains model opinions as separate annotations. Report formats share the serialized assessment and usage fields. [Configuration and interpretation](semantic-review.md)
+
+## Pipeline in v0.3.0
+
+Acquisition and inventory establish one text snapshot. The Rule Engine, structural checks and Python AST construction share a file walk. The AST tracker and optional deep IR interpreter consume the resulting index. Six external adapters run when configured. Optional native CodeQL or SARIF import finishes before advisory correlation, exposure analysis, DOM evidence correlation and deduplication. The source and sink columns use one-based Unicode code points where available.
+
+A Finding retains its primary evidence, path identity and scanner observations. CodeQL reports remain distinct when their paths differ. A DOM merge requires the same operand, source digest, rule semantics and one unambiguous operation. The maximum reported severity survives. Review admission uses the same location fingerprint as SARIF v2. A separate copy supplies optional model review and local preview. The orchestrator accepts only annotations, review accounting and semantic check results from that stage. Deterministic evidence and risk assessment stay local.
+
+The final report normalizes coverage and attaches references into existing findings, flows and file manifests. [JSON contract and migration](v0.3.0/report.md) · [Resource limits](v0.3.0/rules.md) · [Projection receipts](v0.3.0/projection.md)

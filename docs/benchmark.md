@@ -15,3 +15,7 @@ The hardening development set has 75 labeled cases. The separate holdout in test
 The [static audit comparison](static-audit/report.md) includes the original boundary, browser and deep-flow sets, both pinned upstream splits and a separate credential transfer corpus. Each result file retains failing cases and the evaluator's scope.
 
 [PR #1 final rerun](static-audit/final/benchmarks.json) preserves the original corpora, all remaining misses, and the separate results for development and independent inputs. External npm manifests test entry declarations. The GitHub CodeQL corpus tests the native adapter and SARIF import.
+
+## v0.3.0
+
+The [acceptance report](v0.3.0/acceptance.md) separates the offline end-to-end sample, IR corpus, Semgrep language pairs, challenging controls and pinned engineering regressions. [Rule positions](v0.3.0/rules.md) and [projected paths](v0.3.0/projection.md) use different counting units. The frozen browser and upstream corpora retain their original scoring rules. No fixture or target code is executed.

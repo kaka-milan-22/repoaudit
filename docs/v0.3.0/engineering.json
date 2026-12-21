@@ -1,0 +1,2278 @@
+{
+  "profiles": {
+    "AnB": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "2327133a79893505b28db882ae372524f556aed8",
+        "wall_s": 4.222,
+        "peak_rss_bytes": 60817408,
+        "inventory": {
+          "text_files": 199,
+          "text_bytes": 1302585,
+          "skipped": 1,
+          "python_eligible": 2,
+          "rule_files": 166,
+          "python_ast_files": 2,
+          "ir_eligible": 130,
+          "ir_parsed": 130,
+          "ir_failed": 0,
+          "ir_functions": 832,
+          "ir_candidates": 832,
+          "ir_analyzed": 832,
+          "tree_cache_hits": 699,
+          "ir_cache_hits": 1040
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            199,
+            200
+          ],
+          "static_rules": [
+            166,
+            199
+          ],
+          "language_parser": [
+            130,
+            130
+          ],
+          "sensitive_data_flow": [
+            832,
+            832
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "NOT_APPLICABLE",
+            null,
+            0.001
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            1.061
+          ],
+          "osv-scanner": [
+            "PASS",
+            null,
+            0.486
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "PASS",
+            null,
+            0.169
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.115
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.559
+          ],
+          "trivy": [
+            "PASS",
+            null,
+            0.154
+          ]
+        },
+        "resolution": {
+          "observed_ir_sources": 8,
+          "resolved_sink_sites_visited": 7,
+          "sources_with_static_path": 0,
+          "observed_source_sink_pairs": 0,
+          "resolved_internal_call_sites": 717,
+          "unresolved_tainted_or_ambiguous_call_sites": 11,
+          "budget_events": 0,
+          "unsupported_construct_observations": 2380,
+          "runtime_reachability": "UNKNOWN"
+        },
+        "flow_verification": {
+          "HEURISTIC_MATCH": 19,
+          "UNRESOLVED": 6
+        },
+        "ir_limits": {
+          "unsupported expression: depth or missing operand": 291,
+          "unsupported expression: expression_switch_statement": 58,
+          "complex control flow": 1498,
+          "unsupported expression: defer_statement": 71,
+          "unsupported expression: func_literal": 38,
+          "unsupported expression: go_statement": 7,
+          "unsupported expression: const_declaration": 10,
+          "unsupported expression: slice_type": 191,
+          "unsupported expression: variadic_argument": 26,
+          "unsupported expression: type_conversion_expression": 14,
+          "unsupported expression: rune_literal": 31,
+          "Unknown call target": 11,
+          "unsupported expression: channel_type": 13,
+          "unsupported expression: inc_statement": 5,
+          "unsupported expression: type_assertion_expression": 2,
+          "unsupported expression: binary_operator": 47,
+          "unsupported expression: assert_statement": 6,
+          "unsupported expression: list_comprehension": 2,
+          "unsupported expression: list_splat": 2,
+          "unsupported expression: dictionary_splat": 16,
+          "unsupported expression: map_type": 15,
+          "unsupported expression: comment": 26,
+          "unsupported expression: qualified_type": 2,
+          "unsupported expression: type_declaration": 6,
+          "unsupported expression: float_literal": 1,
+          "unsupported expression: with_statement": 2
+        },
+        "barriers": {
+          "if_statement": 74,
+          "for_statement": 26
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "2327133a79893505b28db882ae372524f556aed8",
+        "wall_s": 5.598,
+        "peak_rss_bytes": 61587456,
+        "inventory": {
+          "text_files": 199,
+          "text_bytes": 1302585,
+          "skipped": 1,
+          "python_eligible": 2,
+          "rule_files": 166,
+          "python_ast_files": 2,
+          "ir_eligible": 130,
+          "ir_parsed": 130,
+          "ir_failed": 0,
+          "ir_functions": 832,
+          "ir_candidates": 832,
+          "ir_analyzed": 832,
+          "tree_cache_hits": 711,
+          "ir_cache_hits": 4025
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            199,
+            200
+          ],
+          "static_rules": [
+            166,
+            199
+          ],
+          "language_parser": [
+            130,
+            130
+          ],
+          "sensitive_data_flow": [
+            832,
+            832
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "NOT_APPLICABLE",
+            null,
+            0.0
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            1.769
+          ],
+          "osv-scanner": [
+            "PASS",
+            null,
+            0.464
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "PASS",
+            null,
+            0.161
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "FINDINGS",
+            null,
+            1.595
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.554
+          ],
+          "trivy": [
+            "PASS",
+            null,
+            0.17
+          ]
+        },
+        "resolution": {
+          "observed_ir_sources": 8,
+          "resolved_sink_sites_visited": 7,
+          "sources_with_static_path": 0,
+          "observed_source_sink_pairs": 0,
+          "ir_sources_without_sink": 8,
+          "ir_sources_with_only_partial_paths": 0,
+          "resolved_internal_call_sites": 806,
+          "unresolved_tainted_or_ambiguous_call_sites": 6,
+          "budget_events": 58,
+          "unsupported_construct_observations": 4387,
+          "runtime_reachability": "UNKNOWN"
+        },
+        "flow_verification": {
+          "HEURISTIC_MATCH": 33,
+          "UNRESOLVED": 8
+        },
+        "ir_limits": {
+          "unsupported expression: depth or missing operand": 447,
+          "unsupported expression: expression_switch_statement": 58,
+          "complex control flow": 2210,
+          "unsupported expression: defer_statement": 112,
+          "unsupported expression: func_literal": 501,
+          "unsupported expression: go_statement": 201,
+          "unsupported expression: type_declaration": 7,
+          "unsupported expression: map_type": 205,
+          "unsupported expression: const_declaration": 10,
+          "unsupported expression: slice_type": 278,
+          "unsupported expression: variadic_argument": 27,
+          "unsupported expression: qualified_type": 92,
+          "unsupported expression: type_conversion_expression": 14,
+          "unsupported expression: rune_literal": 31,
+          "Unknown call target": 6,
+          "unsupported expression: type_assertion_expression": 68,
+          "unsupported expression: channel_type": 19,
+          "unsupported expression: inc_statement": 5,
+          "unsupported expression: binary_operator": 47,
+          "unsupported expression: assert_statement": 6,
+          "unsupported expression: list_comprehension": 2,
+          "unsupported expression: list_splat": 2,
+          "unsupported expression: dictionary_splat": 13,
+          "unsupported keyword binding": 3,
+          "unsupported expression: with_statement": 2,
+          "unsupported expression: comment": 26,
+          "branch budget": 58,
+          "unsupported expression: float_literal": 1
+        },
+        "barriers": {
+          "if_statement": 74,
+          "for_statement": 26
+        },
+        "first_gap_reasons": {
+          "unknown call target": 6,
+          "control barrier: if_statement": 2
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 2,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 196
+          },
+          "semgrep": {
+            "ANALYZED": 130,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 68
+          },
+          "trivy": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 197
+          },
+          "osv-scanner": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 198
+          },
+          "syft": {
+            "ANALYZED": 4,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 194
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 198
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "keyring": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "99f7ed9850aef2296352234a9ae6298129f350f9",
+        "wall_s": 2.656,
+        "peak_rss_bytes": 54640640,
+        "inventory": {
+          "text_files": 69,
+          "text_bytes": 167381,
+          "skipped": 1,
+          "python_eligible": 43,
+          "rule_files": 54,
+          "python_ast_files": 43,
+          "ir_eligible": 43,
+          "ir_parsed": 43,
+          "ir_failed": 0,
+          "ir_functions": 221,
+          "ir_candidates": 221,
+          "ir_analyzed": 221,
+          "tree_cache_hits": 171,
+          "ir_cache_hits": 45
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            69,
+            70
+          ],
+          "static_rules": [
+            54,
+            69
+          ],
+          "language_parser": [
+            43,
+            43
+          ],
+          "sensitive_data_flow": [
+            221,
+            221
+          ],
+          "dependency_audit": [
+            0,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "NOT_APPLICABLE",
+            null,
+            0.0
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            0.242
+          ],
+          "osv-scanner": [
+            "SKIPPED",
+            null,
+            0.15
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            0.131
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.082
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.564
+          ],
+          "trivy": [
+            "SKIPPED",
+            null,
+            0.155
+          ],
+          "dependency vulnerability database": [
+            "SKIPPED",
+            null,
+            null
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "99f7ed9850aef2296352234a9ae6298129f350f9",
+        "wall_s": 2.725,
+        "peak_rss_bytes": 53444608,
+        "inventory": {
+          "text_files": 69,
+          "text_bytes": 167381,
+          "skipped": 1,
+          "python_eligible": 43,
+          "rule_files": 54,
+          "python_ast_files": 43,
+          "ir_eligible": 43,
+          "ir_parsed": 43,
+          "ir_failed": 0,
+          "ir_functions": 221,
+          "ir_candidates": 221,
+          "ir_analyzed": 221,
+          "tree_cache_hits": 171,
+          "ir_cache_hits": 42
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            69,
+            70
+          ],
+          "static_rules": [
+            54,
+            69
+          ],
+          "language_parser": [
+            43,
+            43
+          ],
+          "sensitive_data_flow": [
+            221,
+            221
+          ],
+          "dependency_audit": [
+            0,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "NOT_APPLICABLE",
+            null,
+            0.0
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            0.194
+          ],
+          "osv-scanner": [
+            "SKIPPED",
+            null,
+            0.148
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            0.137
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.23
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.519
+          ],
+          "trivy": [
+            "SKIPPED",
+            null,
+            0.164
+          ],
+          "dependency vulnerability database": [
+            "SKIPPED",
+            null,
+            null
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 68
+          },
+          "semgrep": {
+            "ANALYZED": 43,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 25
+          },
+          "trivy": {
+            "ANALYZED": 0,
+            "SKIPPED": 68,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 0
+          },
+          "osv-scanner": {
+            "ANALYZED": 0,
+            "SKIPPED": 68,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 0
+          },
+          "syft": {
+            "ANALYZED": 2,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 66
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 68
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "paramiko": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "e93073265bd7d3347ccf9f04fc1d37708edf5ea2",
+        "wall_s": 12.841,
+        "peak_rss_bytes": 94552064,
+        "inventory": {
+          "text_files": 172,
+          "text_bytes": 1200825,
+          "skipped": 24,
+          "python_eligible": 70,
+          "rule_files": 82,
+          "python_ast_files": 70,
+          "ir_eligible": 70,
+          "ir_parsed": 70,
+          "ir_failed": 0,
+          "ir_functions": 1407,
+          "ir_candidates": 1407,
+          "ir_analyzed": 1407,
+          "tree_cache_hits": 1317,
+          "ir_cache_hits": 226
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            172,
+            196
+          ],
+          "static_rules": [
+            82,
+            172
+          ],
+          "language_parser": [
+            70,
+            70
+          ],
+          "sensitive_data_flow": [
+            1407,
+            1407
+          ],
+          "dependency_audit": [
+            0,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "NOT_APPLICABLE",
+            null,
+            0.0
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            1.459
+          ],
+          "osv-scanner": [
+            "SKIPPED",
+            null,
+            0.142
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            8.59
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.169
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.544
+          ],
+          "trivy": [
+            "SKIPPED",
+            null,
+            0.141
+          ],
+          "dependency vulnerability database": [
+            "SKIPPED",
+            null,
+            null
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "e93073265bd7d3347ccf9f04fc1d37708edf5ea2",
+        "wall_s": 12.996,
+        "peak_rss_bytes": 92487680,
+        "inventory": {
+          "text_files": 172,
+          "text_bytes": 1200825,
+          "skipped": 24,
+          "python_eligible": 70,
+          "rule_files": 82,
+          "python_ast_files": 70,
+          "ir_eligible": 70,
+          "ir_parsed": 70,
+          "ir_failed": 0,
+          "ir_functions": 1407,
+          "ir_candidates": 1407,
+          "ir_analyzed": 1407,
+          "tree_cache_hits": 1311,
+          "ir_cache_hits": 228
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            172,
+            196
+          ],
+          "static_rules": [
+            82,
+            172
+          ],
+          "language_parser": [
+            70,
+            70
+          ],
+          "sensitive_data_flow": [
+            1407,
+            1407
+          ],
+          "dependency_audit": [
+            0,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "NOT_APPLICABLE",
+            null,
+            0.0
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            1.665
+          ],
+          "osv-scanner": [
+            "SKIPPED",
+            null,
+            0.149
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            8.289
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "FINDINGS",
+            null,
+            1.369
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.531
+          ],
+          "trivy": [
+            "SKIPPED",
+            null,
+            0.162
+          ],
+          "dependency vulnerability database": [
+            "SKIPPED",
+            null,
+            null
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 170
+          },
+          "semgrep": {
+            "ANALYZED": 70,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 101
+          },
+          "trivy": {
+            "ANALYZED": 0,
+            "SKIPPED": 171,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 0
+          },
+          "osv-scanner": {
+            "ANALYZED": 0,
+            "SKIPPED": 171,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 0
+          },
+          "syft": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 171
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 171
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "axios": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+        "wall_s": 42.03,
+        "peak_rss_bytes": 75956224,
+        "inventory": {
+          "text_files": 518,
+          "text_bytes": 4049368,
+          "skipped": 18,
+          "python_eligible": 0,
+          "rule_files": 325,
+          "python_ast_files": 0,
+          "ir_eligible": 287,
+          "ir_parsed": 287,
+          "ir_failed": 0,
+          "ir_functions": 898,
+          "ir_candidates": 898,
+          "ir_analyzed": 898,
+          "tree_cache_hits": 487,
+          "ir_cache_hits": 83
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            518,
+            536
+          ],
+          "static_rules": [
+            325,
+            518
+          ],
+          "language_parser": [
+            287,
+            287
+          ],
+          "sensitive_data_flow": [
+            898,
+            898
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "FINDINGS",
+            null,
+            27.094
+          ],
+          "CodeQL SARIF import": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            4.04
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            7.672
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            0.192
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.084
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.599
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.215
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+        "wall_s": 45.195,
+        "peak_rss_bytes": 74727424,
+        "inventory": {
+          "text_files": 518,
+          "text_bytes": 4049368,
+          "skipped": 18,
+          "python_eligible": 0,
+          "rule_files": 325,
+          "python_ast_files": 0,
+          "ir_eligible": 287,
+          "ir_parsed": 287,
+          "ir_failed": 0,
+          "ir_functions": 898,
+          "ir_candidates": 898,
+          "ir_analyzed": 898,
+          "tree_cache_hits": 493,
+          "ir_cache_hits": 103
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            518,
+            536
+          ],
+          "static_rules": [
+            325,
+            518
+          ],
+          "language_parser": [
+            287,
+            287
+          ],
+          "sensitive_data_flow": [
+            898,
+            898
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "FINDINGS",
+            null,
+            25.979
+          ],
+          "CodeQL SARIF import": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            5.332
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            7.626
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            0.188
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "FINDINGS",
+            null,
+            4.106
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.601
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.232
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 517
+          },
+          "semgrep": {
+            "ANALYZED": 287,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 230
+          },
+          "trivy": {
+            "ANALYZED": 7,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 510
+          },
+          "osv-scanner": {
+            "ANALYZED": 3,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 514
+          },
+          "syft": {
+            "ANALYZED": 16,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 501
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 517
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "esbuild": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+        "wall_s": 43.721,
+        "peak_rss_bytes": 103088128,
+        "inventory": {
+          "text_files": 344,
+          "text_bytes": 9299400,
+          "skipped": 6,
+          "python_eligible": 0,
+          "rule_files": 266,
+          "python_ast_files": 0,
+          "ir_eligible": 198,
+          "ir_parsed": 191,
+          "ir_failed": 1,
+          "ir_functions": 2913,
+          "ir_candidates": 2908,
+          "ir_analyzed": 2908,
+          "tree_cache_hits": 2754,
+          "ir_cache_hits": 8244
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            344,
+            350
+          ],
+          "static_rules": [
+            266,
+            344
+          ],
+          "language_parser": [
+            191,
+            198
+          ],
+          "sensitive_data_flow": [
+            2908,
+            2913
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "FINDINGS",
+            null,
+            21.499
+          ],
+          "CodeQL SARIF import": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            10.364
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            6.686
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            0.174
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.263
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.685
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.215
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+        "wall_s": 46.539,
+        "peak_rss_bytes": 101171200,
+        "inventory": {
+          "text_files": 344,
+          "text_bytes": 9299400,
+          "skipped": 6,
+          "python_eligible": 0,
+          "rule_files": 266,
+          "python_ast_files": 0,
+          "ir_eligible": 198,
+          "ir_parsed": 191,
+          "ir_failed": 1,
+          "ir_functions": 2913,
+          "ir_candidates": 2908,
+          "ir_analyzed": 2908,
+          "tree_cache_hits": 2750,
+          "ir_cache_hits": 8390
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            344,
+            350
+          ],
+          "static_rules": [
+            266,
+            344
+          ],
+          "language_parser": [
+            191,
+            198
+          ],
+          "sensitive_data_flow": [
+            2908,
+            2913
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "FINDINGS",
+            null,
+            21.338
+          ],
+          "CodeQL SARIF import": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            5.774
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            6.813
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            0.16
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "FAILED",
+            "SCANNER_DIAGNOSTICS",
+            8.584
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.652
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.207
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 341
+          },
+          "semgrep": {
+            "ANALYZED": 197,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 1,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 143
+          },
+          "trivy": {
+            "ANALYZED": 10,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 331
+          },
+          "osv-scanner": {
+            "ANALYZED": 6,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 335
+          },
+          "syft": {
+            "ANALYZED": 14,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 327
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 341
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "event-stream": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "5999958dfc1b0a80e6caeac4cdc76b3b828bdfe2",
+        "wall_s": 20.08,
+        "peak_rss_bytes": 51380224,
+        "inventory": {
+          "text_files": 26,
+          "text_bytes": 66189,
+          "skipped": 0,
+          "python_eligible": 0,
+          "rule_files": 22,
+          "python_ast_files": 0,
+          "ir_eligible": 19,
+          "ir_parsed": 19,
+          "ir_failed": 0,
+          "ir_functions": 24,
+          "ir_candidates": 24,
+          "ir_analyzed": 24,
+          "tree_cache_hits": 2,
+          "ir_cache_hits": 0
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            26,
+            26
+          ],
+          "static_rules": [
+            22,
+            26
+          ],
+          "language_parser": [
+            19,
+            19
+          ],
+          "sensitive_data_flow": [
+            24,
+            24
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "PASS",
+            null,
+            11.902
+          ],
+          "CodeQL SARIF import": [
+            "PASS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            0.236
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            5.648
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "SKIPPED",
+            null,
+            0.136
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.151
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.554
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.173
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "5999958dfc1b0a80e6caeac4cdc76b3b828bdfe2",
+        "wall_s": 20.283,
+        "peak_rss_bytes": 50233344,
+        "inventory": {
+          "text_files": 26,
+          "text_bytes": 66189,
+          "skipped": 0,
+          "python_eligible": 0,
+          "rule_files": 22,
+          "python_ast_files": 0,
+          "ir_eligible": 19,
+          "ir_parsed": 19,
+          "ir_failed": 0,
+          "ir_functions": 24,
+          "ir_candidates": 24,
+          "ir_analyzed": 24,
+          "tree_cache_hits": 2,
+          "ir_cache_hits": 0
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            26,
+            26
+          ],
+          "static_rules": [
+            22,
+            26
+          ],
+          "language_parser": [
+            19,
+            19
+          ],
+          "sensitive_data_flow": [
+            24,
+            24
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "PASS",
+            null,
+            11.82
+          ],
+          "CodeQL SARIF import": [
+            "PASS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "PASS",
+            null,
+            0.16
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            5.857
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "SKIPPED",
+            null,
+            0.125
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.308
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.579
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.16
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 25
+          },
+          "semgrep": {
+            "ANALYZED": 19,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 6
+          },
+          "trivy": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 24
+          },
+          "osv-scanner": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 24
+          },
+          "syft": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 24
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 25,
+            "UNKNOWN": 0
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "rclone": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "d281d507e24271e62fead16024de25dff6bfc945",
+        "wall_s": 91.344,
+        "peak_rss_bytes": 130662400,
+        "inventory": {
+          "text_files": 2756,
+          "text_bytes": 15960100,
+          "skipped": 99,
+          "python_eligible": 15,
+          "rule_files": 1519,
+          "python_ast_files": 15,
+          "ir_eligible": 1254,
+          "ir_parsed": 1244,
+          "ir_failed": 10,
+          "ir_functions": 13167,
+          "ir_candidates": 12872,
+          "ir_analyzed": 12872,
+          "tree_cache_hits": 12319,
+          "ir_cache_hits": 18851
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            2756,
+            2855
+          ],
+          "static_rules": [
+            1519,
+            2756
+          ],
+          "language_parser": [
+            1244,
+            1254
+          ],
+          "sensitive_data_flow": [
+            12872,
+            13167
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "PASS",
+            null,
+            12.052
+          ],
+          "CodeQL SARIF import": [
+            "PASS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            20.901
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            2.14
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "TIMEOUT",
+            "TIMEOUT",
+            45.012
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.397
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.75
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.198
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "d281d507e24271e62fead16024de25dff6bfc945",
+        "wall_s": 105.068,
+        "peak_rss_bytes": 131088384,
+        "inventory": {
+          "text_files": 2756,
+          "text_bytes": 15960100,
+          "skipped": 99,
+          "python_eligible": 15,
+          "rule_files": 1519,
+          "python_ast_files": 15,
+          "ir_eligible": 1254,
+          "ir_parsed": 1244,
+          "ir_failed": 10,
+          "ir_functions": 13167,
+          "ir_candidates": 12872,
+          "ir_analyzed": 12872,
+          "tree_cache_hits": 12642,
+          "ir_cache_hits": 42467
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            2756,
+            2855
+          ],
+          "static_rules": [
+            1519,
+            2756
+          ],
+          "language_parser": [
+            1244,
+            1254
+          ],
+          "sensitive_data_flow": [
+            12872,
+            13167
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "PASS",
+            null,
+            12.269
+          ],
+          "CodeQL SARIF import": [
+            "PASS",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            22.699
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            2.139
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "TIMEOUT",
+            "TIMEOUT",
+            45.005
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "FAILED",
+            "SCANNER_DIAGNOSTICS",
+            10.718
+          ],
+          "syft": [
+            "PASS",
+            null,
+            0.709
+          ],
+          "trivy": [
+            "FINDINGS",
+            null,
+            0.201
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 26,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 2727
+          },
+          "semgrep": {
+            "ANALYZED": 1253,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 1,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 1499
+          },
+          "trivy": {
+            "ANALYZED": 2,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 2751
+          },
+          "osv-scanner": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 2752
+          },
+          "syft": {
+            "ANALYZED": 7,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 2746
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 3,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 2753,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 0
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    },
+    "aws-cli": {
+      "0.2.11": {
+        "version": "0.2.11",
+        "commit": "523fa31605245e4e5aae562216706a9f594c7210",
+        "wall_s": 199.484,
+        "peak_rss_bytes": 245186560,
+        "inventory": {
+          "text_files": 11191,
+          "text_bytes": 134217702,
+          "skipped": 1060,
+          "python_eligible": 1260,
+          "rule_files": 4920,
+          "python_ast_files": 256,
+          "ir_eligible": 1263,
+          "ir_parsed": 1263,
+          "ir_failed": 0,
+          "ir_functions": 15524,
+          "ir_candidates": 15524,
+          "ir_analyzed": 15524,
+          "tree_cache_hits": 14441,
+          "ir_cache_hits": 3844
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            11191,
+            12251
+          ],
+          "static_rules": [
+            4920,
+            11191
+          ],
+          "language_parser": [
+            1263,
+            1263
+          ],
+          "sensitive_data_flow": [
+            15524,
+            15524
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "PASS",
+            null,
+            12.216
+          ],
+          "CodeQL SARIF import": [
+            "PASS",
+            null,
+            null
+          ],
+          "endpoint inventory": [
+            "FAILED",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            128.908
+          ],
+          "manifest or source parsing": [
+            "FAILED",
+            null,
+            null
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            1.842
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            26.789
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "PASS",
+            null,
+            1.919
+          ],
+          "syft": [
+            "PASS",
+            null,
+            1.298
+          ],
+          "trivy": [
+            "PASS",
+            null,
+            0.212
+          ]
+        },
+        "rule_truncations": 0,
+        "projection": {},
+        "db": "UPDATE_OVERDUE"
+      },
+      "0.3.0": {
+        "version": "0.3.0",
+        "commit": "523fa31605245e4e5aae562216706a9f594c7210",
+        "wall_s": 216.984,
+        "peak_rss_bytes": 251101184,
+        "inventory": {
+          "text_files": 11191,
+          "text_bytes": 134217702,
+          "skipped": 1060,
+          "python_eligible": 1260,
+          "rule_files": 4920,
+          "python_ast_files": 256,
+          "ir_eligible": 1263,
+          "ir_parsed": 1263,
+          "ir_failed": 0,
+          "ir_functions": 15524,
+          "ir_candidates": 15524,
+          "ir_analyzed": 15524,
+          "tree_cache_hits": 14426,
+          "ir_cache_hits": 3711
+        },
+        "status": "INCOMPLETE",
+        "coverage": {
+          "inventory": [
+            11191,
+            12251
+          ],
+          "static_rules": [
+            4920,
+            11191
+          ],
+          "language_parser": [
+            1263,
+            1263
+          ],
+          "sensitive_data_flow": [
+            15524,
+            15524
+          ],
+          "dependency_audit": [
+            2,
+            2
+          ]
+        },
+        "checks": {
+          "CodeQL": [
+            "PASS",
+            null,
+            10.823
+          ],
+          "CodeQL SARIF import": [
+            "PASS",
+            null,
+            null
+          ],
+          "endpoint inventory": [
+            "FAILED",
+            null,
+            null
+          ],
+          "gitleaks": [
+            "FINDINGS",
+            null,
+            144.376
+          ],
+          "manifest or source parsing": [
+            "FAILED",
+            null,
+            null
+          ],
+          "osv-scanner": [
+            "FINDINGS",
+            null,
+            1.856
+          ],
+          "rules": [
+            "FINDINGS",
+            null,
+            null
+          ],
+          "scorecard": [
+            "FINDINGS",
+            null,
+            26.93
+          ],
+          "semantic": [
+            "SKIPPED",
+            null,
+            null
+          ],
+          "semgrep": [
+            "FINDINGS",
+            null,
+            4.856
+          ],
+          "syft": [
+            "PASS",
+            null,
+            1.353
+          ],
+          "trivy": [
+            "PASS",
+            null,
+            0.248
+          ]
+        },
+        "omitted_rule_matches": 0,
+        "projection": {
+          "gitleaks": {
+            "ANALYZED": 165,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 11025
+          },
+          "semgrep": {
+            "ANALYZED": 1263,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 9927
+          },
+          "trivy": {
+            "ANALYZED": 1,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 11189
+          },
+          "osv-scanner": {
+            "ANALYZED": 9,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 11181
+          },
+          "syft": {
+            "ANALYZED": 27,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 11163
+          },
+          "scorecard": {
+            "ANALYZED": 0,
+            "SKIPPED": 0,
+            "EXCLUDED": 1,
+            "UNSUPPORTED": 0,
+            "FAILED": 0,
+            "TIMEOUT": 0,
+            "NOT_APPLICABLE": 0,
+            "UNKNOWN": 11190
+          }
+        },
+        "db": "UPDATE_OVERDUE",
+        "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+        "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+        "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+        "ai_requests": 0
+      }
+    }
+  },
+  "scorecard_retry": {
+    "0.2.11": {
+      "version": "0.2.11",
+      "commit": "d281d507e24271e62fead16024de25dff6bfc945",
+      "outcome": "FINDINGS",
+      "kind": null,
+      "seconds": 51.162,
+      "timeout": 180
+    },
+    "0.3.0": {
+      "version": "0.3.0",
+      "commit": "d281d507e24271e62fead16024de25dff6bfc945",
+      "outcome": "FINDINGS",
+      "kind": null,
+      "seconds": 50.74,
+      "timeout": 180
+    }
+  },
+  "semgrep_partial_parsing": {
+    "esbuild": {
+      "ts": 1
+    },
+    "rclone": {
+      "go": 1
+    }
+  }
+}

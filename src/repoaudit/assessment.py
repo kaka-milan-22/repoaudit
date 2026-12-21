@@ -93,6 +93,17 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
     ):
         resolution_gaps = True
     failed = any(c.incomplete_execution for c in r.checks if c.name != "semantic")
+    scanner_scope = r.metadata.get("scanner_coverage")
+    if isinstance(scanner_scope, dict) and any(
+        row.get("status") not in {"ANALYZED", "NOT_APPLICABLE"}
+        for row in scanner_scope.values()
+    ):
+        resolution_gaps = True
+    if r.metadata.get("boundary_finding_limit_reached"):
+        resolution_gaps = True
+    if "codeql_sarif" in r.metadata:
+        # Native extraction and external SARIF both lack a complete per-file receipt.
+        resolution_gaps = True
     if not inspected:
         coverage = "FAILED" if failed else "INCOMPLETE"
     elif (
@@ -132,6 +143,8 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
         else "NO_CONFIRMED_BEHAVIOR"
     )
     for f in r.findings:
+        if f.finding_class == "Sensitive Data Flow":
+            continue
         if (
             f.category
             in {"Credential Theft", "Backdoor", "Persistence", "Data Exfiltration"}
@@ -158,8 +171,11 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
         (
             f.severity
             for f in r.findings
-            if f.category
-            in {"Known Vulnerability", "Access Control", "Privacy", "Cryptography"}
+            if (
+                f.category
+                in {"Known Vulnerability", "Access Control", "Privacy", "Cryptography"}
+                or f.scanner in {"CodeQL", "semgrep"}
+            )
             and f.severity != "INFO"
         ),
         key=ranks.index,

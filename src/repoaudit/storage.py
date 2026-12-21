@@ -7,10 +7,11 @@ import sys
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 
-from .acquisition import Snapshot
+from .acquisition import MAX_FILE, MAX_FILES, Snapshot
 from .analysis import RULE_VERSION
 from .config import private_state
 from .models import Report
+from .rule_matches import PER_FILE, PER_SCAN, OffsetCache
 
 
 def connect() -> sqlite3.Connection:
@@ -70,42 +71,56 @@ def history() -> list[tuple[str, ...]]:
 
 
 @contextmanager
-def rule_cache(
-    s: Snapshot, settings: dict[str, object]
-) -> Iterator[dict[str, list[tuple[str, int]]]]:
-    """Cache offsets only, within one exact revision, ruleset, engine and configuration."""
+def rule_cache(s: Snapshot, settings: dict[str, object]) -> Iterator[OffsetCache]:
+    """Cache source-ordered offsets only, scoped to this snapshot and engine."""
     scope = [s.repository, s.commit, settings, sys.version_info[:3], RULE_VERSION]
     namespace = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
     with closing(connect()) as db, db:
         db.execute(
             "CREATE TABLE IF NOT EXISTS rule_cache (scope TEXT, file_key TEXT, offsets TEXT, PRIMARY KEY(scope,file_key))"
         )
-        saved: dict[str, list[tuple[str, int]]] = {}
+        saved: OffsetCache = {}
+        remaining = PER_SCAN
+        remaining_bytes = 4 << 20
         for key, raw in db.execute(
-            "SELECT file_key,offsets FROM rule_cache WHERE scope=? AND length(offsets)<65536 LIMIT 30000",
-            (namespace,),
+            """SELECT CAST(file_key AS BLOB), CAST(offsets AS BLOB)
+                 FROM rule_cache
+                WHERE scope=? AND length(CAST(file_key AS BLOB))=64
+                  AND length(CAST(offsets AS BLOB))<65536 LIMIT ?""",
+            (namespace, MAX_FILES),
         ):
+            remaining_bytes -= len(raw)
+            if remaining_bytes < 0:
+                break
             try:
+                key = key.decode("ascii")
                 pairs = json.loads(raw)
                 if (
                     isinstance(pairs, list)
-                    and len(pairs) < 128
+                    and len(pairs) <= min(PER_FILE, remaining)
                     and all(
                         isinstance(x, list)
                         and len(x) == 2
                         and isinstance(x[0], str)
-                        and isinstance(x[1], int)
+                        and len(x[0]) <= 64
+                        and type(x[1]) is int
+                        and 0 <= x[1] < MAX_FILE
                         for x in pairs
                     )
                 ):
                     saved[key] = [(x[0], x[1]) for x in pairs]
+                    remaining -= len(pairs)
             except (ValueError, RecursionError):
                 continue
-        known = set(saved)
+        known = saved.copy()
         yield saved
         db.executemany(
-            "INSERT OR IGNORE INTO rule_cache VALUES (?,?,?)",
-            ((namespace, k, json.dumps(saved[k])) for k in saved.keys() - known),
+            "INSERT OR REPLACE INTO rule_cache VALUES (?,?,?)",
+            (
+                (namespace, key, json.dumps(rows))
+                for key, rows in saved.items()
+                if known.get(key) != rows
+            ),
         )
 
 

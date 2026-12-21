@@ -1,0 +1,179 @@
+{
+  "engine": {
+    "image": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40",
+    "version": "1.189.0"
+  },
+  "policy_version": "2026.12.21.2",
+  "manifest_sha256": "459bc245b7b5d6092795eb0df7c7399221ac9d6eea76d1622987262a45ed5618",
+  "baseline_source_verified": true,
+  "fixtures": {
+    "cases.json": "5d6457e6484e6360882146ea69fabef60757fb4f2a333135943418c109100126",
+    "boundaries.json": "07e5a05bbd51717ff487eccdd4dc29932250ee4e277771aeec5535896dc4832d"
+  },
+  "samples": 92,
+  "results": {
+    "v0.2.11": {
+      "sha256": "880e1f59165fae050272f83204e03657cb3041948881798e542f788d5841d4e4",
+      "score": {
+        "scanned": 20,
+        "matches": 1,
+        "cases": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 9,
+          "FN": 8,
+          "unscanned_positive": 32,
+          "unscanned_negative": 32,
+          "errors": [
+            "FN cases_01_positive.py",
+            "FN cases_02_positive.py",
+            "FN cases_03_positive.py",
+            "FN cases_04_positive.py",
+            "FN cases_05_positive.py",
+            "FN cases_06_positive.py",
+            "FN cases_07_positive.py",
+            "FN cases_08_positive.py"
+          ]
+        },
+        "boundaries": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 1,
+          "FN": 1,
+          "unscanned_positive": 4,
+          "unscanned_negative": 4,
+          "errors": [
+            "FN boundaries_01_positive.py"
+          ]
+        },
+        "unexpected": []
+      },
+      "runs": [
+        {
+          "wall_seconds": 1.1266,
+          "core_seconds": 0.2042,
+          "max_memory_bytes": 89433088,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4937
+        },
+        {
+          "wall_seconds": 1.0946,
+          "core_seconds": 0.1917,
+          "max_memory_bytes": 88646656,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4948
+        },
+        {
+          "wall_seconds": 1.0582,
+          "core_seconds": 0.1854,
+          "max_memory_bytes": 91792384,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4955
+        },
+        {
+          "wall_seconds": 1.1613,
+          "core_seconds": 0.1968,
+          "max_memory_bytes": 89957376,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4950
+        },
+        {
+          "wall_seconds": 1.123,
+          "core_seconds": 0.1916,
+          "max_memory_bytes": 89695232,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4955
+        }
+      ],
+      "median": {
+        "wall_seconds": 1.123,
+        "core_seconds": 0.1917,
+        "max_memory_bytes": 89695232,
+        "scanned_bytes": 1551,
+        "active_rules": 1,
+        "stdout_bytes": 4950
+      }
+    },
+    "candidate": {
+      "sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+      "score": {
+        "scanned": 92,
+        "matches": 46,
+        "cases": {
+          "TP": 41,
+          "FP": 0,
+          "TN": 41,
+          "FN": 0,
+          "unscanned_positive": 0,
+          "unscanned_negative": 0,
+          "errors": []
+        },
+        "boundaries": {
+          "TP": 5,
+          "FP": 0,
+          "TN": 5,
+          "FN": 0,
+          "unscanned_positive": 0,
+          "unscanned_negative": 0,
+          "errors": []
+        },
+        "unexpected": []
+      },
+      "runs": [
+        {
+          "wall_seconds": 1.2286,
+          "core_seconds": 0.2769,
+          "max_memory_bytes": 107184128,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57418
+        },
+        {
+          "wall_seconds": 1.2348,
+          "core_seconds": 0.2674,
+          "max_memory_bytes": 104408832,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57457
+        },
+        {
+          "wall_seconds": 1.1987,
+          "core_seconds": 0.2676,
+          "max_memory_bytes": 107099776,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57462
+        },
+        {
+          "wall_seconds": 1.1851,
+          "core_seconds": 0.2624,
+          "max_memory_bytes": 106846400,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57430
+        },
+        {
+          "wall_seconds": 1.1952,
+          "core_seconds": 0.2611,
+          "max_memory_bytes": 106857408,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57442
+        }
+      ],
+      "median": {
+        "wall_seconds": 1.1987,
+        "core_seconds": 0.2674,
+        "max_memory_bytes": 106857408,
+        "scanned_bytes": 6852,
+        "active_rules": 29,
+        "stdout_bytes": 57442
+      }
+    }
+  }
+}

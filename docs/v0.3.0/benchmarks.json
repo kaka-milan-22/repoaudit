@@ -1,0 +1,880 @@
+{
+  "baseline_commit": "a9a5dbffd3fdff0d6deb81f5016232e2b6e7f495",
+  "rule_version": "e5d3ad8161029c84201896092ebf71cdbdbf6dcc72ea94e32a67ef15cab638a2",
+  "harness_sha256": "bb89e9b2194922fed217b74c7bc92577555ef71246019cf70aee09cb6dbe319d",
+  "legacy_semgrep_sha256": "880e1f59165fae050272f83204e03657cb3041948881798e542f788d5841d4e4",
+  "databases": {
+    "osv_databases": {
+      "crates.io": {
+        "generation": "1796845699453530",
+        "updated_at": "Wed, 09 Dec 2026 19:48:19 GMT",
+        "sha256": "73a9862e10886eacb272b0e444f24c1b335f58ecf9d6a691bd1a79bc5df739a5"
+      },
+      "npm": {
+        "generation": "1796863722511563",
+        "updated_at": "Thu, 10 Dec 2026 00:48:42 GMT",
+        "sha256": "e8d46800d3caed756100ae2fc30827b787984c04df684486b0ed8a0160355895"
+      },
+      "PyPI": {
+        "generation": "1796862825835701",
+        "updated_at": "Thu, 10 Dec 2026 00:33:45 GMT",
+        "sha256": "42795a230a2a8a054c8018ce2a0c5e2cb09032cf3d83add6c1e95a8c1f2cfad9"
+      },
+      "GitHub Actions": {
+        "generation": "1796261619430885",
+        "updated_at": "Thu, 03 Dec 2026 01:33:39 GMT",
+        "sha256": "cf3748f4ccdda7e4f9587c274b0d3bb5e8ef37e3e977ae710b0703094d0c8a86"
+      },
+      "Go": {
+        "generation": "1796854746479569",
+        "updated_at": "Wed, 09 Dec 2026 22:19:06 GMT",
+        "sha256": "669cc50a216e9eaeb75308b7e36a7be42d0f2f39c2d866ef953ba34a5ab679bd"
+      }
+    },
+    "trivy_database": {
+      "artifact": "ghcr.io/aquasecurity/trivy-db@sha256:a6d903fc4767c9032bae019c0486efd238f8c3eeec1a0cf9319e20048159c43a",
+      "updated_at": "2026-12-11T07:12:25.5619691Z",
+      "next_update": "2026-12-12T07:12:25.561968387Z"
+    }
+  },
+  "paired": {
+    "0.2.11": {
+      "engine": "0.2.11",
+      "commit": "43054ac38554f1ae90766ad51b78fa7ee55b98f3",
+      "metrics": {
+        "rules": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 2,
+          "FN": 4,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "F1": 0.5,
+          "fpr": 0.0,
+          "fnr": 0.6666666666666666
+        },
+        "semgrep": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 3,
+          "FN": 4,
+          "precision": 1.0,
+          "recall": 0.2,
+          "F1": 0.3333333333333333,
+          "fpr": 0.0,
+          "fnr": 0.8
+        },
+        "flow": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 2,
+          "FN": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "F1": 0.6666666666666666,
+          "fpr": 0.0,
+          "fnr": 0.5
+        },
+        "gitleaks": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 2,
+          "FN": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "F1": 0.5,
+          "fpr": 0.0,
+          "fnr": 0.6666666666666666
+        },
+        "dependencies": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "combined": {
+          "TP": 6,
+          "FP": 0,
+          "TN": 10,
+          "FN": 11,
+          "precision": 1.0,
+          "recall": 0.35294117647058826,
+          "F1": 0.5217391304347826,
+          "fpr": 0.0,
+          "fnr": 0.6470588235294118
+        },
+        "semgrep_shared": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 1,
+          "FN": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "F1": 0.5,
+          "fpr": 0.0,
+          "fnr": 0.6666666666666666
+        },
+        "combined_shared": {
+          "TP": 6,
+          "FP": 0,
+          "TN": 8,
+          "FN": 9,
+          "precision": 1.0,
+          "recall": 0.4,
+          "F1": 0.5714285714285714,
+          "fpr": 0.0,
+          "fnr": 0.6
+        },
+        "semgrep_added": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 2,
+          "FN": 2,
+          "precision": null,
+          "recall": 0.0,
+          "F1": 0.0,
+          "fpr": 0.0,
+          "fnr": 1.0
+        }
+      },
+      "cases": {
+        "rules": [
+          {
+            "label": "flags.py:1:1",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "flags.py:2:1",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "flags.py:3:1",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "flags.py:4:1",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "flags.py:4:15",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "options.go:2:16",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "options.go:3:16",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "options.go:4:16",
+            "expected": true,
+            "detected": false
+          }
+        ],
+        "semgrep": [
+          {
+            "label": "evaluate.py:1:dynamic-evaluation",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "evaluate.py:2:dynamic-evaluation",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": ".internal/calc.py:1:dynamic-evaluation",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "semgrep_worker.py:1:dynamic-evaluation",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "codec.py:2:unsafe-pickle-load",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "codec.py:3:unsafe-pickle-load",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "view.ts:1:inner-html-dynamic",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "view.ts:2:inner-html-dynamic",
+            "expected": false,
+            "detected": false
+          }
+        ],
+        "flow": [
+          {
+            "label": "flow.py:2-3",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "flow.py:4",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "log.go:3",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "log.go:4",
+            "expected": false,
+            "detected": false
+          }
+        ],
+        "gitleaks": [
+          {
+            "label": "sample.txt",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": ".inputs/sample.txt",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "gitleaks_notes.txt",
+            "expected": true,
+            "detected": false
+          },
+          {
+            "label": "control.txt",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "empty.txt",
+            "expected": false,
+            "detected": false
+          }
+        ],
+        "dependencies": [
+          {
+            "label": "requests@2.32.3 GHSA-9hjg-9r4m-mvj7",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "requests@2.32.4 GHSA-9hjg-9r4m-mvj7",
+            "expected": false,
+            "detected": false
+          }
+        ]
+      },
+      "wall_seconds": 3.431086832999881,
+      "rss_bytes": 50905088,
+      "coverage": {
+        "inventory": [
+          17,
+          17
+        ],
+        "static_rules": [
+          10,
+          17
+        ],
+        "language_parser": [
+          9,
+          9
+        ],
+        "sensitive_data_flow": [
+          3,
+          3
+        ]
+      },
+      "adapters": {
+        "semgrep": {
+          "outcome": "FINDINGS",
+          "seconds": 1.082
+        },
+        "gitleaks": {
+          "outcome": "FINDINGS",
+          "seconds": 0.154
+        },
+        "syft": {
+          "outcome": "PASS",
+          "seconds": 0.58
+        },
+        "trivy": {
+          "outcome": "FINDINGS",
+          "seconds": 0.145
+        },
+        "osv-scanner": {
+          "outcome": "FINDINGS",
+          "seconds": 1.189
+        },
+        "scorecard": {
+          "outcome": "FINDINGS",
+          "seconds": 0.134
+        }
+      },
+      "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+      "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+      "trivy_freshness": "UPDATE_OVERDUE",
+      "policy_sha256": null,
+      "ai_requests": 0
+    },
+    "0.3.0": {
+      "engine": "0.3.0",
+      "commit": "43054ac38554f1ae90766ad51b78fa7ee55b98f3",
+      "metrics": {
+        "rules": {
+          "TP": 6,
+          "FP": 0,
+          "TN": 2,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "semgrep": {
+          "TP": 5,
+          "FP": 0,
+          "TN": 3,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "flow": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 2,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "gitleaks": {
+          "TP": 3,
+          "FP": 0,
+          "TN": 2,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "dependencies": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "combined": {
+          "TP": 17,
+          "FP": 0,
+          "TN": 10,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "semgrep_shared": {
+          "TP": 3,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "combined_shared": {
+          "TP": 15,
+          "FP": 0,
+          "TN": 8,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        },
+        "semgrep_added": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 2,
+          "FN": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "F1": 1.0,
+          "fpr": 0.0,
+          "fnr": 0.0
+        }
+      },
+      "cases": {
+        "rules": [
+          {
+            "label": "flags.py:1:1",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "flags.py:2:1",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "flags.py:3:1",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "flags.py:4:1",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "flags.py:4:15",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "options.go:2:16",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "options.go:3:16",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "options.go:4:16",
+            "expected": true,
+            "detected": true
+          }
+        ],
+        "semgrep": [
+          {
+            "label": "evaluate.py:1:dynamic-evaluation",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "evaluate.py:2:dynamic-evaluation",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": ".internal/calc.py:1:dynamic-evaluation",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "semgrep_worker.py:1:dynamic-evaluation",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "codec.py:2:unsafe-pickle-load",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "codec.py:3:unsafe-pickle-load",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "view.ts:1:inner-html-dynamic",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "view.ts:2:inner-html-dynamic",
+            "expected": false,
+            "detected": false
+          }
+        ],
+        "flow": [
+          {
+            "label": "flow.py:2-3",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "flow.py:4",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "log.go:3",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "log.go:4",
+            "expected": false,
+            "detected": false
+          }
+        ],
+        "gitleaks": [
+          {
+            "label": "sample.txt",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": ".inputs/sample.txt",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "gitleaks_notes.txt",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "control.txt",
+            "expected": false,
+            "detected": false
+          },
+          {
+            "label": "empty.txt",
+            "expected": false,
+            "detected": false
+          }
+        ],
+        "dependencies": [
+          {
+            "label": "requests@2.32.3 GHSA-9hjg-9r4m-mvj7",
+            "expected": true,
+            "detected": true
+          },
+          {
+            "label": "requests@2.32.4 GHSA-9hjg-9r4m-mvj7",
+            "expected": false,
+            "detected": false
+          }
+        ]
+      },
+      "wall_seconds": 3.488439582999945,
+      "rss_bytes": 50102272,
+      "coverage": {
+        "inventory": [
+          17,
+          17
+        ],
+        "static_rules": [
+          10,
+          17
+        ],
+        "language_parser": [
+          9,
+          9
+        ],
+        "sensitive_data_flow": [
+          3,
+          3
+        ]
+      },
+      "adapters": {
+        "semgrep": {
+          "outcome": "FINDINGS",
+          "seconds": 1.208
+        },
+        "gitleaks": {
+          "outcome": "FINDINGS",
+          "seconds": 0.123
+        },
+        "syft": {
+          "outcome": "PASS",
+          "seconds": 0.559
+        },
+        "trivy": {
+          "outcome": "FINDINGS",
+          "seconds": 0.151
+        },
+        "osv-scanner": {
+          "outcome": "FINDINGS",
+          "seconds": 1.197
+        },
+        "scorecard": {
+          "outcome": "FINDINGS",
+          "seconds": 0.128
+        }
+      },
+      "catalog_sha256": "febf4adbb49f9fa6ffabc7e0439653168467d2c085bc8c3208ae5f4a103690bb",
+      "database_metadata_sha256": "28231f441f1f3e6f83f90a18bb0c1236aa8f9d9c4bf9936af2038b1e0f12e59b",
+      "trivy_freshness": "UPDATE_OVERDUE",
+      "policy_sha256": "186d85e2efeac6246c810d803ae5749674d765c2259de7e6d7344aeb0f755364",
+      "ai_requests": 0
+    }
+  },
+  "sets": {
+    "development": {
+      "0.2.11": {
+        "cases": 75,
+        "corpus_sha256": "2e6d5445fd42fa13f4dd5bd9f042d8f3fc02be01b86995c8798ca22afe273f82",
+        "TP": 30,
+        "FP": 0,
+        "TN": 45,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.029297083000074053,
+        "process_peak_rss_bytes": 44761088,
+        "F1": 1.0,
+        "unscored": 0
+      },
+      "0.3.0": {
+        "cases": 75,
+        "corpus_sha256": "2e6d5445fd42fa13f4dd5bd9f042d8f3fc02be01b86995c8798ca22afe273f82",
+        "TP": 30,
+        "FP": 0,
+        "TN": 45,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.027279417000045214,
+        "process_peak_rss_bytes": 45252608,
+        "F1": 1.0,
+        "unscored": 0
+      }
+    },
+    "independent": {
+      "0.2.11": {
+        "cases": 12,
+        "corpus_sha256": "dbb9e1f537f3e56870b79134d94f77f3576f732de9768e150a16d0c552b8a71a",
+        "TP": 7,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.007974625000088054,
+        "process_peak_rss_bytes": 44466176,
+        "F1": 1.0,
+        "unscored": 1
+      },
+      "0.3.0": {
+        "cases": 12,
+        "corpus_sha256": "dbb9e1f537f3e56870b79134d94f77f3576f732de9768e150a16d0c552b8a71a",
+        "TP": 7,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.008700207999936538,
+        "process_peak_rss_bytes": 45121536,
+        "F1": 1.0,
+        "unscored": 1
+      }
+    },
+    "credentials": {
+      "0.2.11": {
+        "cases": 13,
+        "corpus_sha256": "09a2a4de2f06b579b3391771164f70c9bb6ab4887e4b7f2484c8ae8e257cc103",
+        "TP": 9,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.006114625000009255,
+        "process_peak_rss_bytes": 43548672,
+        "F1": 1.0,
+        "unscored": 0
+      },
+      "0.3.0": {
+        "cases": 13,
+        "corpus_sha256": "09a2a4de2f06b579b3391771164f70c9bb6ab4887e4b7f2484c8ae8e257cc103",
+        "TP": 9,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.006525375000137501,
+        "process_peak_rss_bytes": 43958272,
+        "F1": 1.0,
+        "unscored": 0
+      }
+    },
+    "ir-v030": {
+      "0.2.11": {
+        "cases": 35,
+        "corpus_sha256": "7c3a7f045ec7698be12c89cfd5eba086f2ecf8255c5969e0e88ac776ca0a047d",
+        "TP": 1,
+        "FP": 0,
+        "TN": 18,
+        "FN": 15,
+        "precision": 1.0,
+        "recall": 0.0625,
+        "duration_seconds": 0.012872332999904756,
+        "process_peak_rss_bytes": 44384256,
+        "F1": 0.11764705882352941,
+        "unscored": 1
+      },
+      "0.3.0": {
+        "cases": 35,
+        "corpus_sha256": "7c3a7f045ec7698be12c89cfd5eba086f2ecf8255c5969e0e88ac776ca0a047d",
+        "TP": 16,
+        "FP": 0,
+        "TN": 18,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "duration_seconds": 0.015329000000065207,
+        "process_peak_rss_bytes": 44417024,
+        "F1": 1.0,
+        "unscored": 1
+      }
+    },
+    "boundaries": {
+      "0.2.11": {
+        "TP": 10,
+        "FP": 0,
+        "TN": 12,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "F1": 1.0,
+        "missed_labels": []
+      },
+      "0.3.0": {
+        "TP": 10,
+        "FP": 0,
+        "TN": 12,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "F1": 1.0,
+        "missed_labels": []
+      }
+    },
+    "browser": {
+      "0.2.11": {
+        "TP": 12,
+        "FP": 0,
+        "TN": 16,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "F1": 1.0,
+        "missed_labels": []
+      },
+      "0.3.0": {
+        "TP": 12,
+        "FP": 0,
+        "TN": 16,
+        "FN": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "F1": 1.0,
+        "missed_labels": []
+      }
+    },
+    "upstream-heldout": {
+      "0.2.11": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 4,
+        "FN": 8,
+        "precision": null,
+        "recall": 0.0,
+        "F1": 0.0,
+        "missed_labels": [
+          "insecure-document-method.js:5",
+          "insecure-document-method.js:10",
+          "insecure-document-method.js:16",
+          "insecure-innerhtml.js:5",
+          "insecure-innerhtml.js:10",
+          "insecure-innerhtml.js:16",
+          "mktemp.py:4",
+          "mktemp.py:6"
+        ]
+      },
+      "0.3.0": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 4,
+        "FN": 8,
+        "precision": null,
+        "recall": 0.0,
+        "F1": 0.0,
+        "missed_labels": [
+          "insecure-document-method.js:5",
+          "insecure-document-method.js:10",
+          "insecure-document-method.js:16",
+          "insecure-innerhtml.js:5",
+          "insecure-innerhtml.js:10",
+          "insecure-innerhtml.js:16",
+          "mktemp.py:4",
+          "mktemp.py:6"
+        ]
+      }
+    },
+    "upstream-independent": {
+      "0.2.11": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 10,
+        "FN": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "F1": 0.6666666666666666,
+        "missed_labels": [
+          "react-dangerouslysetinnerhtml.tsx:11"
+        ]
+      },
+      "0.3.0": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 10,
+        "FN": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "F1": 0.6666666666666666,
+        "missed_labels": [
+          "react-dangerouslysetinnerhtml.tsx:11"
+        ]
+      }
+    }
+  }
+}

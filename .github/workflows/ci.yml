@@ -35,7 +35,11 @@ jobs:
         if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           test "$(uname -m)" = x86_64
-          REPOAUDIT_INTEGRATION_STATE="$HOME/.repoaudit" uv run --frozen pytest -q tests/integration/test_official_scanners.py
+          REPOAUDIT_INTEGRATION_STATE="$HOME/.repoaudit" uv run --frozen pytest -q \
+            tests/integration/test_official_scanners.py \
+            tests/unit/test_projection_v030.py::test_offline_projection_with_catalog \
+            tests/unit/test_semgrep_policy.py::test_catalog_adapter_development_cases \
+            tests/unit/test_pipeline_v030.py::test_independent_semgrep_variants
           uv run --frozen repoaudit doctor --official-scanners
           uv run --frozen repoaudit scan ./tests/fixtures/suspicious --no-ai --offline --official-scanners --format html --output "$RUNNER_TEMP/suspicious.html"
           uv run --frozen repoaudit scan ./tests/fixtures/benign --offline --official-scanners --format json --output "$RUNNER_TEMP/benign.json"

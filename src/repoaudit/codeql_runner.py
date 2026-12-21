@@ -15,7 +15,7 @@ from typing import BinaryIO
 
 import yaml
 
-from .acquisition import Snapshot, external_tool, safe_path
+from .acquisition import Snapshot, excluded, external_tool, safe_path
 from .codeql_sarif import import_codeql
 from .models import Check, Report
 
@@ -143,7 +143,18 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
     )
     report.checks.append(check)
     stages: dict[str, int | None] = {}
+    eligible: list[str] = []
+    omitted: dict[str, str] = {}
+    projection: dict[str, object] = {
+        "eligible": eligible,
+        "excluded": omitted,
+        "not_applicable": "Other inventory paths are outside JS/TS scope.",
+        "delivery": "NOT_SENT",
+        "internal_coverage": "UNKNOWN",
+        "limitation": "The native extractor does not return a complete per-file analysis receipt.",
+    }
     report.metadata["codeql_execution"] = {
+        "source_projection": projection,
         "stage_exit_codes": stages,
         "query_pack": PACK,
         "pack_version": PACK_VERSION,
@@ -154,20 +165,24 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
     start = monotonic()
     stage = "CLI"
     try:
-        eligible = [
-            name
-            for name in snapshot.files
-            if safe_path(name)
-            and Path(name).suffix.lower() in EXTENSIONS
-            and not {"node_modules", "bower_components"}.intersection(
-                p.casefold() for p in Path(name).parts[:-1]
-            )
-        ]
+        for name in sorted(snapshot.files):
+            path = Path(name)
+            if path.suffix.lower() not in EXTENSIONS:
+                continue
+            if not safe_path(name) or excluded(path.parts):
+                omitted[name] = "private or unsafe path"
+            elif {"node_modules", "bower_components"}.intersection(
+                p.casefold() for p in path.parts[:-1]
+            ):
+                omitted[name] = "dependency directory outside JS/TS source projection"
+            else:
+                eligible.append(name)
         if not eligible:
             check.status = "SKIPPED"
             check.execution_status = (
                 "SOURCE_OMITTED"
-                if any(
+                if omitted
+                or any(
                     Path(name).suffix.lower() in EXTENSIONS for name in snapshot.skipped
                 )
                 else "NO_ELIGIBLE_SOURCE"
@@ -247,6 +262,7 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                     node_options["node_dir"] = node_dir
             db = str(root / "db")
             sarif = root / "results.sarif"
+            projection["delivery"] = "UNKNOWN"
             check.exit_code = command(
                 [
                     str(binary),
@@ -273,6 +289,7 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
                     else "DATABASE_CREATE_FAILED"
                 )
                 return
+            projection["delivery"] = "CONFIRMED"
             stage = "ANALYSIS"
             if os.path.lexists(sarif):
                 check.failure_kind = "STALE_RESULT"
@@ -332,3 +349,6 @@ def run_codeql(snapshot: Snapshot, report: Report, timeout: int) -> None:
             check.execution_status = stage
 
         check.duration_seconds = round(monotonic() - start, 3)
+        projection["status"] = (
+            "UNKNOWN" if check.status in {"PASS", "FINDINGS"} else check.outcome
+        )

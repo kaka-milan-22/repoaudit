@@ -19,6 +19,7 @@ def run(split: str = "development") -> dict[str, object]:
             "development": "corpus.json",
             "independent": "holdout.json",
             "credentials": "credential-holdout.json",
+            "ir-v030": "ir-v030.json",
         }[split]
     ).read_bytes()
     results = []

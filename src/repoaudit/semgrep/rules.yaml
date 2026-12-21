@@ -1,0 +1,567 @@
+# RepoAudit Semgrep policy. See manifest.json and LICENSE.* for sources and terms.
+# Changed by RepoAudit: reserialized matching clauses, local messages, no upstream metadata.
+rules:
+# repoaudit/src/repoaudit/scanners.py (MIT)
+- id: dynamic-evaluation
+  languages:
+  - python
+  message: Dynamic evaluation
+  severity: WARNING
+  pattern: eval(...)
+# secgate/rules/py/security/subprocess-shell-true.yaml (MIT)
+- id: stelnyx.py.security.subprocess-shell-true
+  languages:
+  - python
+  severity: ERROR
+  message: Command Injection review
+  patterns:
+  - pattern-either:
+    - pattern: subprocess.run($CMD, shell=True)
+    - pattern: subprocess.Popen($CMD, shell=True)
+    - pattern: subprocess.call($CMD, shell=True)
+    - pattern: subprocess.check_output($CMD, shell=True)
+  - pattern-not: subprocess.run("...", shell=True)
+  - pattern-not: subprocess.Popen("...", shell=True)
+  - pattern-not: subprocess.call("...", shell=True)
+  - pattern-not: subprocess.check_output("...", shell=True)
+# secgate/rules/py/security/os-system-dynamic.yaml (MIT)
+- id: stelnyx.py.security.os-system-dynamic
+  languages:
+  - python
+  severity: ERROR
+  message: Command Injection review
+  patterns:
+  - pattern-either:
+    - pattern: os.system($CMD + $X)
+    - pattern: os.system(f"...{$X}...")
+    - pattern: os.popen($CMD + $X)
+    - pattern: os.popen(f"...{$X}...")
+# secgate/rules/py/security/unsafe-pickle-load.yaml (MIT)
+- id: stelnyx.py.security.unsafe-pickle-load
+  languages:
+  - python
+  severity: ERROR
+  message: Unsafe Deserialization review
+  patterns:
+  - pattern-either:
+    - pattern: pickle.loads($DATA)
+    - pattern: pickle.load($DATA)
+    - pattern: _pickle.loads($DATA)
+# secgate/rules/py/security/unsafe-yaml-load.yaml (MIT)
+- id: stelnyx.py.security.unsafe-yaml-load
+  languages:
+  - python
+  severity: ERROR
+  message: Unsafe Deserialization review
+  patterns:
+  - pattern-either:
+    - pattern: yaml.load($DATA)
+    - pattern: yaml.load($DATA, Loader=yaml.Loader)
+    - pattern: yaml.load($DATA, Loader=yaml.FullLoader)
+    - pattern: yaml.load($DATA, Loader=yaml.UnsafeLoader)
+# secgate/rules/py/security/sql-string-build.yaml (MIT)
+# RepoAudit local adaptation. See manifest.json.
+- id: stelnyx.py.security.sql-string-build
+  languages: [python]
+  severity: ERROR
+  message: SQL Injection review
+  mode: taint
+  pattern-sources:
+    - patterns:
+        - pattern-inside: |
+            def $F(..., $ARG, ...):
+                ...
+        - focus-metavariable: $ARG
+    - pattern-either:
+        - pattern: input(...)
+        - pattern: request.$ATTR
+        - pattern: os.getenv(...)
+        - pattern: os.environ[...]
+  pattern-sanitizers:
+    - pattern: '"..." if $FLAG else "..."'
+      exact: true
+  pattern-sinks:
+    - patterns:
+        - pattern-either:
+            - pattern: $DB.execute($SQL, ...)
+            - pattern: $DB.executemany($SQL, ...)
+        - focus-metavariable: $SQL
+# secgate/rules/py/security/path-traversal-request.yaml (MIT)
+- id: stelnyx.py.security.path-traversal-request
+  languages:
+  - python
+  severity: ERROR
+  message: Path Traversal review
+  patterns:
+  - pattern-either:
+    - pattern: os.path.join($BASE, request.$SRC.get(...))
+    - pattern: os.path.join($BASE, request.$SRC[...])
+    - pattern: Path($BASE) / request.$SRC.get(...)
+    - pattern: Path($BASE) / request.$SRC[...]
+# secgate/rules/py/security/tls-verification-off.yaml (MIT)
+- id: stelnyx.py.security.tls-verification-off
+  languages:
+  - python
+  severity: ERROR
+  message: TLS Verification review
+  patterns:
+  - pattern-either:
+    - pattern: requests.get($URL, ..., verify=False, ...)
+    - pattern: requests.post($URL, ..., verify=False, ...)
+    - pattern: requests.request($METHOD, $URL, ..., verify=False, ...)
+    - pattern: httpx.get($URL, ..., verify=False, ...)
+# secgate/rules/py/security/weak-password-hash.yaml (MIT)
+- id: stelnyx.py.security.weak-password-hash
+  languages:
+  - python
+  severity: ERROR
+  message: Weak Password Hash review
+  patterns:
+  - pattern-either:
+    - pattern: hashlib.md5($PW)
+    - pattern: hashlib.sha1($PW)
+  - metavariable-regex:
+      metavariable: $PW
+      regex: (?i).*password.*
+# secgate/rules/js/security/exec-concat.yaml (MIT)
+- id: stelnyx.js.security.exec-concat
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Command Injection review
+  patterns:
+  - pattern-either:
+    - pattern: exec($CMD + $X)
+    - pattern: execSync($CMD + $X)
+    - pattern: exec(`...${$X}...`)
+    - pattern: execSync(`...${$X}...`)
+# secgate/rules/js/security/spawn-shell-option.yaml (MIT)
+- id: stelnyx.js.security.spawn-shell-option
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Command Injection review
+  patterns:
+  - pattern-either:
+    - pattern: 'spawn($CMD, {shell: true})'
+    - pattern: 'spawn($CMD, $ARGS, {shell: true})'
+    - pattern: 'execFile($CMD, $ARGS, {shell: true})'
+# secgate/rules/js/security/eval-dynamic-input.yaml (MIT)
+- id: stelnyx.js.security.eval-dynamic-input
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Dynamic Evaluation review
+  patterns:
+  - pattern-either:
+    - pattern: eval($X)
+    - pattern: new Function($X)
+  - pattern-not: eval("...")
+  - pattern-not: new Function("...")
+# secgate/rules/js/security/inner-html-dynamic.yaml (MIT)
+- id: stelnyx.js.security.inner-html-dynamic
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: XSS review
+  patterns:
+  - pattern: $EL.innerHTML = $X
+  - pattern-not: $EL.innerHTML = "..."
+# secgate/rules/js/security/sql-string-build.yaml (MIT)
+- id: stelnyx.js.security.sql-string-build
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: SQL Injection review
+  patterns:
+  - pattern-either:
+    - pattern: $DB.query($SQL + $X)
+    - pattern: $DB.execute($SQL + $X)
+    - pattern: $DB.query(`...${$X}...`)
+    - pattern: $DB.execute(`...${$X}...`)
+# secgate/rules/js/security/ssrf-fetch-request.yaml (MIT)
+# RepoAudit local adaptation. See manifest.json.
+- id: stelnyx.js.security.ssrf-fetch-request
+  languages: [javascript, typescript]
+  severity: ERROR
+  message: SSRF review
+  mode: taint
+  pattern-sources:
+    - patterns:
+        - pattern-either:
+            - pattern-inside: function $F(..., $ARG, ...) { ... }
+            - pattern-inside: function (..., $ARG, ...) { ... }
+            - pattern-inside: (..., $ARG, ...) => ...
+        - focus-metavariable: $ARG
+      label: PARAM
+    - patterns:
+        - pattern: $OBJ.$FIELD
+        - metavariable-regex:
+            metavariable: $FIELD
+            regex: '^(?:query|params|body|headers|cookies|url|originalUrl|nextUrl|searchParams|rawHeaders|path|hostname|host|protocol)$'
+      requires: PARAM
+      label: REQUEST
+  pattern-sanitizers:
+    - patterns:
+        - pattern: '"$BASE" + $PATH'
+        - metavariable-regex:
+            metavariable: $BASE
+            regex: '^https?://[^/?#]+/'
+      exact: true
+  pattern-sinks:
+    - patterns:
+        - pattern-either:
+            - pattern: fetch($URL, ...)
+            - pattern: axios.get($URL, ...)
+            - patterns:
+                - pattern: axios($URL, ...)
+                - pattern-not: axios({...}, ...)
+            - pattern: 'axios({..., url: $URL, ...})'
+        - focus-metavariable: $URL
+      requires: REQUEST
+# secgate/rules/js/security/path-traversal-request.yaml (MIT)
+- id: stelnyx.js.security.path-traversal-request
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Path Traversal review
+  patterns:
+  - pattern-either:
+    - pattern: path.join($BASE, req.$SRC.$KEY)
+    - pattern: path.resolve($BASE, req.$SRC.$KEY)
+    - pattern: path.join($BASE, req.$SRC["..."])
+    - pattern: path.resolve($BASE, req.$SRC["..."])
+# secgate/rules/js/security/tls-verification-off.yaml (MIT)
+- id: stelnyx.js.security.tls-verification-off
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: TLS Verification review
+  patterns:
+  - pattern: '({rejectUnauthorized: false})'
+# secgate/rules/js/security/weak-password-hash.yaml (MIT)
+- id: stelnyx.js.security.weak-password-hash
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Weak Password Hash review
+  patterns:
+  - pattern-either:
+    - pattern: createHash("md5").update($PW)
+    - pattern: createHash("sha1").update($PW)
+  - metavariable-regex:
+      metavariable: $PW
+      regex: (?i).*password.*
+# secgate/rules/js/security/jwt-decode-as-auth.yaml (MIT)
+# RepoAudit local adaptation. See manifest.json.
+- id: stelnyx.js.security.jwt-decode-as-auth
+  languages: [javascript, typescript]
+  severity: ERROR
+  message: JWT Verification review
+  options:
+    taint_assume_safe_functions: true
+  mode: taint
+  pattern-sources:
+    - pattern: jwt.decode(...)
+      exact: true
+  pattern-sinks:
+    - patterns:
+        - pattern-either:
+            - pattern: $CLAIMS.$FIELD
+            - pattern: $CLAIMS[$FIELD]
+        - focus-metavariable: $CLAIMS
+# secgate/rules/js/security/cors-wildcard-credentials.yaml (MIT)
+- id: stelnyx.js.security.cors-wildcard-credentials
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: CORS review
+  patterns:
+  - pattern-either:
+    - pattern: 'cors({origin: "*", credentials: true})'
+    - pattern: 'cors({origin: true, credentials: true})'
+    - pattern: 'cors({credentials: true, origin: "*"})'
+    - pattern: 'cors({credentials: true, origin: true})'
+# secgate/rules/js/security/next-public-secret.yaml (MIT)
+- id: stelnyx.js.security.next-public-secret
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Public Environment Variable review
+  patterns:
+  - pattern: process.env.$NAME
+  - metavariable-regex:
+      metavariable: $NAME
+      regex: (?i)^NEXT_PUBLIC_.*(secret|token|key|password).*$
+# gitlab/go/subproc/rule-subproc.yml (Apache-2.0)
+# License: Apache 2.0 (c) gosec
+# source (modified): https://github.com/securego/gosec/blob/master/rules/subproc.go
+# hash: d3309fb
+- id: go_subproc_rule-subproc
+  languages:
+  - go
+  patterns:
+  - pattern-either:
+    - patterns:
+      - pattern: exec.CommandContext($CTX, $EXE, ...)
+      - pattern-not: exec.CommandContext($CTX, "...", ...)
+    - patterns:
+      - pattern: exec.Command($EXE, ...)
+      - pattern-not: exec.Command("...", ...)
+    - patterns:
+      - pattern: syscall.ForkExec($EXE, ...)
+      - pattern-not: syscall.ForkExec("...", ...)
+    - patterns:
+      - pattern: syscall.StartProcess($EXE, ...)
+      - pattern-not: syscall.StartProcess("...", ...)
+  message: Executable Selection review
+  severity: WARNING
+# gitlab/go/sql/rule-concat-sqli.yml (Apache-2.0)
+# License: Apache 2.0 (c) gosec
+# source (original): https://github.com/securego/gosec/blob/master/rules/sql.go
+# hash: c6e10af
+- id: go_sql_rule-concat-sqli
+  languages:
+  - go
+  mode: taint
+  pattern-sources:
+  - patterns:
+    - pattern: fmt.Sprintf(...)
+    - pattern-not: 'fmt.Sprintf("...", "...")
+
+        '
+  - patterns:
+    - pattern: '"..." + $X
+
+        '
+    - pattern-not: '"..." + "..."
+
+        '
+  - pattern: '($SB : strings.Builder).String()
+
+      '
+  pattern-sinks:
+  - patterns:
+    - pattern: $DB.$METHOD(...)
+    - metavariable-regex:
+        metavariable: $METHOD
+        regex: ^(Exec(Context)?|Query(Context)?|QueryRow(Context)?)$
+  message: SQL Injection review
+  severity: WARNING
+# gitlab/go/injection/rule-ssrf.yml (Apache-2.0)
+# License: Apache 2.0 (c) gosec
+# source (original): https://github.com/securego/gosec/blob/master/rules/directory-traversal.go
+- id: go_injection_rule-ssrf
+  languages:
+  - go
+  mode: taint
+  pattern-sources:
+  - patterns:
+    - pattern-not-inside: 'import "testing"
+
+        ...
+
+        '
+    - pattern-either:
+      - pattern: os.Stdin
+      - pattern: os.Getenv(...)
+      - pattern: '($REQ: *http.Request).$ANY
+
+          '
+      - pattern: '($REQ: http.Request).$ANY
+
+          '
+      - patterns:
+        - pattern: '($REQ : *http.Request)'
+        - pattern-inside: "func $FUNC( $W http.ResponseWriter, $R *http.Request, ...) {\n  ...\n}\n"
+  pattern-sinks:
+  - pattern: http.Head(...)
+  - pattern: http.Get(...)
+  - pattern: http.Post(...)
+  - pattern: http.PostForm(...)
+  - pattern: http.NewRequest($METHOD,...)
+  - pattern: http.DefaultClient.Head(...)
+  - pattern: http.DefaultClient.Get(...)
+  - pattern: http.DefaultClient.Post(...)
+  - pattern: http.DefaultClient.PostForm(...)
+  - pattern: http.NewRequestWithContext($CONTEXT, $METHOD, ...)
+  - pattern: ftp.Dial(...)
+  - pattern: ldap.DialURL(...)
+  - pattern: smtp.Dial(...)
+  - pattern: retryablehttp.NewRequest($METHOD, ..., $BODY)
+  - patterns:
+    - pattern-inside: '$C := retryablehttp.NewClient()
+
+        ...
+
+        '
+    - pattern-either:
+      - pattern: $C.Get(...)
+      - pattern: $C.Post(..., $BODYTYPE, $BODY)
+      - pattern: $C.PostForm(..., $VALS)
+      - pattern: $C.Head(...)
+  pattern-propagators:
+  - pattern: $R := $D.NewDecoder($P)
+    from: $P
+    to: $R
+  - pattern: $S.Decode(&$P)
+    from: $S
+    to: $P
+  - pattern: $S.Decode($P)
+    from: $S
+    to: $P
+  - pattern: $S.Unmarshal($B, &$P)
+    from: $B
+    to: $P
+  - pattern: $S.Unmarshal($B, $P)
+    from: $B
+    to: $P
+  message: SSRF review
+  severity: WARNING
+# gitlab/go/filesystem/rule-ziparchive.yml (Apache-2.0)
+# License: Apache 2.0 (c) gosec
+# source (original): https://github.com/securego/gosec/blob/master/rules/archive.go
+- id: go_filesystem_rule-ziparchive
+  languages:
+  - go
+  mode: taint
+  pattern-sources:
+  - pattern: zip.OpenReader(...)
+  - pattern: tar.OpenReader(...)
+  pattern-sanitizers:
+  - patterns:
+    - pattern-either:
+      - pattern: '$CLEAN := $PKG.Clean(...)
+
+          ...
+
+          if !strings.HasPrefix($CLEAN, "...") {...}
+
+          '
+      - pattern: '$CLEAN := $PKG.Clean(...)
+
+          ...
+
+          if strings.HasPrefix($CLEAN, "...") {...}
+
+          '
+      - pattern: '$CLEAN := $PKG.Clean(...)
+
+          ...
+
+          if strings.HasPrefix($CLEAN, "...") == false {...}
+
+          '
+    - metavariable-regex:
+        metavariable: $PKG
+        regex: ^((file)?path)$
+  pattern-sinks:
+  - pattern: filepath.Join(...)
+  message: Archive Traversal review
+  severity: WARNING
+# gitlab/go/crypto/rule-insecure-ignore-host-key.yml (Apache-2.0)
+# License: Apache 2.0 (c) gosec
+# source (original): https://github.com/securego/gosec/blob/master/rules/ssh.go
+# hash: 2a4064d
+- id: go_crypto_rule-insecure-ignore-host-key
+  languages:
+  - go
+  patterns:
+  - pattern: ssh.InsecureIgnoreHostKey(...)
+  message: SSH Verification review
+  severity: WARNING
+# gitlab/go/crypto/rule-tlsversion.yml (MIT)
+# License: License: MIT (c) GitLab Inc.
+- id: go_crypto_rule-tlsversion
+  languages:
+  - go
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - patterns:
+        - pattern-inside: 'tls.Config{...}
+
+            '
+        - pattern: 'MinVersion: $VAL
+
+            '
+      - patterns:
+        - pattern-inside: '$VAR = uint16($VAL)
+
+            ...
+
+            '
+        - pattern-inside: 'tls.Config{...}
+
+            '
+        - pattern: 'MinVersion: $VAR
+
+            '
+    - metavariable-pattern:
+        metavariable: $VAL
+        pattern-either:
+        - pattern: tls.VersionTLS11
+        - pattern: tls.VersionTLS10
+  - patterns:
+    - pattern-inside: 'tls.Config{...}
+
+        '
+    - pattern: 'MaxVersion: $ANYVAL
+
+        '
+    - pattern-not-inside: 'tls.Config{..., MinVersion: ..., ...}
+
+        '
+  message: TLS Version review
+  severity: WARNING
+# apiiro/dynamic_execution/rust/rust_dynamic-execution_system.yml (MIT)
+# Renamed from ruby-dynamic-execution-system.
+# RepoAudit local adaptation. See manifest.json.
+- id: rust-dynamic-execution-system
+  languages: [rust]
+  severity: ERROR
+  message: Cargo Execution review
+  mode: taint
+  pattern-sources:
+    - pattern-either:
+        - pattern: std::process::Command::new("cargo")
+        - pattern: tokio::process::Command::new("cargo")
+      exact: true
+  pattern-sinks:
+    - patterns:
+        - pattern-either:
+            - pattern: $CMD.arg("run")
+            - pattern: $CMD.args(["run", ...])
+            - pattern: $CMD.args(&["run", ...])
+            - pattern: $CMD.args(vec!["run", ...])
+        - focus-metavariable: $CMD
+# apiiro/obfuscation/rust/rust_obfuscation_declarations.yml (MIT)
+- id: rust-obfuscation-declarations
+  patterns:
+  - pattern-either:
+    - pattern: fn $VAR(...) { ... }
+    - pattern: struct $VAR { ... }
+    - pattern: trait $VAR {}
+    - pattern: 'const $VAR: $I = ...
+
+        '
+    - pattern: 'static $VAR: $I = ...
+
+        '
+  - metavariable-pattern:
+      metavariable: $VAR
+      pattern-regex: ^\d|(.)\1{3,}|.{128,}|^_0x|([^a-zA-Z0-9_])
+  message: Obfuscated Identifier review
+  severity: ERROR
+  languages:
+  - rust

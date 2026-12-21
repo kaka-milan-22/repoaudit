@@ -17,14 +17,14 @@ Audit containers use `--pull=never`, a read-only root, a read-only source projec
 
 | Scanner | Official registry repository | Scope of real test |
 | --- | --- | --- |
-| Semgrep 1.189.0 | docker.io/semgrep/semgrep | Bundled Python eval rule and validated line |
+| Semgrep 1.189.0 | docker.io/semgrep/semgrep | [Pinned five-language policy](v0.3.0/semgrep.md), line and column receipts |
 | Gitleaks 8.30.1 | ghcr.io/gitleaks/gitleaks | Synthetic marker, redacted JSON |
 | Syft 1.57.2 | docker.io/anchore/syft | Identified pinned package and version |
 | Trivy 0.77.0 | ghcr.io/aquasecurity/trivy | Manifest matches against offline DB |
 | OSV-Scanner 2.7.1 | ghcr.io/google/osv-scanner | Offline ecosystem archive lookup |
 | Scorecard 5.7.0 | ghcr.io/ossf/scorecard | Local Pinned-Dependencies check |
 
-The real regression uses a fixture with a Python manifest, an inert eval example and a workflow reference. It checks output contracts and cited locations. The default unit suite uses mocks for failure modes. Digest, platform, DB timestamps and actual Navop results are available in [scanner results](v0.2/scanner-results.json). Semgrep PASS applies to its configured rule only. Gitleaks can flag formatting strings or examples. Dependency observations establish a match against the reported package/version. Production reachability requires separate evidence.
+The real regression uses a fixture with a Python manifest, an inert eval example and a workflow reference. It checks output contracts and cited locations. The default unit suite uses mocks for failure modes. Digest, platform, DB timestamps and actual Navop results are available in [scanner results](v0.2/scanner-results.json). Semgrep PASS applies to the configured policy and reported scope. A partial parse preserves valid findings and reports incomplete execution. Gitleaks can flag formatting strings or examples. Dependency observations establish a match against the reported package/version. Production reachability requires separate evidence.
 
 ## Local CodeQL for JavaScript and TypeScript
 
@@ -66,3 +66,7 @@ Compare `repoaudit doctor` with `repoaudit doctor --official-scanners`. The firs
 | EXECUTION_FAILED | Check daemon socket access, private state and inspection errors |
 
 The scan keeps legacy NOT_AVAILABLE and SKIPPED statuses with activation detail in `execution_status`. Once attempted, inspect `failure_reason`, `suggested_remediation` and `metadata.scanner_attempts`. Neither doctor nor scan performs preparation.
+
+## v0.3.0 file receipts
+
+Read [the input manifest and per-scanner status contract](v0.3.0/projection.md) with the [JSON migration guide](v0.3.0/report.md). The catalog Semgrep adapter asks for file dispositions and disables implicit test/vendor ignores. Source files prefixed with tool names can be projected. Scanner control files remain isolated. The CLI does not honor the target's Docker context. If the system socket is absent on macOS, preparation and scanning can use the current user's local OrbStack socket.

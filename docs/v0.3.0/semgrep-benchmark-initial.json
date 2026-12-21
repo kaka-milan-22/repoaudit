@@ -1,0 +1,187 @@
+{
+  "engine": {
+    "image": "docker.io/semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40",
+    "version": "1.189.0"
+  },
+  "policy_version": "2026.12.21.1",
+  "manifest_sha256": "ad8570929b8f7d01f84947e2368ffd0683a826303f96b9cfe837729230f04772",
+  "baseline_source_verified": true,
+  "fixtures": {
+    "cases.json": "5d6457e6484e6360882146ea69fabef60757fb4f2a333135943418c109100126",
+    "boundaries.json": "07e5a05bbd51717ff487eccdd4dc29932250ee4e277771aeec5535896dc4832d"
+  },
+  "samples": 92,
+  "results": {
+    "v0.2.11": {
+      "sha256": "880e1f59165fae050272f83204e03657cb3041948881798e542f788d5841d4e4",
+      "score": {
+        "scanned": 20,
+        "matches": 1,
+        "cases": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 9,
+          "FN": 8,
+          "unscanned_positive": 32,
+          "unscanned_negative": 32,
+          "errors": [
+            "FN cases_01_positive.py",
+            "FN cases_02_positive.py",
+            "FN cases_03_positive.py",
+            "FN cases_04_positive.py",
+            "FN cases_05_positive.py",
+            "FN cases_06_positive.py",
+            "FN cases_07_positive.py",
+            "FN cases_08_positive.py"
+          ]
+        },
+        "boundaries": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 1,
+          "FN": 1,
+          "unscanned_positive": 4,
+          "unscanned_negative": 4,
+          "errors": [
+            "FN boundaries_01_positive.py"
+          ]
+        },
+        "unexpected": []
+      },
+      "runs": [
+        {
+          "wall_seconds": 1.2399,
+          "core_seconds": 0.2076,
+          "max_memory_bytes": 88646656,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4937
+        },
+        {
+          "wall_seconds": 1.2729,
+          "core_seconds": 0.2102,
+          "max_memory_bytes": 89695232,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4957
+        },
+        {
+          "wall_seconds": 1.2995,
+          "core_seconds": 0.2234,
+          "max_memory_bytes": 89170944,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4941
+        },
+        {
+          "wall_seconds": 1.2854,
+          "core_seconds": 0.2173,
+          "max_memory_bytes": 90481664,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4938
+        },
+        {
+          "wall_seconds": 1.2939,
+          "core_seconds": 0.2156,
+          "max_memory_bytes": 89957376,
+          "scanned_bytes": 1551,
+          "active_rules": 1,
+          "stdout_bytes": 4946
+        }
+      ],
+      "median": {
+        "wall_seconds": 1.2854,
+        "core_seconds": 0.2156,
+        "max_memory_bytes": 89695232,
+        "scanned_bytes": 1551,
+        "active_rules": 1,
+        "stdout_bytes": 4941
+      }
+    },
+    "candidate": {
+      "sha256": "33495d6fac65ae27d13072e5df5adace90ccc6fd948bce06f156f2c832421a38",
+      "score": {
+        "scanned": 92,
+        "matches": 47,
+        "cases": {
+          "TP": 41,
+          "FP": 0,
+          "TN": 41,
+          "FN": 0,
+          "unscanned_positive": 0,
+          "unscanned_negative": 0,
+          "errors": []
+        },
+        "boundaries": {
+          "TP": 2,
+          "FP": 4,
+          "TN": 1,
+          "FN": 3,
+          "unscanned_positive": 0,
+          "unscanned_negative": 0,
+          "errors": [
+            "FN boundaries_00_positive.ts",
+            "FP boundaries_00_negative.ts",
+            "FN boundaries_01_positive.py",
+            "FP boundaries_01_negative.py",
+            "FN boundaries_02_positive.rs",
+            "FP boundaries_02_negative.rs",
+            "FP boundaries_04_negative.js"
+          ]
+        },
+        "unexpected": []
+      },
+      "runs": [
+        {
+          "wall_seconds": 1.3721,
+          "core_seconds": 0.294,
+          "max_memory_bytes": 106120192,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57827
+        },
+        {
+          "wall_seconds": 1.4098,
+          "core_seconds": 0.283,
+          "max_memory_bytes": 106170496,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57821
+        },
+        {
+          "wall_seconds": 1.4732,
+          "core_seconds": 0.3076,
+          "max_memory_bytes": 107053440,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57860
+        },
+        {
+          "wall_seconds": 1.4516,
+          "core_seconds": 0.2908,
+          "max_memory_bytes": 106898240,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57862
+        },
+        {
+          "wall_seconds": 1.413,
+          "core_seconds": 0.2889,
+          "max_memory_bytes": 107416576,
+          "scanned_bytes": 6852,
+          "active_rules": 29,
+          "stdout_bytes": 57880
+        }
+      ],
+      "median": {
+        "wall_seconds": 1.413,
+        "core_seconds": 0.2908,
+        "max_memory_bytes": 106898240,
+        "scanned_bytes": 6852,
+        "active_rules": 29,
+        "stdout_bytes": 57860
+      }
+    }
+  }
+}

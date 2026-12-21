@@ -1,4 +1,3 @@
-import hashlib
 import html
 import json
 from collections import Counter
@@ -10,24 +9,9 @@ from urllib.parse import quote
 from rich.console import Console
 from rich.text import Text
 
-from .models import Check, Finding, Report
+from .evidence_index import key, legacy_fingerprint
+from .models import Check, Report
 from .report_privacy import sanitized
-
-
-def key(f: Finding) -> tuple[str, str, str]:
-    package = f.advisories[0] if f.advisories else None
-    identity = f.id + (f" {package.package}@{package.version}" if package else "")
-    if package and package.canonical_purl:
-        identity = (
-            str(f.effective_exposure.get("canonical_advisory", f.id))
-            + " "
-            + package.canonical_purl
-        )
-    if f.verification and f.supporting_evidence:
-        identity += f" {f.classification_basis} {f.evidence.line}"
-    if f.id.startswith("CodeQL/") and f.scanner_evidence:
-        identity += " " + str(f.scanner_evidence[0].get("identity", ""))
-    return identity, f.evidence.file, f.evidence.digest
 
 
 def diff(old: Report, new: Report) -> dict[str, object]:
@@ -316,15 +300,15 @@ def coverage_text(r: Report) -> str:
                     else "Unknown"
                 )
             )
-    for key in ("inventory_omissions", "static_rule_files"):
-        rows = r.metadata.get(key)
+    for section in ("inventory_omissions", "static_rule_files"):
+        rows = r.metadata.get(section)
         if isinstance(rows, dict):
             reasons = Counter(
                 row["reason"] for row in rows.values() if row["status"] != "ANALYZED"
             )
             if reasons:
                 lines.append(
-                    key
+                    section
                     + " · "
                     + ", ".join(f"{reason} ({n})" for reason, n in reasons.items())
                 )
@@ -359,7 +343,13 @@ def render(r: Report, fmt: str) -> str:
         rows = "\n".join(
             "    "
             + json.dumps(
-                [f.severity, f.title, f.evidence.file, f.evidence.line],
+                [
+                    f.severity,
+                    f.title,
+                    f.evidence.file,
+                    f.evidence.line,
+                    f.evidence.column,
+                ],
                 ensure_ascii=True,
             )
             for f in r.findings
@@ -417,7 +407,8 @@ def render(r: Report, fmt: str) -> str:
                         if f.advisories
                         else ""
                     ),
-                    f"{f.evidence.file}:{f.evidence.line}",
+                    f"{f.evidence.file}:{f.evidence.line}"
+                    + (f":{f.evidence.column}" if f.evidence.column else ""),
                 )
                 for f in sorted(
                     r.findings,
@@ -617,12 +608,20 @@ def render(r: Report, fmt: str) -> str:
                     {
                         "physicalLocation": {
                             "artifactLocation": {"uri": quote(f.evidence.file)},
-                            "region": {"startLine": f.evidence.line},
+                            "region": {
+                                "startLine": f.evidence.line,
+                                **(
+                                    {"startColumn": f.evidence.column}
+                                    if f.evidence.column
+                                    else {}
+                                ),
+                            },
                         }
                     }
                 ],
                 "partialFingerprints": {
-                    "repoaudit/v1": hashlib.sha256(repr(key(f)).encode()).hexdigest()
+                    "repoaudit/v1": legacy_fingerprint(f),
+                    "repoaudit/v2": f.fingerprint,
                 },
             }
             for f in r.findings
@@ -638,6 +637,7 @@ def render(r: Report, fmt: str) -> str:
                                 "version": version("repoaudit"),
                             }
                         },
+                        "columnKind": "unicodeCodePoints",
                         "results": results,
                         "properties": obj,
                     }

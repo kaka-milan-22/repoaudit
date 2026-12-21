@@ -1,0 +1,205 @@
+[
+  {
+    "rule": "dynamic-evaluation",
+    "extensions": ["py"],
+    "line": 2,
+    "positive": "def render():\n    return eval(\"2+2\")",
+    "negative": "def render():\n    return int(\"42\")"
+  },
+  {
+    "rule": "stelnyx.py.security.subprocess-shell-true",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import subprocess\ndef example(cmd):\n    subprocess.run(cmd, shell=True)",
+    "negative": "import subprocess\ndef example(cmd):\n    subprocess.run([cmd], shell=False)"
+  },
+  {
+    "rule": "stelnyx.py.security.os-system-dynamic",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import os\ndef example(label):\n    os.system('echo ' + label)",
+    "negative": "import os\ndef example(label):\n    print('echo ' + label)"
+  },
+  {
+    "rule": "stelnyx.py.security.unsafe-pickle-load",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import pickle\ndef decode(data):\n    return pickle.loads(data)",
+    "negative": "import json\ndef decode(data):\n    return json.loads(data)"
+  },
+  {
+    "rule": "stelnyx.py.security.unsafe-yaml-load",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import yaml\ndef decode(data):\n    return yaml.load(data, Loader=yaml.Loader)",
+    "negative": "import yaml\ndef decode(data):\n    return yaml.safe_load(data)"
+  },
+  {
+    "rule": "stelnyx.py.security.sql-string-build",
+    "extensions": ["py"],
+    "line": 2,
+    "positive": "def lookup(cursor, item):\n    cursor.execute('SELECT name FROM colors WHERE id=' + item)",
+    "negative": "def lookup(cursor, item):\n    cursor.execute('SELECT name FROM colors WHERE id=?', (item,))"
+  },
+  {
+    "rule": "stelnyx.py.security.path-traversal-request",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import os\ndef location(request):\n    return os.path.join('palette', request.args.get('color'))",
+    "negative": "import os\ndef location(request):\n    return os.path.join('palette', 'blue')"
+  },
+  {
+    "rule": "stelnyx.py.security.tls-verification-off",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import requests\ndef sample():\n    return requests.get('https://example.invalid', verify=False)",
+    "negative": "import requests\ndef sample():\n    return requests.get('https://example.invalid', verify=True)"
+  },
+  {
+    "rule": "stelnyx.py.security.weak-password-hash",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "import hashlib\ndef label(password):\n    return hashlib.md5(password)",
+    "negative": "import hashlib\ndef label(password, salt):\n    return hashlib.scrypt(password, salt=salt, n=32768, r=8, p=1)"
+  },
+  {
+    "rule": "stelnyx.js.security.exec-concat",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function display(color) { exec('echo ' + color); }",
+    "negative": "function display(color) { execFile('echo', [color]); }"
+  },
+  {
+    "rule": "stelnyx.js.security.spawn-shell-option",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function sample(cmd) { spawn(cmd, {shell: true}); }",
+    "negative": "function sample(cmd) { spawn(cmd, {shell: false}); }"
+  },
+  {
+    "rule": "stelnyx.js.security.eval-dynamic-input",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function calc(expr) { return eval(expr); }",
+    "negative": "function calc(expr) { return JSON.parse(expr); }"
+  },
+  {
+    "rule": "stelnyx.js.security.inner-html-dynamic",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function render(box, label) { box.innerHTML = label; }",
+    "negative": "function render(box, label) { box.textContent = label; }"
+  },
+  {
+    "rule": "stelnyx.js.security.sql-string-build",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function lookup(db, item) { db.query('SELECT name FROM colors WHERE id=' + item); }",
+    "negative": "function lookup(db, item) { db.query('SELECT name FROM colors WHERE id=?', [item]); }"
+  },
+  {
+    "rule": "stelnyx.js.security.ssrf-fetch-request",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function probe(req) { return fetch(req.url); }",
+    "negative": "function probe(req) { return fetch('https://example.invalid'); }"
+  },
+  {
+    "rule": "stelnyx.js.security.path-traversal-request",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function location(req) { return path.join('palette', req.query.color); }",
+    "negative": "function location(req) { return path.join('palette', 'blue'); }"
+  },
+  {
+    "rule": "stelnyx.js.security.tls-verification-off",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function options() { return {rejectUnauthorized: false}; }",
+    "negative": "function options() { return {rejectUnauthorized: true}; }"
+  },
+  {
+    "rule": "stelnyx.js.security.weak-password-hash",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function label(password) { return createHash('md5').update(password); }",
+    "negative": "function label(password, salt) { return scryptSync(password, salt, 64); }"
+  },
+  {
+    "rule": "stelnyx.js.security.jwt-decode-as-auth",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function identity(token) { return jwt.decode(token).sub; }",
+    "negative": "function identity(token, issuerKey) { return jwt.verify(token, issuerKey).sub; }"
+  },
+  {
+    "rule": "stelnyx.js.security.cors-wildcard-credentials",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function options() { return cors({origin: true, credentials: true}); }",
+    "negative": "function options() { return cors({origin: 'https://example.invalid', credentials: true}); }"
+  },
+  {
+    "rule": "stelnyx.js.security.next-public-secret",
+    "extensions": ["js", "ts"],
+    "line": 1,
+    "positive": "function config() { return process.env.NEXT_PUBLIC_SAMPLE_SECRET; }",
+    "negative": "function config() { return process.env.NEXT_PUBLIC_SAMPLE_COLOR; }"
+  },
+  {
+    "rule": "go_subproc_rule-subproc",
+    "extensions": ["go"],
+    "line": 3,
+    "positive": "package palette\nimport \"os/exec\"\nfunc builder(name string) { _ = exec.Command(name) }",
+    "negative": "package palette\nimport \"os/exec\"\nfunc builder(name string) { _ = exec.Command(\"echo\", name) }"
+  },
+  {
+    "rule": "go_sql_rule-concat-sqli",
+    "extensions": ["go"],
+    "line": 3,
+    "positive": "package palette\nimport \"database/sql\"\nfunc lookup(db *sql.DB, id string) { db.Query(\"SELECT name FROM colors WHERE id=\" + id) }",
+    "negative": "package palette\nimport \"database/sql\"\nfunc lookup(db *sql.DB, id string) { db.Query(\"SELECT name FROM colors WHERE id=?\", id) }"
+  },
+  {
+    "rule": "go_injection_rule-ssrf",
+    "extensions": ["go"],
+    "line": 3,
+    "positive": "package palette\nimport \"net/http\"\nfunc lookup(r *http.Request) { http.Get(r.FormValue(\"palette\")) }",
+    "negative": "package palette\nimport \"net/http\"\nfunc lookup(r *http.Request) { http.Get(\"https://example.invalid\") }"
+  },
+  {
+    "rule": "go_filesystem_rule-ziparchive",
+    "extensions": ["go"],
+    "line": 5,
+    "positive": "package palette\nimport (\"archive/zip\"; \"path/filepath\")\nfunc read(name string) {\n  z, _ := zip.OpenReader(name)\n  _ = filepath.Join(\"palette\", z.File[0].Name)\n}",
+    "negative": "package palette\nimport (\"archive/zip\"; \"path/filepath\")\nfunc read(name string) {\n  _, _ = zip.OpenReader(name)\n  _ = filepath.Join(\"palette\", \"blue\")\n}"
+  },
+  {
+    "rule": "go_crypto_rule-insecure-ignore-host-key",
+    "extensions": ["go"],
+    "line": 3,
+    "positive": "package palette\nimport \"golang.org/x/crypto/ssh\"\nfunc host() { _ = ssh.InsecureIgnoreHostKey() }",
+    "negative": "package palette\nimport \"golang.org/x/crypto/ssh\"\nfunc host(trusted ssh.PublicKey) { _ = ssh.FixedHostKey(trusted) }"
+  },
+  {
+    "rule": "go_crypto_rule-tlsversion",
+    "extensions": ["go"],
+    "line": 3,
+    "positive": "package palette\nimport \"crypto/tls\"\nfunc options() { _ = tls.Config{MinVersion: tls.VersionTLS10} }",
+    "negative": "package palette\nimport \"crypto/tls\"\nfunc options() { _ = tls.Config{MinVersion: tls.VersionTLS13} }"
+  },
+  {
+    "rule": "rust-dynamic-execution-system",
+    "extensions": ["rs"],
+    "line": 1,
+    "positive": "fn builder() { std::process::Command::new(\"cargo\").arg(\"run\"); }",
+    "negative": "fn builder() { std::process::Command::new(\"cargo\").arg(\"help\"); }"
+  },
+  {
+    "rule": "rust-obfuscation-declarations",
+    "extensions": ["rs"],
+    "line": 1,
+    "positive": "fn _0xSample() { }",
+    "negative": "fn sample() { }"
+  }
+]

@@ -14,6 +14,7 @@ from urllib.parse import quote
 import httpx
 
 from repoaudit.config import private_state
+from repoaudit.docker_host import docker_host
 from repoaudit.scanners import CATALOG
 
 ECOSYSTEMS = ("crates.io", "npm", "PyPI", "GitHub Actions", "Go")
@@ -78,7 +79,7 @@ def prepare(images: bool, trivy: bool, osv: bool) -> None:
     with tempfile.TemporaryDirectory() as config:
         docker = [
             shutil.which("docker") or "/usr/bin/docker",
-            "--host=unix:///var/run/docker.sock",
+            docker_host(),
             "--config",
             config,
         ]

@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import time
 import uuid
-from collections.abc import Mapping
+from collections.abc import Collection
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -18,13 +18,16 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
-from .acquisition import Snapshot, external_tool, safe_path
+from .acquisition import Snapshot, external_tool
 from .advisories import observations
 from .analysis import evidence
 from .assessment import database_overdue
 from .config import Config, PinnedBinary, ScannerName, private_state
+from .docker_host import docker_host
 from .models import Category, Check, Finding, Report
+from .projection import FileCoverage, Projection
 from .secret_context import classify
+from .semgrep_policy import policy_bytes, provenance, rule_info
 
 CATALOG: dict[str, dict[str, str]] = json.loads(
     files("repoaudit").joinpath("scanner-lock.json").read_bytes()
@@ -247,6 +250,7 @@ REMEDY = {
     "PERMISSION_DENIED": "Check socket and read-only projection permissions.",
     "NO_PACKAGE_SOURCES": "Provide supported, pinned dependency inputs.",
     "UNKNOWN_ERROR": "Inspect the local scanner installation and input coverage.",
+    "INVALID_POLICY": "Restore the verified Semgrep policy files from the trusted RepoAudit distribution.",
 }
 
 
@@ -285,7 +289,7 @@ class OutputLimit(ValueError):
     """The scanner exceeded its bounded stdout buffer."""
 
 
-def trivy_rows(obj: Any, files: Mapping[str, str]) -> tuple[dict[str, Any], int]:
+def trivy_rows(obj: Any, files: Collection[str]) -> tuple[dict[str, Any], int]:
     if not isinstance(obj, dict) or obj.get("SchemaVersion") != 2:
         raise ValueError("UNSUPPORTED_SCHEMA")
     targets = obj.get("Results", [])
@@ -326,6 +330,77 @@ def trivy_rows(obj: Any, files: Mapping[str, str]) -> tuple[dict[str, Any], int]
             good.append(row)
         accepted.append({**target, "Vulnerabilities": good})
     return {**obj, "Results": accepted}, rejected
+
+
+Location = tuple[str, int, str, int | None]
+
+
+def locations(
+    a: Adapter,
+    obj: Any,
+    rows: list[tuple[str, int, str]],
+    projection: Projection,
+    image: str,
+    digest: str,
+    catalog_binary: bool,
+) -> dict[Location, list[dict[str, object]]]:
+    """Deduplicate identical positions only. Keep raw Gitleaks coordinates."""
+    result: dict[Location, list[dict[str, object]]] = {}
+    for i, (raw, line, rule) in enumerate(rows):
+        path = raw.removeprefix("/scan/").removeprefix("./")
+        if (
+            path not in projection.index
+            or type(line) is not int
+            or line < 1
+            or not isinstance(rule, str)
+            or not 0 < len(rule) <= 200
+        ):
+            raise ValueError("invalid scanner location")
+        column = None
+        details: dict[str, object] = {}
+        if a.format == "gitleaks" and isinstance(obj, list):
+            row = obj[i]
+            column = row.get("StartColumn")
+            if any(
+                type(row[k]) is not int
+                for k in ("StartLine", "EndLine", "StartColumn", "EndColumn")
+                if k in row
+            ) or ("Entropy" in row and type(row["Entropy"]) not in {int, float}):
+                raise ValueError("invalid Gitleaks evidence")
+            details = {
+                k: row[k]
+                for k in (
+                    "RuleID",
+                    "StartLine",
+                    "EndLine",
+                    "StartColumn",
+                    "EndColumn",
+                    "Entropy",
+                )
+                if k in row
+            }
+            details.update(scanner=a.name, image=image, report_sha256=digest)
+            # Gitleaks 8.30.1 includes the preceding newline in columns after line 1.
+            if catalog_binary and line > 1 and type(column) is int and column > 1:
+                column -= 1
+        elif a.format == "semgrep" and obj.get("version") != "2.1.0":
+            column = obj["results"][i]["start"].get("col")
+        if column is not None and (type(column) is not int or column < 1):
+            raise ValueError("invalid scanner column")
+        records = result.setdefault((path, line, rule, column), [])
+        if details:
+            records.append(details)
+    return result
+
+
+def unicode_column(text: str, byte_column: int) -> int:
+    """Convert a one-based UTF-8 byte column, failing on invalid boundaries."""
+    if text.isascii() and byte_column <= len(text) + 1:
+        return byte_column
+    raw = text.encode()
+    if byte_column > len(raw) + 1:
+        raise ValueError("scanner column outside source line")
+    return len(raw[: byte_column - 1].decode()) + 1
 
 
 async def capture(args: list[str], timeout: int) -> tuple[int, bytes]:
@@ -372,20 +447,30 @@ async def capture(args: list[str], timeout: int) -> tuple[int, bytes]:
 
 async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
     docker_cli = external_tool(shutil.which("docker"), s.repository)
+    projection = Projection(s.files)
+    r.metadata["scanner_projection"] = projection.manifest()
+    coverage: dict[str, dict[str, object]] = {}
+    r.metadata["scanner_coverage"] = coverage
     active = []
     for a in ADAPTERS:
         status, reason = activation(c, a.name, enabled, docker_cli)
+        if status == "ENABLED" and not projection.index:
+            status, reason = (
+                "NO_ELIGIBLE_SOURCE",
+                "No files in the isolated projection.",
+            )
         if status != "ENABLED":
             r.checks.append(
                 Check(
                     name=a.name,
                     status="SKIPPED"
-                    if status in {"DISABLED", "NOT_REQUESTED"}
+                    if status in {"DISABLED", "NOT_REQUESTED", "NO_ELIGIBLE_SOURCE"}
                     else "NOT_AVAILABLE",
                     execution_status=status,
                     detail=reason,
                 )
             )
+            coverage[a.name] = FileCoverage(projection).receipt(r.checks[-1])
         else:
             active.append(a)
     if not active or docker_cli is None:
@@ -396,40 +481,22 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
         policy = root / "policy"
         source.mkdir()
         policy.mkdir()
-        (policy / "semgrep.yaml").write_text(
-            "rules:\n- id: dynamic-evaluation\n  languages: [python]\n  message: Dynamic evaluation\n  severity: WARNING\n  pattern: eval(...)\n"
-        )
-        for n, v in s.files.items():
-            if not safe_path(n):
-                raise ValueError("unsafe scanner projection path")
-            p = Path(n)
-            if (
-                p.name.startswith(".")
-                or any(x.startswith(".") and x != ".github" for x in p.parts)
-                or p.name.lower().startswith(
-                    ("semgrep", "trivy", "gitleaks", "osv-scanner", "syft")
+        try:
+            projection.stage(source, s.files)
+        except OSError:
+            for a in active:
+                check = Check(
+                    name=a.name,
+                    status="FAILED",
+                    detail="ambiguous or unavailable projection path",
                 )
-            ):
-                continue
-            dest = source / p
-            try:
-                dest.parent.mkdir(exist_ok=True, parents=True)
-                with dest.open("x", encoding="utf8") as output:
-                    output.write(v)
-            except OSError:
-                r.checks.extend(
-                    Check(
-                        name=a.name,
-                        status="FAILED",
-                        detail="ambiguous or unavailable projection path",
-                    )
-                    for a in active
-                )
-                return
+                r.checks.append(check)
+                coverage[a.name] = FileCoverage(projection).receipt(check)
+            return
 
         docker = [
             docker_cli,
-            "--host=unix:///var/run/docker.sock",
+            docker_host(),
             "--config",
             str(policy),
         ]
@@ -438,6 +505,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
         r.metadata["scanner_attempts"] = receipts
 
         async def run(a: Adapter) -> None:
+            file_coverage = FileCoverage(projection)
             name = "repoaudit-" + uuid.uuid4().hex
             timeout = c.scanner_timeouts.get(a.name, c.timeout)
             receipt: dict[str, object] = {
@@ -448,6 +516,9 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             }
             receipts[a.name] = receipt
             img = c.scanner_images[a.name]
+            catalog_binary = (
+                img == CATALOG[a.name]["image"] and a.name not in c.scanner_binaries
+            )
             start = time.monotonic()
             code = None
             reason = "UNKNOWN_ERROR"
@@ -459,6 +530,14 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
             try:
                 options = []
                 args = list(a.args)
+                if a.name == "semgrep":
+                    reason = kind = "INVALID_POLICY"
+                    (policy / "semgrep.yaml").write_bytes(policy_bytes())
+                    policy_manifest = provenance()
+                    r.metadata["semgrep_policy"] = policy_manifest
+                    receipt["policy_sha256"] = policy_manifest["sha256"]
+                    reason = "UNKNOWN_ERROR"
+                    kind = "SCANNER_EXECUTION_FAILED"
                 if img == CATALOG[a.name]["image"]:
                     if not database_ready(a.name):
                         reason = "DATABASE_UNAVAILABLE"
@@ -482,6 +561,8 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         r.metadata["osv_databases"] = json.loads(manifest.read_text())
                     if a.name == "semgrep" and a.name not in c.scanner_binaries:
                         options += ["--entrypoint", "semgrep"]
+                        # Report skipped paths and bypass built-in test/vendor exclusions.
+                        args[1:1] = ["--verbose", "--x-ignore-semgrepignore-files"]
                     if a.name == "trivy":
                         database = trivy_db()
                         if (
@@ -541,6 +622,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     img,
                     *args,
                 ]
+                file_coverage.submitted = True
                 code, out = await capture(cmd, timeout)
                 if (
                     a.format == "osv"
@@ -549,6 +631,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     and a.name not in c.scanner_binaries
                     and ERR.get()[0] == "NO_PACKAGE_SOURCES"
                 ):
+                    file_coverage.confirmed = True
                     r.checks.append(
                         Check(
                             name=a.name,
@@ -580,10 +663,27 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     if not isinstance(obj, dict) or obj.get("SchemaVersion") != 2:
                         kind = "UNSUPPORTED_SCHEMA"
                         raise ValueError
-                    obj, rejected = trivy_rows(obj, s.files)
+                    obj, rejected = trivy_rows(obj, projection.index)
                     empty_targets = not obj["Results"]
                 raw_digest = hashlib.sha256(out).hexdigest()
-                rows = parse(a, obj)
+                # Preserve valid results on partial Semgrep parses without treating
+                # the run as complete or retaining raw diagnostic messages.
+                semgrep_errors = 0
+                if (
+                    a.format == "semgrep"
+                    and obj.get("version") != "2.1.0"
+                    and isinstance(obj.get("errors"), list)
+                ):
+                    if (
+                        catalog_binary
+                        and obj.get("version", CATALOG["semgrep"]["version"])
+                        != CATALOG["semgrep"]["version"]
+                    ):
+                        raise ValueError("unexpected Semgrep catalog version")
+                    semgrep_errors = len(obj["errors"])
+                    rows = parse(a, {**obj, "errors": []})
+                else:
+                    rows = parse(a, obj)
                 if code and not rows:
                     raise ValueError("scanner error without evidence")
                 advisory_map = (
@@ -591,43 +691,22 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     if not (isinstance(obj, dict) and obj.get("version") == "2.1.0")
                     else {}
                 )
-                leak_rows: dict[tuple[str, int, str], list[dict[str, object]]] = {}
-                if a.format == "gitleaks" and isinstance(obj, list):
-                    for row in obj:
-                        key = (
-                            row["File"].removeprefix("/scan/").removeprefix("./"),
-                            row["StartLine"],
-                            row["RuleID"],
-                        )
-                        fields = {
-                            k: row[k]
-                            for k in (
-                                "RuleID",
-                                "StartLine",
-                                "EndLine",
-                                "StartColumn",
-                                "EndColumn",
-                                "Entropy",
-                            )
-                            if k in row
-                        }
-                        fields.update(
-                            scanner="gitleaks", image=img, report_sha256=raw_digest
-                        )
-                        leak_rows.setdefault(key, []).append(fields)
+                positions = locations(
+                    a, obj, rows, projection, img, raw_digest, catalog_binary
+                )
                 findings = []
-                for path, line, rule in dict.fromkeys(rows):
-                    path = path.removeprefix("/scan/").removeprefix("./")
-                    if (
-                        path not in s.files
-                        or not isinstance(line, int)
-                        or line < 1
-                        or not isinstance(rule, str)
-                        or len(rule) > 200
-                    ):
-                        raise ValueError
-                    content = s.files[path].split("\n")[line - 1].rstrip("\r")
+                current_path = ""
+                lines: list[str] = []
+                for path, line, rule, column in sorted(
+                    positions, key=lambda p: (p[0], p[1], p[3] or 0)
+                ):
+                    if path != current_path:
+                        current_path = path
+                        lines = s.files[path].split("\n")
+                    content = lines[line - 1].rstrip("\r")
                     ev = evidence(path, line, content, rule)
+                    if column is not None:
+                        ev.column = unicode_column(content, column)
                     records = advisory_map.get((path, rule), [])
                     if records:
                         for record in records:
@@ -663,9 +742,18 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                                 recommendation="Validate scanner evidence against the pinned source revision.",
                             )
                         )
+                    if a.format == "semgrep":
+                        info = rule_info(rule)
+                        signal = findings[-1]
+                        signal.title = info.risk + " · " + info.id
+                        signal.category = info.category
+                        signal.severity = info.severity
+                        signal.weaknesses = list(info.cwe)
+                        signal.classification_basis = info.risk
+                        signal.recommendation = info.recommendation
                     if a.format == "gitleaks":
                         signal = findings[-1]
-                        signal.scanner_evidence = leak_rows.get((path, line, rule), [])
+                        signal.scanner_evidence = positions[path, line, rule, column]
                         signal.secret_classification, signal.classification_basis = (
                             classify(path, s.files[path], line, rule)
                         )
@@ -683,11 +771,18 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                     }
                     individual = scorecard_checks(obj)
                     policy_findings = any(x["status"] == "FINDINGS" for x in individual)
+                file_coverage.observe(a.name, obj, {p[0] for p in positions})
+                if a.format == "semgrep" and not semgrep_errors:
+                    semgrep_errors = sum(
+                        status in {"FAILED", "TIMEOUT"}
+                        for status, _ in file_coverage.observed.values()
+                    )
                 if a.format == "syft":
                     r.changes["dependencies"] = sorted(
                         set(r.changes["dependencies"])
                         | {f"{p['name']}@{p['version']}" for p in obj["artifacts"]}
                     )
+                file_coverage.confirmed = True
                 r.findings.extend(findings)
                 r.checks.append(
                     Check(
@@ -696,13 +791,21 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         if empty_targets
                         else "COMPLETED",
                         individual_checks=individual,
-                        failure_reason="INVALID_OUTPUT" if rejected else None,
-                        failure_kind="ADAPTER_PARSE_FAILED" if rejected else None,
+                        failure_reason="INVALID_OUTPUT"
+                        if rejected
+                        else "INCOMPLETE_ANALYSIS"
+                        if semgrep_errors
+                        else None,
+                        failure_kind="ADAPTER_PARSE_FAILED"
+                        if rejected
+                        else "SCANNER_DIAGNOSTICS"
+                        if semgrep_errors
+                        else None,
                         rejected_records=rejected,
                         exit_code=code,
                         duration_seconds=round(time.monotonic() - start, 3),
                         status="FAILED"
-                        if rejected
+                        if rejected or semgrep_errors
                         else "SKIPPED"
                         if empty_targets
                         else "FINDINGS"
@@ -714,6 +817,8 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                         detail=(
                             f"Partial parsing: {rejected} rejected records or targets. "
                             if rejected
+                            else f"Partial analysis: {semgrep_errors} Semgrep diagnostic(s). "
+                            if semgrep_errors
                             else "No manifest targets reported. "
                             if empty_targets
                             else ""
@@ -772,6 +877,7 @@ async def scanners(s: Snapshot, r: Report, c: Config, enabled: bool) -> None:
                 )
                 if check is not None:
                     receipt["check"] = check.model_dump()
+                    coverage[a.name] = file_coverage.receipt(check)
 
         semaphore = asyncio.Semaphore(c.scanner_parallelism)
 
@@ -840,7 +946,7 @@ async def preflight(c: Config, name: str, docker: str | None) -> tuple[str, str]
                     docker,
                     "--config",
                     directory,
-                    "--host=unix:///var/run/docker.sock",
+                    docker_host(),
                     "image",
                     "inspect",
                     "--format",
@@ -881,6 +987,12 @@ async def preflight(c: Config, name: str, docker: str | None) -> tuple[str, str]
                 return "DATABASE_MISSING", "Prepare the offline database separately."
             label = CATALOG[name]["version"] if official else "custom digest"
             reason = label + " image present"
+            if name == "semgrep":
+                try:
+                    policy = provenance()
+                except ValueError:
+                    return "EXECUTION_FAILED", REMEDY["INVALID_POLICY"]
+                reason += f" · {policy['rule_count']} local rules · policy {policy['version']}"
             if name in c.scanner_binaries:
                 reason += " with verified ELF override"
             if official and name == "trivy":

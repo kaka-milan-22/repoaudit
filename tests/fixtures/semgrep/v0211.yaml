@@ -1,0 +1,6 @@
+rules:
+- id: dynamic-evaluation
+  languages: [python]
+  message: Dynamic evaluation
+  severity: WARNING
+  pattern: eval(...)

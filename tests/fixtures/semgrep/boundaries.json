@@ -1,0 +1,42 @@
+[
+  {
+    "rule": "stelnyx.js.security.ssrf-fetch-request",
+    "extensions": ["ts"],
+    "line": 2,
+    "positive": "function probe(req: {url: string}) { const target = req.url;\n  return fetch(target); }",
+    "negative": "function probe() { const predefined = {url: 'https://example.invalid'};\n  return fetch(predefined.url); }",
+    "reason": "The positive has a request value behind a variable. The negative uses a fixed property value."
+  },
+  {
+    "rule": "stelnyx.py.security.sql-string-build",
+    "extensions": ["py"],
+    "line": 3,
+    "positive": "def colors(db, name):\n    sql = 'SELECT label FROM colors WHERE name=' + name\n    db.execute(sql)",
+    "negative": "def colors(db, descending):\n    order = 'DESC' if descending else 'ASC'\n    db.execute('SELECT label FROM colors ORDER BY label ' + order)",
+    "reason": "The positive builds a query before the call. The negative limits the variable to two fixed keywords."
+  },
+  {
+    "rule": "rust-dynamic-execution-system",
+    "extensions": ["rs"],
+    "line": 2,
+    "positive": "fn build(cmd: &mut std::process::Command) {\n    std::process::Command::new(\"cargo\").args([\"run\"]);\n}",
+    "negative": "fn label() {\n    DisplayOnly::new(\"cargo\").arg(\"run\");\n}",
+    "reason": "A list of arguments constructs the same Cargo command. The display-only builder in the negative has no execution semantics."
+  },
+  {
+    "rule": "go_subproc_rule-subproc",
+    "extensions": ["go"],
+    "line": 4,
+    "positive": "package palette\nimport \"os/exec\"\nfunc choose(name string) {\n  _ = exec.Command(name)\n}",
+    "negative": "package palette\nimport \"os/exec\"\nfunc choose(blue bool) { tool := \"echo\"; if blue { tool = \"printf\" }\n  _ = exec.Command(tool)\n}",
+    "reason": "Review unbounded program selection. The negative selects between two fixed program names."
+  },
+  {
+    "rule": "stelnyx.js.security.jwt-decode-as-auth",
+    "extensions": ["js"],
+    "line": 2,
+    "positive": "function identity(token) {\n  return jwt.decode(token).sub; }",
+    "negative": "function preview(token) {\n  return JSON.stringify(jwt.decode(token)); }",
+    "reason": "The first function uses claims for identity. The preview only formats an untrusted value for display."
+  }
+]
