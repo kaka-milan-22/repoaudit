@@ -119,7 +119,7 @@ def _go(body: str) -> str:
         ),
         (
             'p, err := url.Parse(raw); if err != nil || p.Hostname() != "a.invalid" {return}; http.Get(raw)',
-            "CHECKED_HOST",
+            "INITIAL_HOST_MATCH",
         ),
         (
             'p, _ := url.Parse(raw); if !strings.HasSuffix(p.Hostname(), ".app.invalid") {return}; http.Get(p.String())',
@@ -350,6 +350,71 @@ def test_rule_and_context_cannot_cross_go_calls() -> None:
     _check(source, HTTP, "http.Get(raw)", None)
     _check(source, HTTP, 'http.Get("', "FIXED_REQUEST_TARGET")
     _check(source, SQL, "db.Query", None)
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        "alias:=p; alias.Host=other; http.Get(p.String())",
+        "p.Host=other; http.Get(raw)",
+        "p,_=url.Parse(other); http.Get(p.String())",
+        "change(p); http.Get(p.String())",
+        "raw=other; http.Get(raw)",
+        "raw=other; http.Get(p.String())",
+        "raw,other=other,raw; http.Get(raw)",
+        "if ok {p.Host=other}; http.Get(p.String())",
+        "http.Get(other)",
+    ],
+)
+def test_go_host_guard_invalidation(later: str) -> None:
+    body = 'p,_:=url.Parse(raw); if p.Hostname()!="a.invalid" {return}; ' + later
+    _check(_go(body), HTTP, "http.Get", None)
+
+
+@pytest.mark.parametrize("target", ["raw", "p.String()"])
+def test_suffix_is_retention_reason_only(target: str) -> None:
+    source = _go(
+        'p,_:=url.Parse(raw); if !strings.HasSuffix(p.Hostname(), ".app.invalid") {return}; http.Get('
+        + target
+        + ")"
+    )
+    f = _finding(source, HTTP, "http.Get")
+    original = f.model_copy(deep=True)
+    report = _report(f)
+    context.apply_context({"input.go": source}, report)
+    assert report.findings == [original] and report.capabilities == []
+    info = report.metadata["context_filter"]
+    assert isinstance(info, dict)
+    assert info["version"] == context.RULE_VERSION
+    assert info["source"] == "RepoAudit/src/repoaudit/context_filter.py"
+    assert info["retained_reasons"] == {"INITIAL_HOST_SUFFIX_ONLY": 1}
+
+
+@pytest.mark.parametrize("fmt", ["%c", "%q", "%[1]c", "%s", "%d%c", "%v", "%%d"])
+def test_dynamic_integer_to_text_requires_decimal_format(fmt: str) -> None:
+    _check(
+        _go('n,_:=strconv.Atoi(raw); db.Query(fmt.Sprintf("SELECT ' + fmt + '", n))'),
+        SQL,
+        "db.Query",
+        None,
+    )
+
+
+def test_formatted_values_do_not_cross_sink_roles() -> None:
+    text = _go(
+        'v:=fmt.Sprintf("https://a.invalid/path/%s", raw); http.Get(v); db.Query(v)'
+    )
+    _check(text, HTTP, "http.Get", "FIXED_URL_AUTHORITY")
+    _check(text, SQL, "db.Query", None)
+    text = _go(
+        'n,_:=strconv.Atoi(raw); v:=fmt.Sprintf("https://%d/path",n); http.Get(v)'
+    )
+    _check(text, HTTP, "http.Get", None)
+    text = _go(
+        'n,_:=strconv.Atoi(raw); q:=fmt.Sprintf("SELECT %d",n); db.Query(q); http.Get(q)'
+    )
+    _check(text, SQL, "db.Query", "CONSTRAINED_SQL_TEXT")
+    _check(text, HTTP, "http.Get", None)
 
 
 @pytest.mark.parametrize(
@@ -597,3 +662,40 @@ def test_frozen_development(
             tuple(stats[cwe, key] for key in ("tp", "before", "after", "negative"))
             == counts
         )
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        (
+            'n,_:=strconv.Atoi(raw); m:=n; db.Query(fmt.Sprintf("SELECT %d",m))',
+            "CONSTRAINED_SQL_TEXT",
+        ),
+        ('n,_:=strconv.Atoi(raw); m:=n; db.Query(fmt.Sprintf("SELECT %c",m))', None),
+        (
+            'n,_:=strconv.Atoi(raw); q:=fmt.Sprintf("SELECT %d",n); q=raw; db.Query(q)',
+            None,
+        ),
+        (
+            'n,_:=strconv.Atoi(raw); q:=fmt.Sprintf("SELECT %d",n); mutate(&q); db.Query(q)',
+            None,
+        ),
+        (
+            'n,_:=strconv.Atoi(raw); q:=fmt.Sprintf("SELECT %d",n); db.Query(transform(q))',
+            None,
+        ),
+        (
+            'n,_:=strconv.Atoi(raw); q:=fmt.Sprintf("SELECT %d",n); if ok {q=raw}; db.Query(q)',
+            None,
+        ),
+        ("n,_:=strconv.Atoi(raw); db.Query(fmt.Sprintf(raw,n))", None),
+        ('n,_:=strconv.Atoi(raw); db.Query(fmt.Sprintf("SELECT %x",n))', None),
+        ('n,_:=strconv.Atoi(raw); db.Query(fmt.Sprintf("SELECT %d,%c",n,n))', None),
+        ('s:=Request{}; s.Q="SELECT 1"; s.Q=raw; db.Query(s.Q)', None),
+        ('s:=Request{}; s.Q="SELECT 1"; change(&s); db.Query(s.Q)', None),
+        ('s:=Request{}; s.Q="SELECT 1"; db.Query(s.Q)', "FIXED_SQL_TEXT"),
+    ],
+)
+def test_sql_binding_at_last_use(body: str, expected: str | None) -> None:
+    src = _go(body).replace(GO, GO + "type Request struct { Q string }\n")
+    _check(src, SQL, "db.Query", expected)

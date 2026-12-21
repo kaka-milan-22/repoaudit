@@ -8,11 +8,15 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import Enum
 
 from tree_sitter import Node
 
 from .language_ir import child, parser
 from .models import Finding, Report
+
+RULE_VERSION = "0.3.1-context-1"
+RULE_SOURCE = "RepoAudit/src/repoaudit/context_filter.py"
 
 _HTTP = "go_injection_rule-ssrf"
 _SQL = "go_sql_rule-concat-sqli"
@@ -30,7 +34,13 @@ _MAX_FILES = 1024
 _MAX_SIGNALS = 4096
 _MAX_DEPTH = 48
 _MAX_FACTS = 256
-_Proofs = dict[tuple[int, int, str], str]
+
+
+class _Retain(Enum):
+    HOST_SUFFIX = "INITIAL_HOST_SUFFIX_ONLY"
+
+
+_Proofs = dict[tuple[int, int, str], str | _Retain]
 
 
 class _OverBudget(Exception):
@@ -308,7 +318,7 @@ _NUMBER = _Fact("number")
 _SLASH = _Fact("slash")
 _ORIGIN = _Fact("origin")
 _HOST = _Fact("host")
-_CHECKED_URL = _Fact("checked-url")
+_SUFFIX = _Fact("suffix")
 _CHECKED_IP = _Fact("checked-ip")
 _ADDRESSES = _Fact("addresses")
 _CHECKED_ADDRESSES = _Fact("checked-addresses")
@@ -382,8 +392,8 @@ def _go_map(n: Node) -> object:
     return _ALLOW if typ.endswith("bool") else _MAP
 
 
-def _restricted(v: object) -> bool:
-    return isinstance(v, str) or v in (_FINITE, _NUMBER, _SQL_TEXT)
+def _sql_restricted(v: object) -> bool:
+    return isinstance(v, str) or v in (_FINITE, _SQL_TEXT)
 
 
 def _string_field(expr: Node, state: dict[str, object]) -> str | None:
@@ -434,7 +444,7 @@ def _go_value(n: Node | None, state: dict[str, object]) -> object:
                 isinstance(b, str) or b == _FINITE
             ):
                 return _FINITE
-            if _restricted(a) and _restricted(b):
+            if _sql_restricted(a) and _sql_restricted(b):
                 return _SQL_TEXT
         return _math(a, _op(n), b)
     if n.type == "call_expression":
@@ -460,19 +470,23 @@ def _go_value(n: Node | None, state: dict[str, object]) -> object:
             parsed = _hostname_source(args[0], state)
             if parsed is not None:
                 return _Fact("ip", parsed.source)
-        if fn in {
-            "strconv.Atoi",
-            "strconv.ParseInt",
-            "strconv.ParseUint",
-            "strconv.Itoa",
-        }:
+        if fn == "strconv.Itoa":
+            return _SQL_TEXT
+        if fn in {"strconv.Atoi", "strconv.ParseInt", "strconv.ParseUint"}:
             return _NUMBER
         if fn == "fmt.Sprintf" and isinstance(first, str):
             if (prefix := _ORIGIN_RE.match(first)) and prefix[0][-1] in "/?#":
                 return _ORIGIN
-            if all(
-                _restricted(v) or type(v) is int
-                for v in (_go_value(k, state) for k in args[1:])
+            values = [_go_value(k, state) for k in args[1:]]
+            if all(type(v) in (str, int) or v == _FINITE for v in values):
+                return _SQL_TEXT
+            # Only decimal interpolation preserves the numeric constraint.
+            # For example, %c can turn an integer into an arbitrary character.
+            fmt = first.replace("%%", "")
+            if (
+                fmt.count("%d") == len(values)
+                and "%" not in fmt.replace("%d", "")
+                and all(type(v) is int or v == _NUMBER for v in values)
             ):
                 return _SQL_TEXT
     return _literal(n)
@@ -491,13 +505,18 @@ def _hostname_source(expr: Node, state: dict[str, object]) -> _Fact | None:
     if not fn or _text(child(fn, "field")) != "Hostname":
         return None
     value = state.get(_text(child(fn, "operand")))
-    return value if isinstance(value, _Fact) and value.kind == "parsed" else None
+    return (
+        value
+        if isinstance(value, _Fact) and value.kind in {"parsed", "suffix-url"}
+        else None
+    )
 
 
 def _guard(term: Node, state: dict[str, object]) -> None:
     # On the surviving path every disjunct of a terminating rejection is false.
     operand = child(term, "operand")
     parsed = None
+    suffix_only = False
     if operand and term.type == "unary_expression" and _op(term) == "!":
         if (
             operand.type == "index_expression"
@@ -508,7 +527,15 @@ def _guard(term: Node, state: dict[str, object]) -> None:
                 state[_text(idx)] = _FINITE
                 return
             parsed = idx
-        # A DNS suffix alone can be shared by unrelated owners.
+        elif (
+            _text(child(operand, "function")) == "strings.HasSuffix"
+            and state.get("strings") == _PACKAGE
+            and len(_args(operand)) == 2
+        ):
+            # A suffix can be shared by unrelated owners. Record the reason for
+            # retaining the finding, never grant a host constraint on that basis.
+            parsed = _args(operand)[0]
+            suffix_only = True
     elif (
         term.type == "binary_expression"
         and _op(term) == "!="
@@ -518,8 +545,11 @@ def _guard(term: Node, state: dict[str, object]) -> None:
     if parsed and (value := _hostname_source(parsed, state)):
         fn = child(parsed, "function")
         if fn:
-            state[_text(child(fn, "operand"))] = _CHECKED_URL
-            state[value.source] = _HOST
+            state[_text(child(fn, "operand"))] = _Fact(
+                "suffix-url" if suffix_only else "checked-url", value.source
+            )
+            if not suffix_only or state.get(value.source) is None:
+                state[value.source] = _SUFFIX if suffix_only else _HOST
 
 
 def _ip_rejection(terms: list[Node], state: dict[str, object]) -> None:
@@ -580,7 +610,7 @@ def _go_if(stmt: Node, state: dict[str, object]) -> None:
             alternative = state.copy()
             _guard(cond, alternative)
             previous = alternative.get(name)
-            if _restricted(previous) and isinstance(val, str):
+            if _sql_restricted(previous) and isinstance(val, str):
                 state[name] = (
                     _FINITE
                     if isinstance(previous, str) or previous == _FINITE
@@ -611,7 +641,7 @@ def _go_check(call: Node, state: dict[str, object], proofs: _Proofs) -> None:
         index = int(method.endswith("Context"))
         if len(args) > index:
             query = _go_value(args[index], state)
-            if _restricted(query):
+            if _sql_restricted(query):
                 reason = "CONSTRAINED_SQL_TEXT"
                 if isinstance(query, str):
                     reason = "FIXED_SQL_TEXT"
@@ -630,6 +660,15 @@ def _go_check(call: Node, state: dict[str, object], proofs: _Proofs) -> None:
             return
         arg = args[index]
         v = _go_value(arg, state)
+        if (
+            arg.type == "call_expression"
+            and not _args(arg)
+            and (selector := child(arg, "function"))
+            and _text(child(selector, "field")) == "String"
+        ):
+            receiver = state.get(_text(child(selector, "operand")))
+            if isinstance(receiver, _Fact):
+                v = {"checked-url": _HOST, "suffix-url": _SUFFIX}.get(receiver.kind)
         if isinstance(v, str):
             reason = "FIXED_REQUEST_TARGET"
         elif v == _ORIGIN:
@@ -638,14 +677,11 @@ def _go_check(call: Node, state: dict[str, object], proofs: _Proofs) -> None:
             reason = "FINITE_TARGETS"
         elif v == _CHECKED_IP:
             reason = "FILTERED_LITERAL_IP"
-        elif v == _HOST or (
-            arg.type == "call_expression"
-            and not _args(arg)
-            and (selector := child(arg, "function"))
-            and _text(child(selector, "field")) == "String"
-            and state.get(_text(child(selector, "operand"))) == _CHECKED_URL
-        ):
-            reason = "CHECKED_HOST"
+        elif v == _HOST:
+            reason = "INITIAL_HOST_MATCH"
+        elif v == _SUFFIX:
+            proofs[row + 1, col, _HTTP] = _Retain.HOST_SUFFIX
+            return
         else:
             return
         proofs[row + 1, col, _HTTP] = reason
@@ -693,7 +729,8 @@ def _assign(stmt: Node, state: dict[str, object]) -> None:
     if (
         val.type == "identifier"
         and isinstance(value, _Fact)
-        and value.kind in {"allow", "map", "lookup", "parsed", "package", "checked-url"}
+        and value.kind
+        in {"allow", "map", "lookup", "parsed", "package", "checked-url", "suffix-url"}
     ):
         state.clear()
         return
@@ -759,7 +796,7 @@ def _escapes(nodes: list[Node], state: dict[str, object]) -> bool:
                 ):
                     continue
             return True
-        if fact.kind in {"parsed", "checked-url", "ip", "literal-ip"}:
+        if fact.kind in {"parsed", "checked-url", "suffix-url", "ip", "literal-ip"}:
             if parent.type == "selector_expression" and _text(
                 child(parent, "field")
             ) in {
@@ -1005,6 +1042,9 @@ def apply_context(files: Mapping[str, str], report: Report) -> None:
                 reasons["EVIDENCE_MISMATCH"] += 1
                 continue
             reason = proofs.get((e.line, len(line[: e.column - 1].encode()), rule))
+            if isinstance(reason, _Retain):
+                reasons[reason.value] += 1
+                continue
             if not reason:
                 reasons["NO_PROOF"] += 1
                 continue
@@ -1022,6 +1062,8 @@ def apply_context(files: Mapping[str, str], report: Report) -> None:
                 kept.append(f)
         report.findings = kept
     report.metadata["context_filter"] = {
+        "version": RULE_VERSION,
+        "source": RULE_SOURCE,
         "considered": scanned,
         "moved": len(decisions),
         "retained": scanned - len(decisions),

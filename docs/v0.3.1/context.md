@@ -1,6 +1,6 @@
 # Semgrep 上下文校准
 
-这是 RepoAudit v0.3.1 本地编写的分类逻辑，使用已有的 Python AST 和 Go Tree-sitter。冻结模块 SHA256 为 `309c277087b5cc8a4d3bf4b986480bc8dda0594992df48a7b09da269832ba8af`。请同时查看[格式化规则的已知限制](validation.md)。
+`0.3.1-context-1` 是 RepoAudit 自编的本地分类逻辑，使用 Python ast 与项目已有的 tree-sitter-go 解析器。实现位于 `src/repoaudit/context_filter.py`，版本和来源分别记录在 `metadata.context_filter.version` 与 `metadata.context_filter.source`。本模块未复制上游规则或引入新的外部规则包，触发信号的来源和许可证见 [Semgrep policy](../v0.3.0/semgrep.md)。 历史基线的模块摘要和格式化限制见[上轮验收](validation.md)。
 
 [apply_context](../../src/repoaudit/context_filter.py) 在外部 scanner 完成后、合并证据前调用一次。它将能在同一 sink 证明输入受限的 Semgrep Finding 从 `findings` 移到 `capabilities`，保留原始 evidence、scanner_evidence、CWE、严重性、置信度和建议。唯一更新的 Finding 字段是 `classification_basis`，在原始风险名称后追加下表的依据。由该字段派生的 fingerprint 会随分类改变。复核原始命中应使用 rule ID、路径、行、列和摘要。
 
@@ -12,12 +12,16 @@
 | --- | --- | --- |
 | `go_injection_rule-ssrf` | `FIXED_REQUEST_TARGET` / `FIXED_URL_AUTHORITY` | 按 net/http 方法选择 URL 参数。固定 URL，或常量 HTTP(S) authority 后已有 /、?、# 分隔符，或后缀经过同一变量的前导斜杠约束。仅 body、method 等参数动态不影响此判断。 |
 | 同上 | `FINITE_TARGETS` | 静态 map 的有限值、明确 allowlist，或 net.LookupHost 的结果逐项通过有限集合校验，随后使用同一 slice 的元素。 |
-| 同上 | `CHECKED_HOST` | 同一 url.Parse 输入或其结果的 String()。Hostname() 必须经过精确匹配或静态集合校验，单独的后缀可能属于公共后缀，不能作为约束，拒绝分支必须返回。 |
+| 同上 | `INITIAL_HOST_MATCH` | 同一 url.Parse 输入或其结果的 String()。初始 Hostname() 必须经过精确匹配或静态集合校验，拒绝分支必须返回。未验证 redirect 后的目标。 |
 | 同上 | `FILTERED_LITERAL_IP` | 仅当同一 URL 的 Hostname() 经 net.ParseIP，拒绝 nil、loopback、private 和 link-local unicast 后，直接请求原始 URL。只证明这些检查存在，未覆盖全部保留地址。 |
 | `go_sql_rule-concat-sqli` | `FIXED_SQL_TEXT` / `FINITE_SQL_TEXT` / `CONSTRAINED_SQL_TEXT` | 按 Query、QueryRow、Exec 及 Context 变体区分 SQL 文本和绑定参数。认可常量、有限集合、受限数字转换和格式化。支持部分确定分支、局部 map 精确键以及未逃逸的新 struct 直接 string 字段被常量覆写。 |
 | `stelnyx.py.security.unsafe-pickle-load` / `stelnyx.py.security.unsafe-yaml-load` | `FIXED_PICKLE_INPUT` / `FIXED_YAML_INPUT` | 在 Python AST 的同一作用域内验证 loads/load 首个实参为常量或常量的有限选择。支持部分常量分支、字符串副本、字典键、列表位置以及对固定输入的标准 base64 解码。仅有 decode 调用或 helper 名称不足以证明来源。 |
 
-Go 只跟踪可解释的局部赋值和控制流。指针逃逸、可能修改容器的别名、重绑定、复杂循环和未识别的分支使相关证明失效。包级可变 map 只接受私有字面量声明，要求当前 Go 快照里只有声明和一次引用。额外的同名标识符、注释或遗漏的 Go 文件可使这一证明失效。Python 的未知分支只有两侧均确定时才保留固定输入事实。涉及 global、nonlocal 的文件不转移记录。
+单独的 `strings.HasSuffix` 只说明初始 hostname 后缀受限，共享后缀下的域名可能属于不同主体。此类 Finding 保留原分类，`metadata.context_filter.retained_reasons` 用 `INITIAL_HOST_SUFFIX_ONLY` 标记同一调用上的后缀约束。原始 URL 重绑定、解析对象重赋值、字段写入、可变别名或将对象传给未知函数都会使相关证明失效。
+
+对 `fmt.Sprintf` 分别验证各个 sink 的参数用途。固定 URL authority 不保证完整文本可用于 SQL。SQL 中的受限数字文本也不保证请求目的地固定。动态整数插值只识别参数数目相符的十进制 `%d`，因为 `%c` 等转换可以产生任意字符。
+
+Go 只跟踪可解释的局部赋值和控制流。指针逃逸、复杂循环和未识别的分支使相关证明失效。包级可变 map 只接受私有字面量声明，要求当前 Go 快照里只有声明和一次引用。额外的同名标识符、注释或遗漏的 Go 文件可使这一证明失效。Python 的未知分支只有两侧均确定时才保留固定输入事实。涉及 global、nonlocal 的文件不转移记录。
 
 这些约束只说明源码中的参数如何形成。仍需审查常量本身、环境配置、重定向、DNS、allowlist 维护、运行时替换及具体授权。模块不验证这些外部条件。动态构造、跨函数传播、反射和未建模的库行为可能超出分析能力。
 
