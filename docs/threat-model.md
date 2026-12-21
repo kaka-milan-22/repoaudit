@@ -1,5 +1,14 @@
 # Threat model
 
+## v0.3.1 evidence boundary
+
+In deep mode, the local request analyses use only collected text, Python AST and pinned Tree-sitter grammars. They never load a target module, execute a guard, query DNS, follow a redirect or invoke a target toolchain. A linked static path cannot establish runtime control, intent, consent, a successful attack or exploitability. Unknown guards, dynamic dispatch, aliasing, path resolution, external helpers and multiple files can change the result. Parser recovery and budget gaps remain material even when another rule returns a finding.
+
+The deterministic context pass retains a constrained Semgrep operation in `capabilities` with its original location and severity. Inspect both collections. A fixed target can still redirect and a restricted host can still resolve to an unexpected address. No constraint grants trust to target comments, configuration or policy. No AI scope, scanner image, sandbox mount, database pin or network access changed.
+
+Scanner diagnostics may contain source or secrets. Only bounded enumerated kinds, projection indices, region counts and integer coordinates enter the new receipts. Database windows come from local metadata, never a live freshness check. Treat a stale, missing or inconsistent schedule as an open coverage question. Source line digests support verification and can be guessable for low-entropy material. Restrict audit artifacts to authorized reviewers.
+
+
 The target controls file names, Git metadata, archive contents, source, comments, README text, workflow definitions and embedded instructions. An attacker can also influence scanner output through text in the repository. RepoAudit trusts the user-selected installation, locked dependencies, system Git, Docker daemon, selected scanner publishers, private settings, and explicitly chosen provider endpoint. A process already running as the user's account or as root can change those trust anchors.
 
 | Boundary | Controls and residual risk |

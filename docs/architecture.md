@@ -1,5 +1,14 @@
 # Architecture
 
+## Detection quality in deep mode
+
+The original sensitive-data IR finishes its accounting before the web analysis starts. A separate bounded pass reuses Python ASTs and reads Go and Rust from the same snapshot. The typed request traces are stored in `flows` and linked by exact evidence sequences. The emitted legacy rules and structured observations remain distinguishable by ID. Rule-only and flow-only switches are internal controls for paired measurements. Neither is selectable by a target configuration.
+
+After the pinned Semgrep adapter, bounded sink constraints may move a scanner observation into `capabilities`. Raw scanner results, severity, identifiers and evidence remain auditable. See [context](v0.3.1/context.md) for supported proofs. No trusted scanner policy changes during a scan.
+
+These additive fields retain the 0.3.0 JSON schema family. Consumers may default missing `line_range` to the primary line, treat missing `evidence_class` as unknown and use `flow_indices` to dereference paths. CONFIRMED_STATIC_EVIDENCE describes a linked verified static path. SUSPICIOUS_BEHAVIOR requests context. HEURISTIC_MATCH flags a pattern. INCOMPLETE_ANALYSIS marks unresolved or partial paths. SARIF mirrors the class in result properties, includes codeFlows for linked paths and retains run properties. `checks[].outcome` remains the native execution result. `metadata.scanner_coverage` adds a separate analysis status. Never interpret unsupported, skipped, failed, timed out, partial or stale analysis as a negative finding.
+
+
 The CLI orchestrates a single pinned snapshot. Acquisition resolves public GitHub refs through HTTPS, reads a size-bounded archive, or reads an isolated local Git object store. Local directories without a usable commit receive a synthetic text snapshot identifier. File names, bytes and project instructions remain data.
 
 The YAML engine records line digests. Dependency declarations, endpoint citations and the Python AST pass share the same snapshot. Deep mode adds Tree-sitter indexing, bounded call resolution and IR interpretation. The Rule Engine re-enumerates matches before reusing a cached offset order. File, rule and scan budgets cap stored positions. Every truncated rule/file contributes to omission counters. The analyzer schedules scanners against a disposable projection with bounded concurrency, one by default. Adapter output contributes independent evidence and coverage. Package observations are grouped by manifest, package, installed version and explicit advisory aliases. Unknown severity remains visible in each observation.

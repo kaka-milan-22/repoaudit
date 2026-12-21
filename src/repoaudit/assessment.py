@@ -25,6 +25,25 @@ def database_overdue(deadline: object, timestamp: datetime) -> bool:
     return overdue
 
 
+def database_window(updated: object, deadline: object, timestamp: datetime) -> str:
+    """Describe the publisher schedule only. No online freshness inference."""
+    if database_overdue(deadline, timestamp):
+        return "UPDATE_OVERDUE"
+    if isinstance(updated, str) and isinstance(deadline, str):
+        try:
+            start, due = (
+                datetime.fromisoformat(updated),
+                datetime.fromisoformat(deadline),
+            )
+            if start <= timestamp < due:
+                return "WITHIN_UPDATE_WINDOW"
+            if start <= timestamp == due:
+                return "UPDATE_OVERDUE"
+        except (TypeError, ValueError):
+            pass
+    return "UNKNOWN"
+
+
 def dependency_assessment(r: Report) -> dict[str, object]:
     checks = {c.name: c.status for c in r.checks if c.name in {"osv-scanner", "trivy"}}
     completed = sum(v in {"PASS", "FINDINGS"} for v in checks.values())
@@ -40,7 +59,10 @@ def dependency_assessment(r: Report) -> dict[str, object]:
     ]
     db = r.metadata.get("trivy_database")
     deadline = db.get("next_update") if isinstance(db, dict) else None
-    overdue = database_overdue(deadline, r.timestamp)
+    window = database_window(
+        db.get("updated_at") if isinstance(db, dict) else None, deadline, r.timestamp
+    )
+    overdue = window == "UPDATE_OVERDUE"
     status = (
         ("ADVISORIES_REPORTED" if known else "ADVISORY_SEVERITY_UNKNOWN")
         if groups
@@ -63,7 +85,7 @@ def dependency_assessment(r: Report) -> dict[str, object]:
         "scanner_status": checks,
         "advisory_count": len(groups),
         "coverage": "PARTIAL" if completed else "UNKNOWN",
-        "database_freshness": "UPDATE_OVERDUE" if overdue else "UNKNOWN",
+        "database_freshness": window,
         "limitation": "Applies to observed dependency inputs and the recorded database snapshots. Inventory completeness and database freshness are not independently verified.",
     }
 
@@ -99,7 +121,9 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
         for row in scanner_scope.values()
     ):
         resolution_gaps = True
-    if r.metadata.get("boundary_finding_limit_reached"):
+    if r.metadata.get("boundary_finding_limit_reached") or r.metadata.get(
+        "rust_partial_files"
+    ):
         resolution_gaps = True
     if "codeql_sarif" in r.metadata:
         # Native extraction and external SARIF both lack a complete per-file receipt.
@@ -110,7 +134,10 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
         failed
         or not parsed
         or not parsed.analyzed
-        or r.dependency_assessment["database_freshness"] == "UPDATE_OVERDUE"
+        or (
+            "trivy_database" in r.metadata
+            and r.dependency_assessment["database_freshness"] != "WITHIN_UPDATE_WINDOW"
+        )
     ):
         coverage = "INCOMPLETE"
     elif (
@@ -175,6 +202,7 @@ def assess(r: Report, artifact: Verification | None = None) -> dict[str, str]:
                 f.category
                 in {"Known Vulnerability", "Access Control", "Privacy", "Cryptography"}
                 or f.scanner in {"CodeQL", "semgrep"}
+                or f.id.startswith(("RA-WEB-", "RA-STRUCT-"))
             )
             and f.severity != "INFO"
         ),

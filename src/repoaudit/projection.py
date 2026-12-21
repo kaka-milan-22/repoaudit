@@ -126,6 +126,8 @@ class FileCoverage:
         self.confirmed = False
         self.observed: dict[int, tuple[str, str]] = {}
         self.unmapped = 0
+        self.diagnostics: list[dict[str, object]] = []
+        self.omitted_diagnostics = 0
 
     def _mark(self, path: str, status: str, reason: str) -> None:
         name = path.removeprefix("/scan/").removeprefix("./")
@@ -152,10 +154,47 @@ class FileCoverage:
             for skip in skipped:
                 self._mark(skip["path"], *_skip(skip.get("reason")))
             for issue in obj["errors"]:
-                if path := issue.get("path"):
-                    kind = issue.get("type")
-                    if isinstance(kind, list) and kind:
-                        kind = kind[0]
+                kind = issue.get("type")
+                if isinstance(kind, list) and kind:
+                    kind = kind[0]
+                if kind not in (
+                    "Timeout",
+                    "PartialParsing",
+                    "Syntax error",
+                    "ParseError",
+                    "LexicalError",
+                ):
+                    kind = "Other"
+                path = issue.get("path") or ""
+                index = self.projection.index.get(
+                    path.removeprefix("/scan/").removeprefix("./")
+                )
+                if len(self.diagnostics) < 256:
+                    row: dict[str, object] = {"type": kind, "file_index": index}
+                    span = issue
+                    details = issue.get("type")
+                    if (
+                        kind == "PartialParsing"
+                        and isinstance(details, list)
+                        and len(details) == 2
+                        and isinstance(details[1], list)
+                        and details[1]
+                        and isinstance(details[1][0], dict)
+                    ):
+                        row["region_count"] = len(details[1])
+                        first = details[1][0]
+                        if first.get("path", path) == path:
+                            span = first
+                    for end in ("start", "end"):
+                        loc = span.get(end, issue.get(end))
+                        if isinstance(loc, dict):
+                            line = loc.get("line")
+                            if type(line) is int and 0 < line <= 2**31 - 1:
+                                row[end + "_line"] = line
+                    self.diagnostics.append(row)
+                else:
+                    self.omitted_diagnostics += 1
+                if path:
                     if kind == "Timeout":
                         self._mark(path, "TIMEOUT", "file timeout reported by scanner")
                     elif kind == "PartialParsing":
@@ -227,6 +266,8 @@ class FileCoverage:
                 {"status": state, "reason": note, "indices": indices}
                 for (state, note), indices in sorted(groups.items())
             ],
+            "diagnostics": self.diagnostics if self.confirmed else [],
+            "omitted_diagnostics": self.omitted_diagnostics,
             "unmapped_observations": self.unmapped,
             "limitation": _LIMITS[check.name],
         }

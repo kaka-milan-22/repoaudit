@@ -344,6 +344,13 @@ def render(r: Report, fmt: str) -> str:
             "    "
             + json.dumps(
                 [
+                    f.id,
+                    f.scanner,
+                    f.weaknesses,
+                    f.confidence,
+                    f.evidence_class,
+                    f.detection_method,
+                    f.flow_indices,
                     f.severity,
                     f.title,
                     f.evidence.file,
@@ -604,12 +611,56 @@ def render(r: Report, fmt: str) -> str:
                     "MEDIUM": "warning",
                 }.get(f.severity, "note"),
                 "message": {"text": f.title},
+                "properties": {
+                    "scanner": f.scanner,
+                    "cwe": f.weaknesses,
+                    "confidence": f.confidence,
+                    "detectionMethod": f.detection_method,
+                    "evidenceClass": f.evidence_class,
+                    "evidenceSha256": f.evidence.digest,
+                    "flowIndices": f.flow_indices,
+                    "recommendation": f.recommendation,
+                    "analysisLimit": f.analysis_limit,
+                },
+                **(
+                    {
+                        "codeFlows": [
+                            {
+                                "threadFlows": [
+                                    {
+                                        "locations": [
+                                            {
+                                                "location": {
+                                                    "physicalLocation": {
+                                                        "artifactLocation": {
+                                                            "uri": quote(item.file)
+                                                        },
+                                                        "region": {
+                                                            "startLine": item.line
+                                                        },
+                                                    }
+                                                }
+                                            }
+                                            for item in [
+                                                *f.supporting_evidence,
+                                                f.evidence,
+                                            ]
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                    if f.flow_indices
+                    else {}
+                ),
                 "locations": [
                     {
                         "physicalLocation": {
                             "artifactLocation": {"uri": quote(f.evidence.file)},
                             "region": {
                                 "startLine": f.evidence.line,
+                                "endLine": f.evidence.line,
                                 **(
                                     {"startColumn": f.evidence.column}
                                     if f.evidence.column

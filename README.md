@@ -12,6 +12,12 @@
 
 <p align="center"><strong>English</strong> · <a href="README_CN.md">简体中文</a></p>
 
+## Detection quality · v0.3.1 candidate
+
+Use the [paired results](docs/v0.3.1/readiness.md) to decide where this candidate helps in CI. The released installation below still points to v0.3.0. For the candidate, run from this trusted checkout with `uv run --frozen repoaudit scan ./project --offline --no-ai --official-scanners --level deep --format json` after scanner preparation.
+
+Deep mode traces selected HTTP request values to specific operations in [Python](docs/v0.3.1/python.md), [Go](docs/v0.3.1/go.md) and [Rust](docs/v0.3.1/rust.md). Review both `findings` and constrained scanner signals in `capabilities`. Cross-check `flow_indices`, `evidence_class`, `metadata.coverage_gaps` and `metadata.scanner_coverage` before making a CI decision. This is supplementary evidence for review. A clean report cannot establish safety.
+
 ## What's new in v0.3.0
 
 Run `repoaudit scan ./project --offline --no-ai --official-scanners --level deep --format json` after [preparing the scanner images and databases](docs/scanner-integration.md). Semgrep uses a bundled, digest-checked [five-language policy](docs/v0.3.0/semgrep.md). The scan never downloads rules. [File receipts](docs/v0.3.0/projection.md) separate the input mount from observed analysis and show where coverage is unknown.
@@ -110,7 +116,7 @@ State lives under `~/.repoaudit/`. Set `REPOAUDIT_HOME` to a trusted private dir
 
 Prepare the published digest-pinned catalog explicitly with `uv run tools/prepare_scanners.py --images --trivy --osv`. Use `repoaudit doctor --official-scanners` to check the local images. Add `--official-scanners` to a scan for this profile. The Docker client uses a local Unix socket. Containers are non-root, offline, resource-limited and read-only. The six adapters were exercised on synthetic input and Navop. Setup, local Linux binary pins and database provenance appear in the [scanner guide](docs/scanner-integration.md).
 
-Missing configuration is NOT_AVAILABLE. Errors, unusable results and timeouts are FAILED. Disabled checks are SKIPPED. Completed checks are PASS or FINDINGS. JSON parsers normalize findings, validate locations and retain the source-line digest and scanner-output digest. Dependency scanner entries may only identify a manifest, anchored at line 1. Actual pinned image compatibility and database freshness need validation before relying on a deployment. The temporary projection omits dotfiles and scanner configuration. Raw scanner artifacts are not retained.
+Missing configuration is NOT_AVAILABLE. Errors, unusable results and timeouts are FAILED. Disabled checks are SKIPPED. Completed checks are PASS or FINDINGS. JSON parsers normalize findings, validate locations and retain the source-line digest and scanner-output digest. Dependency scanner entries may only identify a manifest, anchored at line 1. Actual pinned image compatibility and database freshness need validation before relying on a deployment. The projection retains eligible hidden inputs and isolates scanner configuration. Raw scanner artifacts are not retained.
 
 ## Optional semantic review
 

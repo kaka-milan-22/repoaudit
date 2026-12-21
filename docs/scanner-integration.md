@@ -1,5 +1,14 @@
 # Scanner preparation and execution
 
+## Offline data and failures
+
+Run `uv run --frozen repoaudit doctor --official-scanners` before use. For an explicit online preparation step in a separate trusted environment, review and pin the new Trivy DB artifact digest in the trusted catalog, then run `uv run --frozen tools/prepare_scanners.py --trivy --osv` with the trusted images already present. Re-preparing the same digest will reuse the same Trivy snapshot. Verify the resulting metadata, OSV manifest and file hashes, transfer only the reviewed databases to the matching private state and check doctor again offline. Keep historic snapshots for reproducibility. No scan downloads an update.
+
+A deadline at or before the audit yields UPDATE_OVERDUE. WITHIN_UPDATE_WINDOW describes the recorded schedule only. An invalid or missing window remains UNKNOWN. Inspect `metadata.database_freshness` alongside the raw check and any DATABASE_STALE receipt. Failed scans and timeouts take precedence over freshness in analysis status. NO_FINDINGS needs an analyzed receipt. A clean exit with unconfirmed file coverage remains PARTIAL_ANALYSIS.
+
+Semgrep diagnostic records point into `metadata.scanner_projection.files`. For PartialParsing the first reported region is retained where available. No source or diagnostic message is copied. An independent Scorecard replay may set `scanner_timeouts = { scorecard = 90 }` in trusted settings for large repositories. Retain the original timeout and both receipts. This setting does not change scanner isolation.
+
+
 The six official image references, version labels and Trivy DB artifact digest are in [scanner-lock.json](../src/repoaudit/scanner-lock.json). The reference used for each pull was formed after comparing the registry manifest's SHA256 with Docker-Content-Digest. Publisher namespaces were checked against upstream projects. These checks establish the fetched manifest identity. This run did not independently verify publisher signatures.
 
 Run preparation from the trusted checkout. It accepts no target repository. The second command checks the local daemon for the exact catalog images. Scanning never pulls missing tools.

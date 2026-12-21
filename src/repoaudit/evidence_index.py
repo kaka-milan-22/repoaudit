@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from typing import Any
 
-from .models import Evidence, Finding, Report
+from .models import Check, Evidence, Finding, Report
 
 
 def position(e: Evidence) -> tuple[str, int, int | None, str, str]:
@@ -78,7 +78,7 @@ def link_evidence(r: Report) -> None:
         if flow.sink:
             paths[tuple(map(position, flow.path))].append(i)
     for f in r.findings + r.capabilities:
-        if f.id in {"RA-FLOW", "RA-BOUNDARY"}:
+        if f.id in {"RA-FLOW", "RA-BOUNDARY"} or f.id.startswith("RA-WEB-"):
             f.flow_indices = paths.get(
                 tuple(map(position, [*f.supporting_evidence, f.evidence])), []
             )
@@ -111,6 +111,29 @@ def link_evidence(r: Report) -> None:
         f.analysis_limit = f.analysis_limit or limit
 
 
+def analysis_status(check: Check, receipt: dict[str, Any], freshness: object) -> str:
+    """An execution receipt cannot by itself certify full analysis."""
+    if check.outcome == "TIMEOUT":
+        return "TIMEOUT"
+    if check.failure_kind == "SCANNER_DIAGNOSTICS" or check.rejected_records:
+        return "PARTIAL_ANALYSIS"
+    if check.status == "FAILED":
+        return "SCAN_FAILED"
+    if check.outcome == "NOT_APPLICABLE" or receipt["status"] == "NOT_APPLICABLE":
+        return "NOT_APPLICABLE"
+    if receipt["status"] == "UNSUPPORTED":
+        return "UNSUPPORTED"
+    if check.outcome == "SKIPPED":
+        return "SKIPPED"
+    if check.name == "trivy" and freshness == "UPDATE_OVERDUE":
+        return "DATABASE_STALE"
+    if receipt["status"] != "ANALYZED" or (
+        check.name == "trivy" and freshness == "UNKNOWN"
+    ):
+        return "PARTIAL_ANALYSIS"
+    return "FINDINGS" if check.status == "FINDINGS" else "NO_FINDINGS"
+
+
 def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
     """Index existing evidence instead of copying raw observations to a second report."""
     questions: list[dict[str, Any]] = []
@@ -134,7 +157,13 @@ def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
         )
     coverage = r.metadata.get("scanner_coverage")
     if isinstance(coverage, dict):
+        checks = {c.name: c for c in r.checks}
+        freshness = r.dependency_assessment["database_freshness"]
         for scanner, receipt in sorted(coverage.items()):
+            if scanner in checks:
+                check = checks[scanner]
+                receipt["raw_outcome"] = check.outcome
+                receipt["analysis_status"] = analysis_status(check, receipt, freshness)
             if receipt["status"] in {"UNKNOWN", "PARTIAL"}:
                 gaps.append(
                     {
@@ -143,6 +172,14 @@ def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
                         "reason": "See metadata.scanner_coverage for file dispositions.",
                     }
                 )
+    if r.metadata.get("rust_partial_files"):
+        gaps.append(
+            {
+                "dimension": "rust_quality_files",
+                "outcome": "PARTIAL_ANALYSIS",
+                "reason": "Unmodeled Rust expressions. Inspect rust_quality_files for per-file barriers.",
+            }
+        )
     for name in (
         "inventory",
         "language_parser",
@@ -193,6 +230,17 @@ def index_report(r: Report, gaps: list[dict[str, object]]) -> None:
                     ),
                 }
             )
+    if (
+        "trivy_database" in r.metadata
+        and r.dependency_assessment["database_freshness"] == "UNKNOWN"
+    ):
+        gaps.append(
+            {
+                "scanner": "trivy",
+                "outcome": "DATABASE_FRESHNESS_UNKNOWN",
+                "reason": "Missing, inconsistent or unzoned database schedule.",
+            }
+        )
     if gaps:
         questions.append(
             {

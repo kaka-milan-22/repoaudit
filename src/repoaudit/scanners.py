@@ -21,7 +21,7 @@ from urllib.parse import unquote
 from .acquisition import Snapshot, external_tool
 from .advisories import observations
 from .analysis import evidence
-from .assessment import database_overdue
+from .assessment import database_window
 from .config import Config, PinnedBinary, ScannerName, private_state
 from .docker_host import docker_host
 from .models import Category, Check, Finding, Report
@@ -1000,7 +1000,12 @@ async def preflight(c: Config, name: str, docker: str | None) -> tuple[str, str]
                     meta = json.loads(stream.read(65536))
                 if not isinstance(meta, dict) or not meta.get("UpdatedAt"):
                     return "EXECUTION_FAILED", "Check Trivy metadata."
-                if database_overdue(meta.get("NextUpdate"), datetime.now(UTC)):
+                window = database_window(
+                    meta["UpdatedAt"], meta.get("NextUpdate"), datetime.now(UTC)
+                )
+                if window == "UNKNOWN":
+                    reason += " · DATABASE_FRESHNESS_UNKNOWN. Verify the update window."
+                elif window == "UPDATE_OVERDUE":
                     reason += " · DATABASE_UPDATE_OVERDUE. Refresh separately."
             return "AVAILABLE", reason
         except (OSError, TimeoutError, ValueError):

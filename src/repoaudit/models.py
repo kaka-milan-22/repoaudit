@@ -88,10 +88,30 @@ class Finding(BaseModel):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def evidence_class(self) -> str:
+        """Strength of the observation, independent of impact or malicious intent."""
+        if self.verification in {"UNRESOLVED", "PARTIAL_PATH"}:
+            return "INCOMPLETE_ANALYSIS"
+        if self.verification == "STATIC_PATH_VERIFIED" and self.flow_indices:
+            return "CONFIRMED_STATIC_EVIDENCE"
+        if self.verification == "HEURISTIC_MATCH" or self.detection_method in {
+            "STATIC_RULE",
+            "UNKNOWN",
+        }:
+            return "HEURISTIC_MATCH"
+        return "SUSPICIOUS_BEHAVIOR"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def line_range(self) -> dict[str, int]:
+        return {"start": self.evidence.line, "end": self.evidence.line}
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def finding_class(self) -> str:
         if self.id in {"RA-FLOW", "RA-BOUNDARY"}:
             return "Sensitive Data Flow"
-        if self.id.startswith("semgrep/"):
+        if self.id.startswith(("semgrep/", "RA-WEB-", "RA-STRUCT-")):
             return "Static Analysis"
         for a in self.advisories:
             record = a.provenance.get("scanner_record")

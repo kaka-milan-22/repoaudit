@@ -129,6 +129,8 @@ def analyze(
     level: Level,
     cache: OffsetCache | None = None,
     *,
+    enable_flow: bool = True,
+    enable_rules: bool = True,
     flow_seconds: int = 75,
     flow_expressions: int = 2_000_000,
 ) -> Report:
@@ -139,6 +141,8 @@ def analyze(
         configuration={"level": level, "rule_version": RULE_VERSION},
         skipped_files=s.skipped,
     )
+    if not (enable_rules and enable_flow):
+        r.configuration.update(enable_rules=enable_rules, enable_flow=enable_flow)
     r.inventory = {
         "text_files": len(s.files),
         "text_bytes": s.size,
@@ -250,7 +254,7 @@ def analyze(
                 del citations[4:]
 
         path = PurePosixPath(name)
-        if level != "quick":
+        if enable_rules and level != "quick":
             inspect_file(name, value, r)
         status, reason = rule_scope(path, value, EXT)
         scope[name] = {"status": status, "reason": reason}
@@ -273,6 +277,9 @@ def analyze(
                     raise ValueError("AST budget")
             except (SyntaxError, RecursionError, ValueError):
                 failures += 1
+        if not enable_rules:
+            scope[name] = {"status": "SKIPPED", "reason": "Rule engine disabled"}
+            continue
         hits: list[Location] = []
         before = budget.omitted
         if path.name == "build.rs":
@@ -318,6 +325,7 @@ def analyze(
                 Finding(
                     classification_basis=classification,
                     id=rule.id,
+                    weaknesses=["CWE-295"] if rule.id == "RA-TLS" else [],
                     category=rule.category,
                     severity=rule.severity,
                     confidence="HIGH",
@@ -393,10 +401,9 @@ def analyze(
                 name="manifest or source parsing", status="FAILED", detail=str(failures)
             )
         )
-    if level != "quick":
+    if enable_flow and level != "quick":
         analyze_flows(s, trees, r, level == "deep")
-    if level == "deep":
-        from .lifecycle import inspect_lifecycle
+    if level == "deep" and enable_flow:
         from .shell_flow import inspect_upload
         from .taint import Engine
 
@@ -404,5 +411,12 @@ def analyze(
         for name in s.files:
             if name.endswith((".sh", ".bash")):
                 inspect_upload(name, s.files[name], r)
+    if level == "deep" and enable_rules:
+        from .lifecycle import inspect_lifecycle
+
         inspect_lifecycle(s, r)
+    if level == "deep":
+        from .quality import inspect_sources
+
+        inspect_sources(s, trees, r, enable_flow=enable_flow, enable_rules=enable_rules)
     return r

@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 from repoaudit.acquisition import Snapshot, snapshot_commit
-from repoaudit.analysis import RULE_VERSION
 from repoaudit.scanners import CATALOG
 from repoaudit.semgrep_policy import provenance
 
@@ -19,7 +18,11 @@ def test_acceptance_measurements(monkeypatch):
     from detection_benchmark import metrics
 
     doc = json.loads((EVIDENCE / "benchmarks.json").read_bytes())
-    assert doc["rule_version"] == RULE_VERSION
+    # The snapshot includes the v0.3.0 analysis.py implementation.
+    assert (
+        doc["rule_version"]
+        == "e5d3ad8161029c84201896092ebf71cdbdbf6dcc72ea94e32a67ef15cab638a2"
+    )
     assert (
         doc["harness_sha256"]
         == hashlib.sha256(Path(bench.__file__).read_bytes()).hexdigest()

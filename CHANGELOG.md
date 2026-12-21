@@ -1,5 +1,10 @@
 # Release notes
 
+## v0.3.1 candidate · unreleased
+
+Deep mode adds bounded Python, Go and Rust request tracing, structural checks for selected transport settings and an evidence-preserving context pass for four Semgrep rules. The scanner pack and image catalog are unchanged. JSON and SARIF add evidence strength, paths and scanner analysis status. Markdown surfaces the same source references. Parser recovery, unknown coverage and stale offline data remain visible. See [evaluation protocol](docs/v0.3.1/protocol.md) and [release readiness](docs/v0.3.1/readiness.md).
+
+
 ## v0.3.0
 
 RepoAudit now checks a bundled Semgrep policy for Python, JavaScript, TypeScript, Go and Rust. Static rules retain multiple source positions with bounded evidence, cache validation and explicit truncation. Scanner receipts distinguish projected input from observed file coverage. Deep analysis follows additional aliases, parameters, fields, wrappers and guarded returns. CodeQL participates in correlation before optional AI Review. AI stays disabled by default.

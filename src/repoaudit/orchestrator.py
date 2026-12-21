@@ -87,6 +87,15 @@ async def audit_snapshot(
     if progress:
         progress("[4/5] Running security scanners")
     await scanners(s, r, c, level != "quick")
+    if "semgrep_policy" in r.metadata:
+        from importlib.resources import files
+
+        from .context_filter import apply_context
+
+        r.metadata["context_filter_sha256"] = hashlib.sha256(
+            files("repoaudit").joinpath("context_filter.py").read_bytes()
+        ).hexdigest()
+        apply_context(s.files, r)
     if codeql_sarif is not None:
         import_codeql(codeql_sarif, s, r)
     elif codeql:
@@ -113,6 +122,10 @@ async def audit_snapshot(
             "yaml_rules": len(RULES),
         },
     }
+    if level == "deep":
+        from .quality import provenance
+
+        policies["structured_analysis"] = provenance()
     if "semgrep_policy" in r.metadata:
         policies["semgrep"] = r.metadata.pop("semgrep_policy")
     r.metadata["rule_set_provenance"] = policies
